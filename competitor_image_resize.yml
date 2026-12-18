@@ -1,0 +1,3432 @@
+app:
+  description: '按渠道对竞对广告图片进行扩尺寸与多语言本地化生成（Gemini Nano Banana 2 Lite 工具插件 + 整图缩放 + 阿里云 OSS 插件 + 全链路异常捕获，统一返回 code/msg/data）：
+
+
+
+    ADW 输出 800×800、1200×628、960×1200、1080×1920；
+
+
+
+    FB 输出 800×800、1200×628、960×1200、1080×1920；
+
+
+
+    SC 输出 1080×1920。'
+  icon: 🤖
+  icon_background: '#E8F5FF'
+  icon_type: emoji
+  mode: workflow
+  name: competitor_image_resize
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: bowenliang123/base64_codec:1.1.0@a55b4d8f09cbd85d2dd36631978f7fb0467170fa60eb6615ce58f850e0d35022
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: adw-prepare-fail-branch-err_adw_prepare-target
+      selected: false
+      source: adw-prepare
+      sourceHandle: fail-branch
+      target: err_adw_prepare
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: adw-prepare-source-adw-valid-target
+      selected: false
+      source: adw-prepare
+      sourceHandle: source
+      target: adw-valid
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: code
+      id: adw-start-source-adw-prepare-target
+      selected: false
+      source: adw-start
+      sourceHandle: source
+      target: adw-prepare
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: variable-aggregator
+      id: adw-valid-false-final-aggregator-target
+      selected: false
+      source: adw-valid
+      sourceHandle: 'false'
+      target: final-aggregator
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: iteration
+        targetType: variable-aggregator
+      id: channel-iteration-source-final-aggregator-target
+      selected: false
+      source: channel-iteration
+      sourceHandle: source
+      target: final-aggregator
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: iteration-start
+        targetType: code
+      id: channel-iteration-start-source-unpack_task-target
+      selected: false
+      source: channel-iteration-start
+      sourceHandle: source
+      target: unpack_task
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: if-else
+        targetType: variable-aggregator
+      id: check_has_image-false-merge_final_url-target
+      selected: false
+      source: check_has_image
+      sourceHandle: 'false'
+      target: merge_final_url
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: err_adw_prepare-source-unified_response_agg-target
+      selected: false
+      source: err_adw_prepare
+      sourceHandle: source
+      target: unified_response_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: err_final_result-source-unified_response_agg-target
+      selected: false
+      source: err_final_result
+      sourceHandle: source
+      target: unified_response_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: code
+      id: final-aggregator-source-final-result-target
+      selected: false
+      source: final-aggregator
+      sourceHandle: source
+      target: final-result
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: final-result-fail-branch-err_final_result-target
+      selected: false
+      source: final-result
+      sourceHandle: fail-branch
+      target: err_final_result
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: final-result-source-unified_response_agg-target
+      selected: false
+      source: final-result
+      sourceHandle: source
+      target: unified_response_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: list-operator
+        targetType: tool
+      id: first_cropped_file-source-upload_final_oss-target
+      selected: false
+      source: first_cropped_file
+      sourceHandle: source
+      target: upload_final_oss
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: tool
+        targetType: code
+      id: generate_translated_image-fail-branch-iter_err_generate-target
+      selected: false
+      source: generate_translated_image
+      sourceHandle: fail-branch
+      target: iter_err_generate
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: tool
+        targetType: code
+      id: generate_translated_image-source-parse_gen_result-target
+      selected: false
+      source: generate_translated_image
+      sourceHandle: source
+      target: parse_gen_result
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: code
+        targetType: variable-aggregator
+      id: iter_err_generate-source-iter_result_agg-target
+      selected: false
+      source: iter_err_generate
+      sourceHandle: source
+      target: iter_result_agg
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: code
+        targetType: variable-aggregator
+      id: iter_err_parse_gen-source-iter_result_agg-target
+      selected: false
+      source: iter_err_parse_gen
+      sourceHandle: source
+      target: iter_result_agg
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: code
+        targetType: variable-aggregator
+      id: iter_err_parse_url-source-iter_result_agg-target
+      selected: false
+      source: iter_err_parse_url
+      sourceHandle: source
+      target: iter_result_agg
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: code
+        targetType: variable-aggregator
+      id: iter_err_scale-source-iter_result_agg-target
+      selected: false
+      source: iter_err_scale
+      sourceHandle: source
+      target: iter_result_agg
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: code
+        targetType: variable-aggregator
+      id: iter_err_unpack-source-iter_result_agg-target
+      selected: false
+      source: iter_err_unpack
+      sourceHandle: source
+      target: iter_result_agg
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: code
+        targetType: variable-aggregator
+      id: iter_err_upload-source-iter_result_agg-target
+      selected: false
+      source: iter_err_upload
+      sourceHandle: source
+      target: iter_result_agg
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: variable-aggregator
+        targetType: code
+      id: merge_final_url-source-pack_task_result-target
+      selected: false
+      source: merge_final_url
+      sourceHandle: source
+      target: pack_task_result
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: code
+        targetType: variable-aggregator
+      id: pack_task_result-source-iter_result_agg-target
+      selected: false
+      source: pack_task_result
+      sourceHandle: source
+      target: iter_result_agg
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: code
+        targetType: code
+      id: parse_final_url-fail-branch-iter_err_parse_url-target
+      selected: false
+      source: parse_final_url
+      sourceHandle: fail-branch
+      target: iter_err_parse_url
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: code
+        targetType: variable-aggregator
+      id: parse_final_url-source-merge_final_url-target
+      selected: false
+      source: parse_final_url
+      sourceHandle: source
+      target: merge_final_url
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: code
+        targetType: code
+      id: parse_gen_result-fail-branch-iter_err_parse_gen-target
+      selected: false
+      source: parse_gen_result
+      sourceHandle: fail-branch
+      target: iter_err_parse_gen
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: code
+        targetType: if-else
+      id: parse_gen_result-source-check_has_image-target
+      selected: false
+      source: parse_gen_result
+      sourceHandle: source
+      target: check_has_image
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: code
+      id: unified_response_agg-source-unpack_unified_response-target
+      selected: false
+      source: unified_response_agg
+      sourceHandle: source
+      target: unpack_unified_response
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: code
+        targetType: code
+      id: unpack_task-fail-branch-iter_err_unpack-target
+      selected: false
+      source: unpack_task
+      sourceHandle: fail-branch
+      target: iter_err_unpack
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: code
+        targetType: tool
+      id: unpack_task-source-generate_translated_image-target
+      selected: false
+      source: unpack_task
+      sourceHandle: source
+      target: generate_translated_image
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: end
+      id: unpack_unified_response-source-final-end-target
+      selected: false
+      source: unpack_unified_response
+      sourceHandle: source
+      target: final-end
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: tool
+        targetType: code
+      id: upload_final_oss-fail-branch-iter_err_upload-target
+      selected: false
+      source: upload_final_oss
+      sourceHandle: fail-branch
+      target: iter_err_upload
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: tool
+        targetType: code
+      id: upload_final_oss-source-parse_final_url-target
+      selected: false
+      source: upload_final_oss
+      sourceHandle: source
+      target: parse_final_url
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: iteration
+      id: prepare_nano_reference-source-channel-iteration-target
+      selected: false
+      source: prepare_nano_reference
+      sourceHandle: source
+      target: channel-iteration
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: prepare_nano_reference-fail-branch-err_prepare_ref-target
+      selected: false
+      source: prepare_nano_reference
+      sourceHandle: fail-branch
+      target: err_prepare_ref
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: err_prepare_ref-source-unified_response_agg-target
+      selected: false
+      source: err_prepare_ref
+      sourceHandle: source
+      target: unified_response_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: if-else
+        targetType: tool
+        iteration_id: channel-iteration
+      id: check_has_image-true-decode_generated-target
+      selected: false
+      source: check_has_image
+      sourceHandle: 'true'
+      target: decode_generated
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+        iteration_id: channel-iteration
+      id: decode_generated-fail-branch-iter_err_scale-target
+      selected: false
+      source: decode_generated
+      sourceHandle: fail-branch
+      target: iter_err_scale
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: list-operator
+      id: download_source_http-source-first_source_file-target
+      selected: false
+      source: download_source_http
+      sourceHandle: source
+      target: first_source_file
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: download_source_http-fail-branch-err_download_source-target
+      selected: false
+      source: download_source_http
+      sourceHandle: fail-branch
+      target: err_download_source
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: err_download_source-source-unified_response_agg-target
+      selected: false
+      source: err_download_source
+      sourceHandle: source
+      target: unified_response_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: list-operator
+        targetType: tool
+      id: first_source_file-source-upload_source_oss-target
+      selected: false
+      source: first_source_file
+      sourceHandle: source
+      target: upload_source_oss
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+      id: upload_source_oss-source-prepare_nano_reference-target
+      selected: false
+      source: upload_source_oss
+      sourceHandle: source
+      target: prepare_nano_reference
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+      id: upload_source_oss-fail-branch-err_upload_source-target
+      selected: false
+      source: upload_source_oss
+      sourceHandle: fail-branch
+      target: err_upload_source
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: err_upload_source-source-unified_response_agg-target
+      selected: false
+      source: err_upload_source
+      sourceHandle: source
+      target: unified_response_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        sourceType: tool
+        targetType: list-operator
+      id: decode_generated-source-first_cropped_file-target
+      selected: false
+      source: decode_generated
+      sourceHandle: source
+      target: first_cropped_file
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: adw-valid-true-normalize_source_url-target
+      selected: false
+      source: adw-valid
+      sourceHandle: 'true'
+      target: normalize_source_url
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: http-request
+      id: normalize_source_url-source-download_source_http-target
+      selected: false
+      source: normalize_source_url
+      sourceHandle: source
+      target: download_source_http
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        code: "import re\n\n\ndef normalize_languages(value):\n    if isinstance(value, list):\n        parts = value\n  \
+          \  else:\n        parts = re.split(r\"[,，;；\\n]+\", str(value or \"\"))\n\n    result = []\n    seen = set()\n \
+          \   for item in parts:\n        language = str(item or \"\").strip()\n        key = language.casefold()\n      \
+          \  if language and key not in seen:\n            seen.add(key)\n            result.append(language)\n    return\
+          \ result\n\n\ndef build_channel_prompt(channel: str, output_ratio: str, language: str) -> str:\n    return (\n \
+          \       f\"Edit and localize the supplied advertising image for the {channel.upper()} channel \"\n        f\"on\
+          \ a {output_ratio} canvas. \"\n        f\"Translate only the text already visible in the source image into natural,\
+          \ concise, fluent {language}. \"\n        \"Do not translate brand logos or logo text. \"\n        \"Preserve the\
+          \ original product, people, logo, pricing, offer meaning, visual hierarchy, colors, \"\n        \"composition style,\
+          \ and brand identity. \"\n        \"Adjust spacing and placement only as needed to fit the target canvas and prevent\
+          \ cropping. \"\n        \"Ensure that no important product, logo, headline, price, CTA, or legal text is cropped.\
+          \ \"\n        \"Do not add any extra claims, products, prices, discounts, logos, people, or promotional statements.\
+          \ \"\n        \"Keep all translated text accurate, readable, correctly spelled, and visually consistent with the\
+          \ source image. \"\n        \"Return the edited image.\"\n    )\n\n\ndef main(image_url=\"\", language=\"\", channel=\"\
+          adw\", **kwargs):\n    url = str(image_url or \"\").strip()\n    languages = normalize_languages(language)\n   \
+          \ channel = str(channel or \"adw\").strip().lower()\n    errors = []\n\n    if not url.startswith((\"http://\",\
+          \ \"https://\")):\n        errors.append(\"image_url 必须是 http/https URL\")\n    if not languages:\n        errors.append(\"\
+          language 不能为空\")\n    if channel not in (\"adw\", \"fb\", \"sc\"):\n        errors.append(\"channel 只支持 adw、fb 或\
+          \ sc\")\n\n    tasks = []\n    if not errors:\n        if channel == \"sc\":\n            sizes = [\n          \
+          \      (\"9:16\", \"9:16\", 1080, 1920),\n            ]\n        else:\n            sizes = [\n                (\"\
+          1:1\", \"1:1\", 800, 800),\n                (\"1.91:1\", \"16:9\", 1200, 628),\n                (\"4:5\", \"4:5\"\
+          , 960, 1200),\n                (\"9:16\", \"9:16\", 1080, 1920),\n            ]\n\n        for target_language in\
+          \ languages:\n            for output_ratio, generation_ratio, width, height in sizes:\n                tasks.append({\n\
+          \                    \"image_url\": url,\n                    \"language\": target_language,\n                 \
+          \   \"channel\": channel,\n                    \"output_ratio\": output_ratio,\n                    \"generation_ratio\"\
+          : generation_ratio,\n                    \"width\": width,\n                    \"height\": height,\n          \
+          \          \"prompt\": build_channel_prompt(channel, output_ratio, target_language),\n                })\n\n   \
+          \ return {\n        \"valid\": \"1\" if not errors else \"0\",\n        \"error\": \"；\".join(errors),\n       \
+          \ \"tasks\": tasks,\n        \"task_count\": len(tasks),\n        \"channel\": channel,\n    }\n"
+        code_language: python3
+        error_strategy: fail-branch
+        outputs:
+          channel:
+            children: null
+            type: string
+          error:
+            children: null
+            type: string
+          task_count:
+            children: null
+            type: number
+          tasks:
+            children: null
+            type: array[object]
+          valid:
+            children: null
+            type: string
+        selected: false
+        title: 校验参数并按渠道生成任务
+        type: code
+        variables:
+        - value_selector:
+          - adw-start
+          - image_url
+          value_type: string
+          variable: image_url
+        - value_selector:
+          - adw-start
+          - language
+          value_type: string
+          variable: language
+        - value_selector:
+          - adw-start
+          - channel
+          value_type: string
+          variable: channel
+      height: 88
+      id: adw-prepare
+      position:
+        x: 342
+        y: 622.6333333333333
+      positionAbsolute:
+        x: 342
+        y: 622.6333333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        selected: false
+        title: 输入参数
+        type: start
+        variables:
+        - allowed_file_extensions: []
+          allowed_file_types:
+          - image
+          allowed_file_upload_methods:
+          - remote_url
+          default: ''
+          hint: 必须是可由 Dify 服务端公网访问的 http/https 图片 URL
+          label: 图片 URL
+          max_length: 2048
+          options: []
+          placeholder: https://example.com/source.png
+          required: true
+          type: paragraph
+          variable: image_url
+        - allowed_file_extensions: []
+          allowed_file_types:
+          - custom
+          allowed_file_upload_methods: []
+          default: ''
+          hint: 支持任意语言名称或语言代码；多个语言可用逗号分隔
+          label: 目标语言
+          max_length: 512
+          options: []
+          placeholder: 例如：德语；或 de,fr,ja
+          required: true
+          type: paragraph
+          variable: language
+        - allowed_file_extensions: []
+          allowed_file_types:
+          - custom
+          allowed_file_upload_methods: []
+          default: adw
+          hint: adw/fb：800×800、1200×628、960×1200、1080×1920；sc：1080×1920 竖图
+          label: 渠道
+          max_length: 16
+          options:
+          - adw
+          - fb
+          - sc
+          placeholder: ''
+          required: true
+          type: select
+          variable: channel
+      height: 161
+      id: adw-start
+      position:
+        x: 0
+        y: 541.3
+      positionAbsolute:
+        x: 0
+        y: 541.3
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: 5dbe6a25-195c-4860-84ee-68a3f8b44101
+            value: '1'
+            varType: string
+            variable_selector:
+            - adw-prepare
+            - valid
+          id: 'true'
+          logical_operator: and
+        selected: false
+        title: 参数是否有效
+        type: if-else
+      height: 124
+      id: adw-valid
+      position:
+        x: 704
+        y: 532.4333333333334
+      positionAbsolute:
+        x: 704
+        y: 532.4333333333334
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        error_handle_mode: continue-on-error
+        flatten_output: true
+        height: 871.5333333333333
+        is_parallel: true
+        iterator_input_type: array[object]
+        iterator_selector:
+        - adw-prepare
+        - tasks
+        output_selector:
+        - iter_result_agg
+        - output
+        output_type: array[object]
+        parallel_nums: 4
+        selected: false
+        start_node_id: channel-iteration-start
+        title: 按渠道与语种并行扩尺寸生图并缩放上传
+        type: iteration
+        width: 3866
+      height: 872
+      id: channel-iteration
+      position:
+        x: 2766
+        y: 0
+      positionAbsolute:
+        x: 2766
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 3866
+      zIndex: 0
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: channel-iteration-start
+      parentId: channel-iteration
+      position:
+        x: 60
+        y: 416.8499999999999
+      positionAbsolute:
+        x: 2826
+        y: 416.8499999999999
+      selectable: false
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1001
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: cond-has-image
+            value: '1'
+            varType: string
+            variable_selector:
+            - parse_gen_result
+            - has_image
+          id: 'true'
+          logical_operator: and
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        selected: false
+        title: 生图是否成功
+        type: if-else
+      height: 124
+      id: check_has_image
+      parentId: channel-iteration
+      position:
+        x: 1210
+        y: 249.05
+      positionAbsolute:
+        x: 3976
+        y: 249.05
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\n\n\ndef main(image_url=\"\", channel=\"\", error_type=\"\", error_message=\"\"):\n    etype =\
+          \ str(error_type or \"RuntimeError\").strip()\n    emsg = str(error_message or \"校验参数并生成任务执行异常\").strip()[:2000]\n\
+          \    msg = f\"[adw-prepare] 校验参数并生成任务异常 ({etype}): {emsg}\"\n    payload = {\n        \"code\": 500,\n        \"\
+          msg\": msg,\n        \"data\": {\n            \"channel\": str(channel or \"\").strip().lower(),\n            \"\
+          source_image_url\": str(image_url or \"\").strip(),\n            \"task_count\": 0,\n            \"success_count\"\
+          : 0,\n            \"failed_count\": 0,\n            \"results\": [],\n            \"failed_node\": \"adw-prepare\"\
+          ,\n            \"error_type\": etype,\n            \"error_message\": emsg,\n        },\n    }\n    return {\"response_json\"\
+          : json.dumps(payload, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 捕获 校验参数并生成任务 节点运行时异常并返回统一 code/msg/data 结构。
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: 校验参数并生成任务-异常响应
+        type: code
+        variables:
+        - value_selector:
+          - adw-start
+          - image_url
+          value_type: string
+          variable: image_url
+        - value_selector:
+          - adw-start
+          - channel
+          value_type: string
+          variable: channel
+        - value_selector:
+          - adw-prepare
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - adw-prepare
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: err_adw_prepare
+      position:
+        x: 704
+        y: 972.5333333333333
+      positionAbsolute:
+        x: 704
+        y: 972.5333333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(image_url=\"\", channel=\"\", error_type=\"\", error_message=\"\"):\n    etype =\
+          \ str(error_type or \"RuntimeError\").strip()\n    emsg = str(error_message or \"组装统一返回结果执行异常\").strip()[:2000]\n\
+          \    msg = f\"[final-result] 组装统一返回结果异常 ({etype}): {emsg}\"\n    payload = {\n        \"code\": 500,\n        \"\
+          msg\": msg,\n        \"data\": {\n            \"channel\": str(channel or \"\").strip().lower(),\n            \"\
+          source_image_url\": str(image_url or \"\").strip(),\n            \"task_count\": 0,\n            \"success_count\"\
+          : 0,\n            \"failed_count\": 0,\n            \"results\": [],\n            \"failed_node\": \"final-result\"\
+          ,\n            \"error_type\": etype,\n            \"error_message\": emsg,\n        },\n    }\n    return {\"response_json\"\
+          : json.dumps(payload, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 捕获 组装统一返回结果 节点运行时异常并返回统一 code/msg/data 结构。
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: 组装统一返回结果-异常响应
+        type: code
+        variables:
+        - value_selector:
+          - adw-start
+          - image_url
+          value_type: string
+          variable: image_url
+        - value_selector:
+          - adw-start
+          - channel
+          value_type: string
+          variable: channel
+        - value_selector:
+          - final-result
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - final-result
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: err_final_result
+      position:
+        x: 7456
+        y: 644.0944444444444
+      positionAbsolute:
+        x: 7456
+        y: 644.0944444444444
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        output_type: array[object]
+        selected: false
+        title: 合并生图与参数错误结果
+        type: variable-aggregator
+        variables:
+        - - channel-iteration
+          - output
+        - - adw-prepare
+          - tasks
+      height: 134
+      id: final-aggregator
+      position:
+        x: 6752
+        y: 624.8611111111111
+      positionAbsolute:
+        x: 6752
+        y: 624.8611111111111
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        outputs:
+        - value_selector:
+          - unpack_unified_response
+          - code
+          value_type: number
+          variable: code
+        - value_selector:
+          - unpack_unified_response
+          - msg
+          value_type: string
+          variable: msg
+        - value_selector:
+          - unpack_unified_response
+          - data
+          value_type: object
+          variable: data
+        selected: false
+        title: 统一输出结果 (code/msg/data)
+        type: end
+      height: 140
+      id: final-end
+      position:
+        x: 8502
+        y: 766.6777777777777
+      positionAbsolute:
+        x: 8502
+        y: 766.6777777777777
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(\n    results=None,\n    validation_error=\"\",\n    task_count=0,\n    channel=\"\
+          \",\n    image_url=\"\",\n    **kwargs\n):\n    raw_items = results if isinstance(results, list) else []\n    error_reason\
+          \ = str(validation_error or \"\").strip()\n    ch = str(channel or \"\").strip().lower()\n    src_url = str(image_url\
+          \ or \"\").strip()\n\n    try:\n        count = int(task_count or 0)\n    except (TypeError, ValueError):\n    \
+          \    count = 0\n\n    if error_reason:\n        payload = {\n            \"code\": 400,\n            \"msg\": error_reason,\n\
+          \            \"data\": {\n                \"channel\": ch,\n                \"source_image_url\": src_url,\n   \
+          \             \"task_count\": 0,\n                \"success_count\": 0,\n                \"failed_count\": 0,\n\
+          \                \"results\": [],\n                \"failed_node\": \"adw-prepare\",\n                \"error_type\"\
+          : \"ValidationError\",\n                \"error_message\": error_reason,\n            },\n        }\n        return\
+          \ {\"response_json\": json.dumps(payload, ensure_ascii=False)}\n\n    items = []\n    failed_items = []\n    for\
+          \ item in raw_items:\n        if isinstance(item, dict):\n            items.append(item)\n            if item.get(\"\
+          error\") or not str(item.get(\"image_url\") or \"\").strip():\n                failed_items.append(item)\n     \
+          \   else:\n            failed_obj = {\n                \"channel\": ch,\n                \"image_url\": \"\",\n\
+          \                \"source_image_url\": src_url,\n                \"error\": \"ITERATION_ITEM_FAILED\",\n       \
+          \         \"failed_node\": \"channel-iteration\",\n                \"error_type\": \"IterationError\",\n       \
+          \         \"error_message\": \"迭代任务返回空结果或异常终止\",\n            }\n            items.append(failed_obj)\n        \
+          \    failed_items.append(failed_obj)\n\n    expected = max(count, len(items))\n    missing_count = max(0, expected\
+          \ - len(items))\n    failed_count = len(failed_items) + missing_count\n    success_count = max(0, expected - failed_count)\n\
+          \n    if expected == 0:\n        code = 500\n        msg = \"未生成任何扩尺寸任务\"\n        first_node = \"adw-prepare\"\n\
+          \        first_err_type = \"EmptyTaskError\"\n        first_err_msg = msg\n    elif failed_count == 0:\n       \
+          \ code = 200\n        msg = \"success\"\n        first_node = \"\"\n        first_err_type = \"\"\n        first_err_msg\
+          \ = \"\"\n    else:\n        code = 502\n        first_fail = failed_items[0] if failed_items else {}\n        first_node\
+          \ = str(first_fail.get(\"failed_node\") or \"channel-iteration\")\n        first_err_type = str(first_fail.get(\"\
+          error_type\") or \"TaskExecutionError\")\n        first_err_msg = str(first_fail.get(\"error_message\") or first_fail.get(\"\
+          error\") or \"部分或全部扩尺寸任务失败\")\n        detail_parts = []\n        for fi in failed_items:\n            lang = fi.get(\"\
+          language\") or \"\"\n            ratio = fi.get(\"ratio\") or \"\"\n            fnode = fi.get(\"failed_node\")\
+          \ or \"unknown\"\n            ferr = fi.get(\"error\") or \"failed\"\n            tag = \" \".join(p for p in (lang,\
+          \ ratio) if p)\n            prefix = f\"{tag} \" if tag else \"\"\n            detail_parts.append(f\"{prefix}[{fnode}]\
+          \ {ferr}\")\n        if missing_count:\n            detail_parts.append(f\"缺失 {missing_count} 条结果\")\n        msg\
+          \ = f\"{failed_count}/{expected} 扩尺寸任务失败：\" + \"；\".join(detail_parts)[:1000]\n\n    payload = {\n        \"code\"\
+          : code,\n        \"msg\": msg,\n        \"data\": {\n            \"channel\": ch,\n            \"source_image_url\"\
+          : src_url,\n            \"task_count\": expected,\n            \"success_count\": success_count,\n            \"\
+          failed_count\": failed_count,\n            \"results\": items,\n            \"failed_node\": first_node,\n     \
+          \       \"error_type\": first_err_type,\n            \"error_message\": first_err_msg,\n        },\n    }\n    return\
+          \ {\"response_json\": json.dumps(payload, ensure_ascii=False)}\n"
+        code_language: python3
+        error_strategy: fail-branch
+        outputs:
+          response_json:
+            children: null
+            type: string
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 组装统一返回结果 (code/msg/data)
+        type: code
+        variables:
+        - value_selector:
+          - final-aggregator
+          - output
+          value_type: array[object]
+          variable: results
+        - value_selector:
+          - adw-prepare
+          - error
+          value_type: string
+          variable: validation_error
+        - value_selector:
+          - adw-prepare
+          - task_count
+          value_type: number
+          variable: task_count
+        - value_selector:
+          - adw-prepare
+          - channel
+          value_type: string
+          variable: channel
+        - value_selector:
+          - adw-start
+          - image_url
+          value_type: string
+          variable: image_url
+      height: 118
+      id: final-result
+      position:
+        x: 7094
+        y: 673.1944444444445
+      positionAbsolute:
+        x: 7094
+        y: 673.1944444444445
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 取生图解码结果中的第一张图片文件。
+        extract_by:
+          enabled: true
+          serial: '1'
+        filter_by:
+          enabled: false
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        limit:
+          enabled: false
+          size: 10
+        order_by:
+          enabled: false
+        selected: false
+        title: 取生图首文件
+        type: list-operator
+        var_type: array[file]
+        variable:
+        - decode_generated
+        - files
+      height: 120
+      id: first_cropped_file
+      parentId: channel-iteration
+      position:
+        x: 1894
+        y: 262.26666666666665
+      positionAbsolute:
+        x: 4660
+        y: 262.26666666666665
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 调用 Gemini Nano Banana 2 Lite 工具插件生成目标比例与语种的广告图。
+        isInIteration: true
+        isInLoop: false
+        is_team_authorization: true
+        iteration_id: channel-iteration
+        paramSchemas:
+        - auto_generate: null
+          default: gemini-3.1-flash-lite-image
+          form: llm
+          human_description:
+            en_US: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            ja_JP: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            pt_BR: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            zh_Hans: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+          input_schema: null
+          label:
+            en_US: model
+            ja_JP: model
+            pt_BR: model
+            zh_Hans: model
+          llm_description: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+            Banana 2）。
+          max: null
+          min: null
+          multiple: false
+          name: model
+          options: []
+          placeholder:
+            en_US: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            ja_JP: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            pt_BR: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            zh_Hans: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            ja_JP: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            pt_BR: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            zh_Hans: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+          input_schema: null
+          label:
+            en_US: contents
+            ja_JP: contents
+            pt_BR: contents
+            zh_Hans: contents
+          llm_description: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+            6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+            "data": "这里填图片的Base64编码"}}]}]。'
+          max: null
+          min: null
+          multiple: false
+          name: contents
+          options: []
+          placeholder:
+            en_US: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            ja_JP: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            pt_BR: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            zh_Hans: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: array
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            ja_JP: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            pt_BR: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            zh_Hans: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+          input_schema: null
+          label:
+            en_US: generationConfig
+            ja_JP: generationConfig
+            pt_BR: generationConfig
+            zh_Hans: generationConfig
+          llm_description: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1",
+            "imageSize": "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+          max: null
+          min: null
+          multiple: false
+          name: generationConfig
+          options: []
+          placeholder:
+            en_US: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            ja_JP: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            pt_BR: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            zh_Hans: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        params:
+          contents: ''
+          generationConfig: ''
+          model: ''
+        plugin_id: null
+        plugin_unique_identifier: null
+        provider_icon:
+          background: '#FEF7C3'
+          content: 🕵️
+        provider_id: 2a3d8f3f-1e3d-40b5-a1a2-83efa3c29881
+        provider_name: Gemini Nano Banana 2 Lite 图片生成
+        provider_show_name: Gemini Nano Banana 2 Lite 图片生成
+        provider_type: api
+        selected: false
+        title: 扩尺寸生图 (Gemini Nano Banana 2 Lite)
+        tool_configurations: {}
+        tool_description: 【图生图】传入 1 张参考图和一段修改说明，基于原图生成一张新图片。适合换背景、改风格、换材质、局部修改、保留人物或商品不变只改环境等。当有 1 张原图需要修改时使用本工具。
+        tool_label: image_to_image
+        tool_name: image_to_image
+        tool_node_version: '2'
+        tool_parameters:
+          contents:
+            type: variable
+            value:
+            - unpack_task
+            - gemini_contents
+          generationConfig:
+            type: mixed
+            value: '{{#unpack_task.gemini_generation_config#}}'
+          model:
+            type: mixed
+            value: gemini-3.1-flash-lite-image
+        type: tool
+        error_strategy: fail-branch
+      height: 324
+      id: generate_translated_image
+      parentId: channel-iteration
+      position:
+        x: 526
+        y: 228.84999999999997
+      positionAbsolute:
+        x: 3292
+        y: 228.84999999999997
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import uuid\n\n\ndef main(item=None, error_type=\"\", error_message=\"\"):\n    task = item if isinstance(item,\
+          \ dict) else {}\n    etype = str(error_type or \"RuntimeError\").strip()\n    emsg = str(error_message or \"扩尺寸生图执行异常\"\
+          ).strip()[:1000]\n    err_text = f\"[generate_translated_image] {etype}: {emsg}\"\n    return {\n        \"result\"\
+          : {\n            \"channel\": str(task.get(\"channel\") or \"adw\"),\n            \"language\": str(task.get(\"\
+          language\") or \"\"),\n            \"ratio\": str(task.get(\"output_ratio\") or \"1:1\"),\n            \"generation_ratio\"\
+          : str(task.get(\"generation_ratio\") or \"1:1\"),\n            \"width\": int(task.get(\"width\") or 800),\n   \
+          \         \"height\": int(task.get(\"height\") or 800),\n            \"image_url\": \"\",\n            \"origin_image_url\"\
+          : \"\",\n            \"source_image_url\": str(task.get(\"image_url\") or \"\"),\n            \"error\": err_text,\n\
+          \            \"failed_node\": \"generate_translated_image\",\n            \"error_type\": etype,\n            \"\
+          error_message\": emsg,\n            \"trace_id\": str(uuid.uuid4()),\n        }\n    }\n"
+        code_language: python3
+        desc: 捕获 扩尺寸生图 节点运行时异常并封装标准失败结果。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        outputs:
+          result:
+            children: null
+            type: object
+        selected: false
+        title: 扩尺寸生图-异常捕获
+        type: code
+        variables:
+        - value_selector:
+          - channel-iteration
+          - item
+          value_type: object
+          variable: item
+        - value_selector:
+          - generate_translated_image
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - generate_translated_image
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: iter_err_generate
+      parentId: channel-iteration
+      position:
+        x: 868
+        y: 642.2333333333332
+      positionAbsolute:
+        x: 3634
+        y: 642.2333333333332
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import uuid\n\n\ndef main(item=None, error_type=\"\", error_message=\"\"):\n    task = item if isinstance(item,\
+          \ dict) else {}\n    etype = str(error_type or \"RuntimeError\").strip()\n    emsg = str(error_message or \"解析生图结果执行异常\"\
+          ).strip()[:1000]\n    err_text = f\"[parse_gen_result] {etype}: {emsg}\"\n    return {\n        \"result\": {\n\
+          \            \"channel\": str(task.get(\"channel\") or \"adw\"),\n            \"language\": str(task.get(\"language\"\
+          ) or \"\"),\n            \"ratio\": str(task.get(\"output_ratio\") or \"1:1\"),\n            \"generation_ratio\"\
+          : str(task.get(\"generation_ratio\") or \"1:1\"),\n            \"width\": int(task.get(\"width\") or 800),\n   \
+          \         \"height\": int(task.get(\"height\") or 800),\n            \"image_url\": \"\",\n            \"origin_image_url\"\
+          : \"\",\n            \"source_image_url\": str(task.get(\"image_url\") or \"\"),\n            \"error\": err_text,\n\
+          \            \"failed_node\": \"parse_gen_result\",\n            \"error_type\": etype,\n            \"error_message\"\
+          : emsg,\n            \"trace_id\": str(uuid.uuid4()),\n        }\n    }\n"
+        code_language: python3
+        desc: 捕获 解析生图结果 节点运行时异常并封装标准失败结果。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        outputs:
+          result:
+            children: null
+            type: object
+        selected: false
+        title: 解析生图结果-异常捕获
+        type: code
+        variables:
+        - value_selector:
+          - channel-iteration
+          - item
+          value_type: object
+          variable: item
+        - value_selector:
+          - parse_gen_result
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - parse_gen_result
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: iter_err_parse_gen
+      parentId: channel-iteration
+      position:
+        x: 1210
+        y: 561.2333333333332
+      positionAbsolute:
+        x: 3976
+        y: 561.2333333333332
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import uuid\n\n\ndef main(item=None, error_type=\"\", error_message=\"\"):\n    task = item if isinstance(item,\
+          \ dict) else {}\n    etype = str(error_type or \"RuntimeError\").strip()\n    emsg = str(error_message or \"提取缩放成品URL执行异常\"\
+          ).strip()[:1000]\n    err_text = f\"[parse_final_url] {etype}: {emsg}\"\n    return {\n        \"result\": {\n \
+          \           \"channel\": str(task.get(\"channel\") or \"adw\"),\n            \"language\": str(task.get(\"language\"\
+          ) or \"\"),\n            \"ratio\": str(task.get(\"output_ratio\") or \"1:1\"),\n            \"generation_ratio\"\
+          : str(task.get(\"generation_ratio\") or \"1:1\"),\n            \"width\": int(task.get(\"width\") or 800),\n   \
+          \         \"height\": int(task.get(\"height\") or 800),\n            \"image_url\": \"\",\n            \"origin_image_url\"\
+          : \"\",\n            \"source_image_url\": str(task.get(\"image_url\") or \"\"),\n            \"error\": err_text,\n\
+          \            \"failed_node\": \"parse_final_url\",\n            \"error_type\": etype,\n            \"error_message\"\
+          : emsg,\n            \"trace_id\": str(uuid.uuid4()),\n        }\n    }\n"
+        code_language: python3
+        desc: 捕获 提取缩放成品URL 节点运行时异常并封装标准失败结果。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        outputs:
+          result:
+            children: null
+            type: object
+        selected: false
+        title: 提取缩放成品URL-异常捕获
+        type: code
+        variables:
+        - value_selector:
+          - channel-iteration
+          - item
+          value_type: object
+          variable: item
+        - value_selector:
+          - parse_final_url
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - parse_final_url
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: iter_err_parse_url
+      parentId: channel-iteration
+      position:
+        x: 2900
+        y: 292.9666666666666
+      positionAbsolute:
+        x: 5666
+        y: 292.9666666666666
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import uuid\n\n\ndef main(item=None, error_type=\"\", error_message=\"\"):\n    task = item if isinstance(item,\
+          \ dict) else {}\n    etype = str(error_type or \"RuntimeError\").strip()\n    emsg = str(error_message or \"缩放图\
+          \ Base64 转图片文件执行异常\").strip()[:1000]\n    err_text = f\"[decode_generated] {etype}: {emsg}\"\n    return {\n   \
+          \     \"result\": {\n            \"channel\": str(task.get(\"channel\") or \"adw\"),\n            \"language\":\
+          \ str(task.get(\"language\") or \"\"),\n            \"ratio\": str(task.get(\"output_ratio\") or \"1:1\"),\n   \
+          \         \"generation_ratio\": str(task.get(\"generation_ratio\") or \"1:1\"),\n            \"width\": int(task.get(\"\
+          width\") or 800),\n            \"height\": int(task.get(\"height\") or 800),\n            \"image_url\": \"\",\n\
+          \            \"origin_image_url\": \"\",\n            \"source_image_url\": str(task.get(\"image_url\") or \"\"\
+          ),\n            \"error\": err_text,\n            \"failed_node\": \"decode_generated\",\n            \"error_type\"\
+          : etype,\n            \"error_message\": emsg,\n            \"trace_id\": str(uuid.uuid4()),\n        }\n    }\n"
+        code_language: python3
+        desc: 捕获 缩放图 Base64 转图片文件 节点运行时异常并封装标准失败结果。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        outputs:
+          result:
+            children: null
+            type: object
+        selected: false
+        title: 缩放图转文件-异常捕获
+        type: code
+        variables:
+        - value_selector:
+          - channel-iteration
+          - item
+          value_type: object
+          variable: item
+        - value_selector:
+          - decode_generated
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - decode_generated
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: iter_err_scale
+      parentId: channel-iteration
+      position:
+        x: 1894
+        y: 466.9
+      positionAbsolute:
+        x: 4660
+        y: 466.9
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import uuid\n\n\ndef main(item=None, error_type=\"\", error_message=\"\"):\n    task = item if isinstance(item,\
+          \ dict) else {}\n    etype = str(error_type or \"RuntimeError\").strip()\n    emsg = str(error_message or \"拆包任务参数执行异常\"\
+          ).strip()[:1000]\n    err_text = f\"[unpack_task] {etype}: {emsg}\"\n    return {\n        \"result\": {\n     \
+          \       \"channel\": str(task.get(\"channel\") or \"adw\"),\n            \"language\": str(task.get(\"language\"\
+          ) or \"\"),\n            \"ratio\": str(task.get(\"output_ratio\") or \"1:1\"),\n            \"generation_ratio\"\
+          : str(task.get(\"generation_ratio\") or \"1:1\"),\n            \"width\": int(task.get(\"width\") or 800),\n   \
+          \         \"height\": int(task.get(\"height\") or 800),\n            \"image_url\": \"\",\n            \"origin_image_url\"\
+          : \"\",\n            \"source_image_url\": str(task.get(\"image_url\") or \"\"),\n            \"error\": err_text,\n\
+          \            \"failed_node\": \"unpack_task\",\n            \"error_type\": etype,\n            \"error_message\"\
+          : emsg,\n            \"trace_id\": str(uuid.uuid4()),\n        }\n    }\n"
+        code_language: python3
+        desc: 捕获 拆包任务参数 节点运行时异常并封装标准失败结果。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        outputs:
+          result:
+            children: null
+            type: object
+        selected: false
+        title: 拆包任务参数-异常捕获
+        type: code
+        variables:
+        - value_selector:
+          - channel-iteration
+          - item
+          value_type: object
+          variable: item
+        - value_selector:
+          - unpack_task
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - unpack_task
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: iter_err_unpack
+      parentId: channel-iteration
+      position:
+        x: 526
+        y: 731.5333333333333
+      positionAbsolute:
+        x: 3292
+        y: 731.5333333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import uuid\n\n\ndef main(item=None, error_type=\"\", error_message=\"\"):\n    task = item if isinstance(item,\
+          \ dict) else {}\n    etype = str(error_type or \"RuntimeError\").strip()\n    emsg = str(error_message or \"上传缩放成品到OSS执行异常\"\
+          ).strip()[:1000]\n    err_text = f\"[upload_final_oss] {etype}: {emsg}\"\n    return {\n        \"result\": {\n\
+          \            \"channel\": str(task.get(\"channel\") or \"adw\"),\n            \"language\": str(task.get(\"language\"\
+          ) or \"\"),\n            \"ratio\": str(task.get(\"output_ratio\") or \"1:1\"),\n            \"generation_ratio\"\
+          : str(task.get(\"generation_ratio\") or \"1:1\"),\n            \"width\": int(task.get(\"width\") or 800),\n   \
+          \         \"height\": int(task.get(\"height\") or 800),\n            \"image_url\": \"\",\n            \"origin_image_url\"\
+          : \"\",\n            \"source_image_url\": str(task.get(\"image_url\") or \"\"),\n            \"error\": err_text,\n\
+          \            \"failed_node\": \"upload_final_oss\",\n            \"error_type\": etype,\n            \"error_message\"\
+          : emsg,\n            \"trace_id\": str(uuid.uuid4()),\n        }\n    }\n"
+        code_language: python3
+        desc: 捕获 上传缩放成品到OSS 节点运行时异常并封装标准失败结果。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        outputs:
+          result:
+            children: null
+            type: object
+        selected: false
+        title: 上传缩放成品到OSS-异常捕获
+        type: code
+        variables:
+        - value_selector:
+          - channel-iteration
+          - item
+          value_type: object
+          variable: item
+        - value_selector:
+          - upload_final_oss
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - upload_final_oss
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: iter_err_upload
+      parentId: channel-iteration
+      position:
+        x: 2558
+        y: 373.9666666666666
+      positionAbsolute:
+        x: 5324
+        y: 373.9666666666666
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 汇聚正常结果与任一异常分支结果。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        output_type: object
+        selected: false
+        title: 汇聚单条正常与异常结果
+        type: variable-aggregator
+        variables:
+        - - pack_task_result
+          - result
+        - - iter_err_unpack
+          - result
+        - - iter_err_generate
+          - result
+        - - iter_err_parse_gen
+          - result
+        - - iter_err_scale
+          - result
+        - - iter_err_upload
+          - result
+        - - iter_err_parse_url
+          - result
+      height: 292
+      id: iter_result_agg
+      parentId: channel-iteration
+      position:
+        x: 3564
+        y: 410.23333333333335
+      positionAbsolute:
+        x: 6330
+        y: 410.23333333333335
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 汇聚缩放上传后的成品 URL 与失败分支空值。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        output_type: string
+        selected: false
+        title: 合并最终图片URL
+        type: variable-aggregator
+        variables:
+        - - parse_final_url
+          - final_url
+        - - parse_gen_result
+          - origin_image_url
+      height: 178
+      id: merge_final_url
+      parentId: channel-iteration
+      position:
+        x: 2900
+        y: 60
+      positionAbsolute:
+        x: 5666
+        y: 60
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import uuid\n\n\ndef main(item=None, final_url=\"\", origin_image_url=\"\", generation_error=\"\"):\n    task\
+          \ = item if isinstance(item, dict) else {}\n    image_url = str(final_url or \"\").strip()\n    origin_url = str(origin_image_url\
+          \ or \"\").strip()\n    err = str(generation_error or \"\").strip()\n    failed_node = \"\"\n    if err:\n     \
+          \   failed_node = \"generate_translated_image\"\n    elif not image_url:\n        err = \"GENERATION_FAILED\"\n\
+          \        failed_node = \"upload_final_oss\"\n    return {\n        \"result\": {\n            \"channel\": str(task.get(\"\
+          channel\") or \"adw\"),\n            \"language\": str(task.get(\"language\") or \"\"),\n            \"ratio\":\
+          \ str(task.get(\"output_ratio\") or \"1:1\"),\n            \"generation_ratio\": str(task.get(\"generation_ratio\"\
+          ) or \"1:1\"),\n            \"width\": int(task.get(\"width\") or 800),\n            \"height\": int(task.get(\"\
+          height\") or 800),\n            \"image_url\": image_url if not err else \"\",\n            \"origin_image_url\"\
+          : origin_url,\n            \"source_image_url\": str(task.get(\"image_url\") or \"\"),\n            \"error\": err,\n\
+          \            \"failed_node\": failed_node,\n            \"error_type\": \"GenerationError\" if err else \"\",\n\
+          \            \"error_message\": err,\n            \"trace_id\": str(uuid.uuid4()),\n        }\n    }\n"
+        code_language: python3
+        desc: 按标准字段结构打包单条渠道扩尺寸生图结果。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        outputs:
+          result:
+            children: null
+            type: object
+        selected: false
+        title: 整理单条输出结果
+        type: code
+        variables:
+        - value_selector:
+          - channel-iteration
+          - item
+          value_type: object
+          variable: item
+        - value_selector:
+          - merge_final_url
+          - output
+          value_type: string
+          variable: final_url
+        - value_selector:
+          - parse_gen_result
+          - origin_image_url
+          value_type: string
+          variable: origin_image_url
+        - value_selector:
+          - parse_gen_result
+          - gen_error
+          value_type: string
+          variable: generation_error
+      height: 96
+      id: pack_task_result
+      parentId: channel-iteration
+      position:
+        x: 3222
+        y: 130.66666666666663
+      positionAbsolute:
+        x: 5988
+        y: 130.66666666666663
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\n\n\ndef _find_url(value) -> str:\n    if isinstance(value, dict):\n        for key in (\"file_url\"\
+          , \"image_url\", \"url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"\
+          http://\", \"https://\")):\n                return item.strip()\n        for item in value.values():\n         \
+          \   found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n\
+          \        for item in value:\n            found = _find_url(item)\n            if found:\n                return\
+          \ found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\"\
+          , \"https://\")):\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n    \
+          \            return _find_url(json.loads(text))\n            except Exception:\n                return \"\"\n  \
+          \  return \"\"\n\n\ndef main(oss_json=None, oss_text=\"\", fallback_url=\"\"):\n    url = _find_url(oss_json) or\
+          \ _find_url(oss_text) or str(fallback_url or \"\").strip()\n    return {\"final_url\": url}\n"
+        code_language: python3
+        desc: 提取 OSS 插件上传后的最终缩放成品 URL。
+        error_strategy: fail-branch
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        outputs:
+          final_url:
+            children: null
+            type: string
+        selected: false
+        title: 提取缩放成品URL
+        type: code
+        variables:
+        - value_selector:
+          - upload_final_oss
+          - json
+          value_type: array[object]
+          variable: oss_json
+        - value_selector:
+          - upload_final_oss
+          - text
+          value_type: string
+          variable: oss_text
+        - value_selector:
+          - parse_gen_result
+          - origin_image_url
+          value_type: string
+          variable: fallback_url
+      height: 132
+      id: parse_final_url
+      parentId: channel-iteration
+      position:
+        x: 2558
+        y: 268.96666666666664
+      positionAbsolute:
+        x: 5324
+        y: 268.96666666666664
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import base64\nimport io\nimport json\nimport re\nimport ssl\nimport urllib.parse\nimport urllib.request\n\
+          import uuid\n\n\nCHUNK_SIZE = 360000\nMAX_PARTS = 10\n\n\ndef _find_image_payload(value):\n    if isinstance(value,\
+          \ dict):\n        inline = value.get(\"inlineData\") or value.get(\"inline_data\") or {}\n        if isinstance(inline,\
+          \ dict):\n            inline_data = inline.get(\"data\")\n            inline_mime = inline.get(\"mimeType\") or\
+          \ inline.get(\"mime_type\") or \"\"\n            if isinstance(inline_data, str) and len(inline_data) > 100:\n \
+          \               return inline_data, str(inline_mime or \"image/png\")\n        data = (\n            value.get(\"\
+          b64_json\")\n            or value.get(\"image_base64\")\n            or value.get(\"base64\")\n            or value.get(\"\
+          data\")\n        )\n        mime = value.get(\"mimeType\") or value.get(\"mime_type\") or \"\"\n        if isinstance(data,\
+          \ str) and len(data) > 100 and (\n            data.startswith(\"data:image/\") or str(mime).startswith(\"image/\"\
+          ) or \"b64_json\" in value\n        ):\n            return data, str(mime or \"image/png\")\n        for nested\
+          \ in value.values():\n            found = _find_image_payload(nested)\n            if found:\n                return\
+          \ found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_image_payload(item)\n\
+          \            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n\
+          \        if text.startswith(\"data:image/\") and \",\" in text:\n            header, encoded = text.split(\",\"\
+          , 1)\n            match = re.match(r\"data:([^;]+)\", header)\n            return encoded, (match.group(1) if match\
+          \ else \"image/png\")\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_image_payload(json.loads(text))\n\
+          \            except Exception:\n                pass\n        match = re.search(r'\"data\"\\s*:\\s*\"([A-Za-z0-9+/=\\\
+          s]{200,})\"', text)\n        if match:\n            mime_match = re.search(r'\"mimeType\"\\s*:\\s*\"(image/[^\"\
+          ]+)\"', text)\n            return match.group(1), (mime_match.group(1) if mime_match else \"image/png\")\n    return\
+          \ None\n\n\ndef _find_url(value):\n    if isinstance(value, dict):\n        for key in (\"url\", \"remote_url\"\
+          , \"file_url\", \"image_url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"\
+          http://\", \"https://\")):\n                return item.strip()\n        for key, item in value.items():\n     \
+          \       if key in (\"error\", \"message\", \"detail\"):\n                continue\n            found = _find_url(item)\n\
+          \            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n\
+          \            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value,\
+          \ str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")) and \" \" not in\
+          \ text:\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n              \
+          \  return _find_url(json.loads(text))\n            except Exception:\n                pass\n    return \"\"\n\n\n\
+          def _find_error(value) -> str:\n    if isinstance(value, dict):\n        if value.get(\"success\") is False:\n \
+          \           msg = value.get(\"message\") or value.get(\"error\") or \"\"\n            if msg:\n                return\
+          \ str(msg)[:500]\n        for key in (\"error\", \"message\", \"detail\"):\n            item = value.get(key)\n\
+          \            if isinstance(item, dict):\n                nested = _find_error(item)\n                if nested:\n\
+          \                    return nested\n            elif isinstance(item, str) and item.strip() and item.strip().lower()\
+          \ != \"success\":\n                return item.strip()[:500]\n        for item in value.values():\n            found\
+          \ = _find_error(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n\
+          \        for item in value:\n            found = _find_error(item)\n            if found:\n                return\
+          \ found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"{\", \"[\"\
+          )):\n            try:\n                return _find_error(json.loads(text))\n            except Exception:\n   \
+          \             return \"\"\n    return \"\"\n\n\ndef _download_as_b64(url):\n    quoted = urllib.parse.quote(url,\
+          \ safe=\"\")\n    candidates = [\n        url,\n        f\"https://wsrv.nl/?url={quoted}&output=jpg&q=92\",\n  \
+          \  ]\n    for candidate in candidates:\n        try:\n            request = urllib.request.Request(\n          \
+          \      candidate,\n                headers={\n                    \"User-Agent\": (\n                        \"\
+          Mozilla/5.0 (Windows NT 10.0; Win64; x64) \"\n                        \"AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36\"\
+          \n                    ),\n                    \"Accept\": \"image/avif,image/webp,image/apng,image/*,*/*;q=0.8\"\
+          ,\n                },\n            )\n            with urllib.request.urlopen(\n                request,\n     \
+          \           context=ssl._create_unverified_context(),\n                timeout=90,\n            ) as response:\n\
+          \                data = response.read()\n                content_type = str(response.headers.get(\"Content-Type\"\
+          ) or \"\").split(\";\", 1)[0].lower()\n            is_image = (\n                data.startswith(b\"\\x89PNG\\r\\\
+          n\\x1a\\n\")\n                or data.startswith(b\"\\xff\\xd8\\xff\")\n                or (data[:4] == b\"RIFF\"\
+          \ and data[8:12] == b\"WEBP\")\n            )\n            if data and is_image:\n                return base64.b64encode(data).decode(\"\
+          ascii\"), content_type or \"image/jpeg\"\n        except Exception:\n            pass\n    return \"\", \"\"\n\n\
+          \ndef _detect_base64_mime(image_b64):\n    try:\n        header = base64.b64decode(image_b64[:256])\n    except\
+          \ Exception:\n        return \"\"\n    if header.startswith(b\"\\x89PNG\\r\\n\\x1a\\n\"):\n        return \"image/png\"\
+          \n    if header.startswith(b\"\\xff\\xd8\\xff\"):\n        return \"image/jpeg\"\n    if header[:4] == b\"RIFF\"\
+          \ and header[8:12] == b\"WEBP\":\n        return \"image/webp\"\n    return \"\"\n\n\ndef _empty_result(err):\n\
+          \    out = {\n        \"origin_image_url\": \"\",\n        \"gen_error\": err or \"GENERATION_NO_IMAGE\",\n    \
+          \    \"has_image\": \"0\",\n        \"suggested_filename\": \"\",\n    }\n    for i in range(MAX_PARTS):\n     \
+          \   out[f\"part_{i + 1}\"] = \"\"\n    return out\n\n\ndef main(imggen_json=None, imggen_text=\"\", filename_base=\"\
+          competitor\"):\n    source_url = \"\"\n    payload = _find_image_payload(imggen_json) or _find_image_payload(imggen_text)\n\
+          \    if payload:\n        image_b64, mime_type = payload\n    else:\n        source_url = _find_url(imggen_json)\
+          \ or _find_url(imggen_text)\n        if source_url:\n            image_b64, mime_type = _download_as_b64(source_url)\n\
+          \        else:\n            image_b64, mime_type = \"\", \"\"\n\n    if not image_b64:\n        err = _find_error(imggen_json)\
+          \ or _find_error(imggen_text) or \"GENERATION_NO_IMAGE\"\n        return _empty_result(err)\n\n    if image_b64.startswith(\"\
+          data:\") and \",\" in image_b64:\n        header, image_b64 = image_b64.split(\",\", 1)\n        match = re.match(r\"\
+          data:([^;]+)\", header)\n        if match:\n            mime_type = match.group(1)\n    image_b64 = re.sub(r\"\\\
+          s+\", \"\", image_b64)\n    if not image_b64:\n        return _empty_result(\"GENERATION_EMPTY_IMAGE\")\n\n    detected_mime\
+          \ = _detect_base64_mime(image_b64)\n    if detected_mime:\n        mime_type = detected_mime\n\n    mime_lower =\
+          \ str(mime_type or \"image/png\").lower()\n    if \"jpeg\" in mime_lower or \"jpg\" in mime_lower:\n        normalized_mime\
+          \ = \"image/jpeg\"\n        extension = \"jpg\"\n    else:\n        normalized_mime = \"image/png\"\n        extension\
+          \ = \"png\"\n\n    data_url = f\"data:{normalized_mime};base64,{image_b64}\"\n    if len(data_url) > CHUNK_SIZE\
+          \ * MAX_PARTS:\n        return _empty_result(f\"GENERATED_IMAGE_TOO_LARGE:{len(data_url)}\")\n\n    base = re.sub(r\"\
+          [^A-Za-z0-9_-]+\", \"_\", str(filename_base or \"competitor\")).strip(\"_\") or \"competitor\"\n    out = {\n  \
+          \      \"origin_image_url\": source_url,\n        \"gen_error\": \"\",\n        \"has_image\": \"1\",\n        \"\
+          suggested_filename\": f\"{base}_{uuid.uuid4().hex}.{extension}\",\n    }\n    for i in range(MAX_PARTS):\n     \
+          \   start = i * CHUNK_SIZE\n        end = start + CHUNK_SIZE\n        out[f\"part_{i + 1}\"] = data_url[start:end]\
+          \ if start < len(data_url) else \"\"\n    return out\n"
+        code_language: python3
+        desc: 解析 Gemini Nano Banana 2 Lite 返回的 Base64 图片并按上限分片。
+        error_strategy: fail-branch
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        outputs:
+          gen_error:
+            children: null
+            type: string
+          has_image:
+            children: null
+            type: string
+          origin_image_url:
+            children: null
+            type: string
+          suggested_filename:
+            children: null
+            type: string
+          part_1:
+            children: null
+            type: string
+          part_2:
+            children: null
+            type: string
+          part_3:
+            children: null
+            type: string
+          part_4:
+            children: null
+            type: string
+          part_5:
+            children: null
+            type: string
+          part_6:
+            children: null
+            type: string
+          part_7:
+            children: null
+            type: string
+          part_8:
+            children: null
+            type: string
+          part_9:
+            children: null
+            type: string
+          part_10:
+            children: null
+            type: string
+        selected: false
+        title: 解析生图结果
+        type: code
+        variables:
+        - value_selector:
+          - generate_translated_image
+          - json
+          value_type: array[object]
+          variable: imggen_json
+        - value_selector:
+          - generate_translated_image
+          - text
+          value_type: string
+          variable: imggen_text
+        - value_selector:
+          - unpack_task
+          - filename_base
+          value_type: string
+          variable: filename_base
+      height: 132
+      id: parse_gen_result
+      parentId: channel-iteration
+      position:
+        x: 868
+        y: 327.54999999999995
+      positionAbsolute:
+        x: 3634
+        y: 327.54999999999995
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 汇总正常响应与顶层异常分支响应。
+        output_type: string
+        selected: false
+        title: 汇聚统一响应
+        type: variable-aggregator
+        variables:
+        - - final-result
+          - response_json
+        - - err_adw_prepare
+          - response_json
+        - - err_final_result
+          - response_json
+        - - err_prepare_ref
+          - response_json
+        - - err_download_source
+          - response_json
+        - - err_upload_source
+          - response_json
+      height: 188
+      id: unified_response_agg
+      position:
+        x: 7818
+        y: 723.0111111111111
+      positionAbsolute:
+        x: 7818
+        y: 723.0111111111111
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\n\n\ndef _safe_segment(value, default=\"img\"):\n    text = re.sub(r\"[^A-Za-z0-9_-]+\"\
+          , \"_\", str(value or default).strip()).strip(\"_\")\n    return text[:40] or default\n\n\ndef main(item=None, ref_image_base64=\"\
+          \", ref_mime_type=\"image/jpeg\"):\n    task = item if isinstance(item, dict) else {}\n    channel = str(task.get(\"\
+          channel\") or \"adw\")\n    language = str(task.get(\"language\") or \"\")\n    image_url = str(task.get(\"image_url\"\
+          ) or \"\")\n    prompt = str(task.get(\"prompt\") or \"\")\n    output_ratio = str(task.get(\"output_ratio\") or\
+          \ \"1:1\")\n    generation_ratio = str(task.get(\"generation_ratio\") or \"1:1\")\n    width = int(task.get(\"width\"\
+          ) or 800)\n    height = int(task.get(\"height\") or 800)\n\n    encoded = str(ref_image_base64 or \"\").strip()\n\
+          \    mime = str(ref_mime_type or \"image/jpeg\").strip() or \"image/jpeg\"\n    parts = [{\"text\": prompt}]\n \
+          \   if encoded:\n        parts.append({\"inlineData\": {\"mimeType\": mime, \"data\": encoded}})\n    gemini_contents\
+          \ = [{\"role\": \"user\", \"parts\": parts}]\n    gemini_generation_config = json.dumps(\n        {\n          \
+          \  \"responseModalities\": [\"IMAGE\"],\n            \"imageConfig\": {\n                \"aspectRatio\": generation_ratio,\n\
+          \                \"imageSize\": \"1K\",\n            },\n        },\n        ensure_ascii=False,\n    )\n    filename_base\
+          \ = (\n        f\"competitor_{_safe_segment(channel, 'adw')}_\"\n        f\"{_safe_segment(language, 'lang')}_{width}x{height}\"\
+          \n    )\n    return {\n        \"channel\": channel,\n        \"language\": language,\n        \"image_url\": image_url,\n\
+          \        \"prompt\": prompt,\n        \"output_ratio\": output_ratio,\n        \"generation_ratio\": generation_ratio,\n\
+          \        \"width\": width,\n        \"height\": height,\n        \"gemini_contents\": gemini_contents,\n       \
+          \ \"gemini_generation_config\": gemini_generation_config,\n        \"filename_base\": filename_base,\n    }\n"
+        code_language: python3
+        desc: 拆包单条渠道尺寸与语种任务参数，并组装 Gemini Nano Banana 2 Lite 请求体。
+        error_strategy: fail-branch
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        outputs:
+          channel:
+            children: null
+            type: string
+          generation_ratio:
+            children: null
+            type: string
+          height:
+            children: null
+            type: number
+          image_url:
+            children: null
+            type: string
+          language:
+            children: null
+            type: string
+          output_ratio:
+            children: null
+            type: string
+          prompt:
+            children: null
+            type: string
+          width:
+            children: null
+            type: number
+          gemini_contents:
+            children: null
+            type: array[object]
+          gemini_generation_config:
+            children: null
+            type: string
+          filename_base:
+            children: null
+            type: string
+        selected: false
+        title: 拆包单任务参数
+        type: code
+        variables:
+        - value_selector:
+          - channel-iteration
+          - item
+          value_type: object
+          variable: item
+        - value_selector:
+          - prepare_nano_reference
+          - image_base64
+          value_type: string
+          variable: ref_image_base64
+        - value_selector:
+          - prepare_nano_reference
+          - mime_type
+          value_type: string
+          variable: ref_mime_type
+      height: 116
+      id: unpack_task
+      parentId: channel-iteration
+      position:
+        x: 184
+        y: 408.8499999999999
+      positionAbsolute:
+        x: 2950
+        y: 408.8499999999999
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\n\n\ndef main(response_json=\"\"):\n    try:\n        obj = json.loads(response_json) if isinstance(response_json,\
+          \ str) and response_json.strip() else {}\n        if not isinstance(obj, dict):\n            obj = {}\n    except\
+          \ Exception as exc:\n        obj = {\n            \"code\": 500,\n            \"msg\": f\"[unpack_unified_response]\
+          \ 解析统一响应失败: {exc}\",\n            \"data\": {\n                \"failed_node\": \"unpack_unified_response\",\n \
+          \               \"error_type\": type(exc).__name__,\n                \"error_message\": str(exc),\n            \
+          \    \"results\": [],\n            },\n        }\n\n    code = obj.get(\"code\", 500)\n    try:\n        code =\
+          \ int(code)\n    except (TypeError, ValueError):\n        code = 500\n\n    msg = str(obj.get(\"msg\") or (\"success\"\
+          \ if code == 200 else \"unknown error\"))\n    resp_data = obj.get(\"data\") if isinstance(obj.get(\"data\"), dict)\
+          \ else {}\n\n    return {\n        \"code\": code,\n        \"msg\": msg,\n        \"data\": resp_data,\n    }\n"
+        code_language: python3
+        desc: 解包统一 JSON 为标准 code、msg、data 字段。
+        outputs:
+          code:
+            children: null
+            type: number
+          data:
+            children: null
+            type: object
+          msg:
+            children: null
+            type: string
+        selected: false
+        title: 解包统一返回字段
+        type: code
+        variables:
+        - value_selector:
+          - unified_response_agg
+          - output
+          value_type: string
+          variable: response_json
+      height: 96
+      id: unpack_unified_response
+      position:
+        x: 8160
+        y: 782.0111111111111
+      positionAbsolute:
+        x: 8160
+        y: 782.0111111111111
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 通过阿里云 OSS 插件上传整图缩放后的最终渠道成品图。
+        error_strategy: fail-branch
+        isInIteration: true
+        isInLoop: false
+        is_team_authorization: true
+        iteration_id: channel-iteration
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The file to upload
+            ja_JP: The file to upload
+            pt_BR: O arquivo a ser enviado
+            zh_Hans: 要上传的文件
+          input_schema: null
+          label:
+            en_US: File
+            ja_JP: File
+            pt_BR: Arquivo
+            zh_Hans: 文件
+          llm_description: The file to upload
+          max: null
+          min: null
+          multiple: false
+          name: file
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The first-level directory name under the bucket
+            ja_JP: The first-level directory name under the bucket
+            pt_BR: O diretório de primeiro nível sob o bucket
+            zh_Hans: Bucket下的一级目录名称
+          input_schema: null
+          label:
+            en_US: Directory
+            ja_JP: Directory
+            pt_BR: Diretório
+            zh_Hans: 一级目录（例如：test）
+          llm_description: The first-level directory name under the bucket
+          max: null
+          min: null
+          multiple: false
+          name: directory
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded
+              file)
+            ja_JP: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded
+              file)
+            pt_BR: O nome do arquivo a ser usado ao armazenar o arquivo no OSS (opcional, o padrão é o nome original do arquivo
+              carregado)
+            zh_Hans: 在OSS中存储文件时使用的文件名（可选，默认为用户上传的原始文件名）
+          input_schema: null
+          label:
+            en_US: File Name
+            ja_JP: File Name
+            pt_BR: Nome do Arquivo
+            zh_Hans: 文件名
+          llm_description: The filename to use when storing the file in OSS, optional, default is the original filename of
+            the uploaded file
+          max: null
+          min: null
+          multiple: false
+          name: filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: filename
+          form: llm
+          human_description:
+            en_US: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'':
+              use the original filename plus timestamp'
+            ja_JP: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'':
+              use the original filename plus timestamp'
+            pt_BR: 'A forma de compor o nome do arquivo armazenado no OSS. ''filename'': usar o nome original do arquivo;
+              ''filename_timestamp'': usar o nome original do arquivo mais carimbo de data/hora'
+            zh_Hans: 存储在OSS上的文件名组成方式。'filename'：使用原始文件名；'filename_timestamp'：使用原始文件名加上时间戳
+          input_schema: null
+          label:
+            en_US: Filename Mode
+            ja_JP: Filename Mode
+            pt_BR: Modo de Nome do Arquivo
+            zh_Hans: 文件名组成
+          llm_description: The way to compose the filename stored in OSS
+          max: null
+          min: null
+          multiple: false
+          name: filename_mode
+          options:
+          - icon: ''
+            label:
+              en_US: Filename
+              ja_JP: Filename
+              pt_BR: Nome do Arquivo
+              zh_Hans: 纯文件名
+            value: filename
+          - icon: ''
+            label:
+              en_US: Filename + Timestamp
+              ja_JP: Filename + Timestamp
+              pt_BR: Nome do Arquivo + Carimbo de Data/Hora
+              zh_Hans: 文件名+时间戳数字
+            value: filename_timestamp
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: no_subdirectory
+          form: llm
+          human_description:
+            en_US: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory;
+              ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined
+              date directory (yyyymmdd)'
+            ja_JP: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory;
+              ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined
+              date directory (yyyymmdd)'
+            pt_BR: 'Modo de estrutura de diretório para armazenar arquivos. ''no_subdirectory'': armazenar diretamente no
+              diretório especificado; ''yyyy_mm_dd_hierarchy'': armazenar em hierarquia de data (ano/mês/dia); ''yyyy_mm_dd_combined'':
+              armazenar em diretório de data combinada (yyyymmdd)'
+            zh_Hans: 存储文件的目录结构模式。'no_subdirectory'：直接存储在指定目录；'yyyy_mm_dd_hierarchy'：按日期层级存储（年/月/日）；'yyyy_mm_dd_combined'：按合并日期目录存储（年月日）
+          input_schema: null
+          label:
+            en_US: Parent Directory Mode
+            ja_JP: Parent Directory Mode
+            pt_BR: Modo de Diretório Pai
+            zh_Hans: 文件上级目录结构
+          llm_description: Directory structure mode for storing files
+          max: null
+          min: null
+          multiple: false
+          name: directory_mode
+          options:
+          - icon: ''
+            label:
+              en_US: No Subdirectory
+              ja_JP: No Subdirectory
+              pt_BR: Sem Subdiretório
+              zh_Hans: 无子目录
+            value: no_subdirectory
+          - icon: ''
+            label:
+              en_US: Year/Month/Day Hierarchy
+              ja_JP: Year/Month/Day Hierarchy
+              pt_BR: Hierarquia Ano/Mês/Dia
+              zh_Hans: 年月日层级子目录
+            value: yyyy_mm_dd_hierarchy
+          - icon: ''
+            label:
+              en_US: Combined Date Directory
+              ja_JP: Combined Date Directory
+              pt_BR: Diretório de Data Combinada
+              zh_Hans: 年月日一体子目录
+            value: yyyy_mm_dd_combined
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Whether to sign the URL (public access) (optional, no signature by default)
+            ja_JP: Whether to sign the URL (public access) (optional, no signature by default)
+            pt_BR: Se deve assinar a URL (acesso público) (opcional, sem assinatura por padrão)
+            zh_Hans: 是否对URL进行签名（公开访问）（可选，默认为不签名）
+          input_schema: null
+          label:
+            en_US: signed
+            ja_JP: signed
+            pt_BR: assinatura
+            zh_Hans: 签名
+          llm_description: Whether to sign the URL, if sign then the file can be public access (optional, no signature by
+            default)
+          max: null
+          min: null
+          multiple: false
+          name: signed
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            ja_JP: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            pt_BR: Período de validade da assinatura, unidade de segundos (opcional, o padrão é 3600 segundos)
+            zh_Hans: 签名有效期，单位秒（可选，默认为3600秒）
+          input_schema: null
+          label:
+            en_US: 'sign expired(private - non-public access - complete account permission control: only effective when these
+              three conditions are met, unit is second)'
+            ja_JP: 'sign expired(private - non-public access - complete account permission control: only effective when these
+              three conditions are met, unit is second)'
+            pt_BR: Validade da assinatura
+            zh_Hans: 签名有效期(私有-非公共访问-完全账号权限控制：满足这三个条件设置才有效，单位秒)
+          llm_description: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+          max: null
+          min: null
+          multiple: false
+          name: sign_expired
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        params:
+          directory: ''
+          directory_mode: ''
+          file: ''
+          filename: ''
+          filename_mode: ''
+          sign_expired: ''
+          signed: ''
+        plugin_id: sawyer-shi/aliyun_oss
+        plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=78e26e672247e140affa3a3cecde8908b721f8da33aac703bda47a176234c955.png
+        provider_icon_dark: null
+        provider_id: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_name: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_show_name: 阿里云OSS云存储
+        provider_type: builtin
+        selected: false
+        title: 上传缩放成品到OSS
+        tool_configurations: {}
+        tool_description: 上传本地文件到阿里云OSS并返回文件URL
+        tool_label: 上传文件到OSS
+        tool_name: upload_file
+        tool_node_version: '2'
+        tool_parameters:
+          directory:
+            type: mixed
+            value: uploads/images
+          directory_mode:
+            type: constant
+            value: yyyy_mm_dd_combined
+          file:
+            type: variable
+            value:
+            - first_cropped_file
+            - first_record
+          filename:
+            type: mixed
+            value: null
+          filename_mode:
+            type: constant
+            value: filename
+          sign_expired:
+            type: constant
+            value: 3600
+          signed:
+            type: constant
+            value: false
+        type: tool
+      height: 132
+      id: upload_final_oss
+      parentId: channel-iteration
+      position:
+        x: 2216
+        y: 294.26666666666665
+      positionAbsolute:
+        x: 4982
+        y: 294.26666666666665
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import base64\nimport io\nimport json\nimport ssl\nimport urllib.parse\nimport urllib.request\n\n\nMAX_BASE64_CHARS\
+          \ = 280000\n\n\ndef _find_url(value):\n    if isinstance(value, dict):\n        for key in (\"file_url\", \"image_url\"\
+          , \"url\", \"remote_url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"\
+          http://\", \"https://\")):\n                return item.strip()\n        for item in value.values():\n         \
+          \   found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n\
+          \        for item in value:\n            found = _find_url(item)\n            if found:\n                return\
+          \ found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\"\
+          , \"https://\")):\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n    \
+          \            return _find_url(json.loads(text))\n            except Exception:\n                return \"\"\n  \
+          \  return \"\"\n\n\ndef _download(url):\n    request = urllib.request.Request(\n        url,\n        headers={\n\
+          \            \"User-Agent\": (\n                \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) \"\n               \
+          \ \"AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36\"\n            ),\n            \"Accept\": \"image/avif,image/webp,image/apng,image/*,*/*;q=0.8\"\
+          ,\n        },\n    )\n    with urllib.request.urlopen(\n        request,\n        context=ssl._create_unverified_context(),\n\
+          \        timeout=60,\n    ) as response:\n        return response.read(), str(response.headers.get(\"Content-Type\"\
+          ) or \"\")\n\n\ndef _is_raster_image(data):\n    if not data or len(data) < 16:\n        return False\n    return\
+          \ (\n        data.startswith(b\"\\x89PNG\\r\\n\\x1a\\n\")\n        or data.startswith(b\"\\xff\\xd8\\xff\")\n  \
+          \      or (data[:4] == b\"RIFF\" and data[8:12] == b\"WEBP\")\n    )\n\n\ndef _mime(data, header):\n    if data.startswith(b\"\
+          \\x89PNG\\r\\n\\x1a\\n\"):\n        return \"image/png\"\n    if data.startswith(b\"\\xff\\xd8\\xff\"):\n      \
+          \  return \"image/jpeg\"\n    if data[:4] == b\"RIFF\" and data[8:12] == b\"WEBP\":\n        return \"image/webp\"\
+          \n    detected = header.split(\";\", 1)[0].strip().lower()\n    return detected if detected.startswith(\"image/\"\
+          ) else \"image/jpeg\"\n\n\ndef _compress(raw_bytes, oss_url, source_url, mime_type):\n    errors = []\n    if _is_raster_image(raw_bytes):\n\
+          \        raw_b64 = base64.b64encode(raw_bytes).decode(\"ascii\")\n        if len(raw_b64) <= MAX_BASE64_CHARS and\
+          \ mime_type in {\"image/jpeg\", \"image/png\", \"image/webp\"}:\n            return raw_b64, mime_type\n       \
+          \ errors.append(f\"raw_b64={len(raw_b64)}\")\n\n    # 1. Try PIL if available in sandbox\n    try:\n        from\
+          \ PIL import Image, ImageOps\n\n        image = Image.open(io.BytesIO(raw_bytes))\n        if getattr(image, \"\
+          is_animated\", False):\n            image.seek(0)\n        try:\n            image = ImageOps.exif_transpose(image)\n\
+          \        except Exception:\n            pass\n        if image.mode in {\"RGBA\", \"LA\", \"PA\"} or (image.mode\
+          \ == \"P\" and \"transparency\" in image.info):\n            rgba = image.convert(\"RGBA\")\n            background\
+          \ = Image.new(\"RGB\", rgba.size, (255, 255, 255))\n            background.paste(rgba, mask=rgba.split()[-1])\n\
+          \            image = background\n        else:\n            image = image.convert(\"RGB\")\n\n        original_width,\
+          \ original_height = image.size\n        for max_edge in (1280, 1024, 896, 768, 640, 512, 384):\n            current\
+          \ = image\n            if max(original_width, original_height) > max_edge:\n                scale = max_edge / float(max(original_width,\
+          \ original_height))\n                current = image.resize(\n                    (max(1, int(round(original_width\
+          \ * scale))), max(1, int(round(original_height * scale)))),\n                    Image.LANCZOS,\n              \
+          \  )\n            for quality in (85, 78, 70, 62, 55):\n                buffer = io.BytesIO()\n                current.save(buffer,\
+          \ format=\"JPEG\", quality=quality, optimize=True)\n                encoded = base64.b64encode(buffer.getvalue()).decode(\"\
+          ascii\")\n                if len(encoded) <= MAX_BASE64_CHARS:\n                    return encoded, \"image/jpeg\"\
+          \n    except Exception as exc:\n        errors.append(f\"pil:{type(exc).__name__}\")\n\n    # 2. Try Aliyun OSS\
+          \ native image resize/compress (works reliably on uploaded OSS URL)\n    oss_candidates = [u for u in (oss_url,\
+          \ source_url) if u and u.startswith((\"http://\", \"https://\"))]\n    for target_url in oss_candidates:\n     \
+          \   separator = \"&\" if \"?\" in target_url else \"?\"\n        for max_edge, quality in ((1280, 82), (1024, 78),\
+          \ (800, 72), (640, 65), (512, 60), (384, 55)):\n            candidate = (\n                f\"{target_url}{separator}x-oss-process=\"\
+          \n                f\"image/resize,l_{max_edge},limit_1/format,jpg/quality,q_{quality}\"\n            )\n       \
+          \     try:\n                data, header = _download(candidate)\n                if not _is_raster_image(data):\n\
+          \                    continue\n                encoded = base64.b64encode(data).decode(\"ascii\")\n            \
+          \    if len(encoded) <= MAX_BASE64_CHARS:\n                    return encoded, _mime(data, header)\n           \
+          \     errors.append(f\"oss_{max_edge}={len(encoded)}\")\n            except Exception as exc:\n                errors.append(f\"\
+          oss_{max_edge}:{type(exc).__name__}\")\n                break\n\n    # 3. Fallback to wsrv.nl / images.weserv.nl\n\
+          \    for target_url in oss_candidates:\n        quoted = urllib.parse.quote(target_url, safe=\"\")\n        for\
+          \ host in (\"https://wsrv.nl\", \"https://images.weserv.nl\"):\n            for max_edge, quality in ((1024, 78),\
+          \ (800, 70), (640, 62), (512, 55)):\n                candidate = (\n                    f\"{host}/?url={quoted}\"\
+          \n                    f\"&w={max_edge}&h={max_edge}&fit=inside&output=jpg&q={quality}\"\n                )\n   \
+          \             try:\n                    data, header = _download(candidate)\n                    if not _is_raster_image(data):\n\
+          \                        continue\n                    encoded = base64.b64encode(data).decode(\"ascii\")\n    \
+          \                if len(encoded) <= MAX_BASE64_CHARS:\n                        return encoded, _mime(data, header)\n\
+          \                    errors.append(f\"wsrv_{max_edge}={len(encoded)}\")\n                except Exception as exc:\n\
+          \                    errors.append(f\"wsrv_{max_edge}:{type(exc).__name__}\")\n                    break\n\n   \
+          \ raise RuntimeError(\n        \"Reference image exceeds the Nano input limit after compression (\"\n        + \"\
+          ; \".join(errors[:10])\n        + \")\"\n    )\n\n\ndef main(image_url=\"\", oss_json=None, oss_text=\"\"):\n  \
+          \  source_url = str(image_url or \"\").strip()\n    oss_url = _find_url(oss_json) or _find_url(oss_text)\n    primary_url\
+          \ = oss_url or source_url\n    if not primary_url.startswith((\"http://\", \"https://\")):\n        raise ValueError(\"\
+          A valid source image URL is required\")\n    raw_bytes, header = _download(primary_url)\n    mime_type = _mime(raw_bytes,\
+          \ header)\n    image_base64, final_mime = _compress(raw_bytes, oss_url, source_url, mime_type)\n    return {\n \
+          \       \"image_base64\": image_base64,\n        \"mime_type\": final_mime,\n    }\n"
+        code_language: python3
+        desc: 优先通过阿里云 OSS 原生图片处理压缩参考图至 Nano 输入上限（≤280K Base64），供并行迭代复用。
+        error_strategy: fail-branch
+        outputs:
+          image_base64:
+            children: null
+            type: string
+          mime_type:
+            children: null
+            type: string
+        selected: false
+        title: 准备 Nano Banana 2 Lite 参考图
+        type: code
+        variables:
+        - value_selector:
+          - adw-start
+          - image_url
+          value_type: string
+          variable: image_url
+        - value_selector:
+          - upload_source_oss
+          - json
+          value_type: array[object]
+          variable: oss_json
+        - value_selector:
+          - upload_source_oss
+          - text
+          value_type: string
+          variable: oss_text
+      height: 116
+      id: prepare_nano_reference
+      position:
+        x: 2426
+        y: 420
+      positionAbsolute:
+        x: 2426
+        y: 420
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(image_url=\"\", channel=\"\", error_type=\"\", error_message=\"\"):\n    etype =\
+          \ str(error_type or \"RuntimeError\").strip()\n    emsg = str(error_message or \"下载或压缩参考图执行异常\").strip()[:2000]\n\
+          \    msg = f\"[prepare_nano_reference] 参考图预处理异常 ({etype}): {emsg}\"\n    payload = {\n        \"code\": 500,\n \
+          \       \"msg\": msg,\n        \"data\": {\n            \"channel\": str(channel or \"\").strip().lower(),\n   \
+          \         \"source_image_url\": str(image_url or \"\").strip(),\n            \"task_count\": 0,\n            \"\
+          success_count\": 0,\n            \"failed_count\": 0,\n            \"results\": [],\n            \"failed_node\"\
+          : \"prepare_nano_reference\",\n            \"error_type\": etype,\n            \"error_message\": emsg,\n      \
+          \  },\n    }\n    return {\"response_json\": json.dumps(payload, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 捕获参考图预处理节点运行时异常并返回统一 code/msg/data 结构。
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: 参考图预处理-异常响应
+        type: code
+        variables:
+        - value_selector:
+          - adw-start
+          - image_url
+          value_type: string
+          variable: image_url
+        - value_selector:
+          - adw-start
+          - channel
+          value_type: string
+          variable: channel
+        - value_selector:
+          - prepare_nano_reference
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - prepare_nano_reference
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: err_prepare_ref
+      position:
+        x: 2426
+        y: 972
+      positionAbsolute:
+        x: 2426
+        y: 972
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        selected: false
+        title: 缩放图 Base64 转图片文件
+        type: tool
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG
+              ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            ja_JP: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG
+              ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            pt_BR: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG
+              ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            zh_Hans: Base64 编码的图片字符串，默认转为PNG格式，支持PNG格式（data:image/png;base64开头）及JPG格式（data:image/jpeg;base64开头）, 支持使用分隔符分割多个文件
+          input_schema: null
+          label:
+            en_US: Base64 encoded Text
+            ja_JP: Base64 encoded Text
+            pt_BR: Base64 encoded Text
+            zh_Hans: 已 Base64 编码的图片字符串
+          llm_description: A tool for decoding Base64-encoded text to image file
+          max: null
+          min: null
+          multiple: false
+          name: encoded_text
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Optional output filename(s), one per line.
+            ja_JP: Optional output filename(s), one per line.
+            pt_BR: Optional output filename(s), one per line.
+            zh_Hans: 每行一个，非必填。
+          input_schema: null
+          label:
+            en_US: Filename of the output file
+            ja_JP: Filename of the output file
+            pt_BR: Filename of the output file
+            zh_Hans: 输出文件名
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: output_filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: '
+
+
+            '
+          form: llm
+          human_description:
+            en_US: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple
+              files sequentially
+            ja_JP: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple
+              files sequentially
+            pt_BR: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple
+              files sequentially
+            zh_Hans: 支持多段Base64编码文本，按分隔符拆分后依次解码为多个文件
+          input_schema: null
+          label:
+            en_US: Delimiter
+            ja_JP: Delimiter
+            pt_BR: Delimiter
+            zh_Hans: 分隔符
+          llm_description: A tool for decoding Base64-encoded text to file file
+          max: null
+          min: null
+          multiple: false
+          name: splitter_str
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        params:
+          encoded_text: ''
+          output_filename: ''
+          splitter_str: ''
+        plugin_id: bowenliang123/base64_codec
+        plugin_unique_identifier: bowenliang123/base64_codec:1.1.0@a55b4d8f09cbd85d2dd36631978f7fb0467170fa60eb6615ce58f850e0d35022
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=cebbda2083c25c484bb939ab05f656c605dfabd2f0ca9c42f767737052b4977a.png
+        provider_id: bowenliang123/base64_codec/base64_codec
+        provider_name: bowenliang123/base64_codec/base64_codec
+        provider_show_name: Base64 编码解码
+        provider_type: builtin
+        tool_configurations: {}
+        tool_description: 将 Base64 编码文本转为 图片文件
+        tool_label: Base64 ⮕ 图片文件
+        tool_name: base64_image_decoder
+        tool_node_version: '2'
+        tool_parameters:
+          encoded_text:
+            type: mixed
+            value: '{{#parse_gen_result.part_1#}}{{#parse_gen_result.part_2#}}{{#parse_gen_result.part_3#}}{{#parse_gen_result.part_4#}}{{#parse_gen_result.part_5#}}{{#parse_gen_result.part_6#}}{{#parse_gen_result.part_7#}}{{#parse_gen_result.part_8#}}{{#parse_gen_result.part_9#}}{{#parse_gen_result.part_10#}}'
+          output_filename:
+            type: mixed
+            value: '{{#parse_gen_result.suggested_filename#}}'
+          splitter_str:
+            type: constant
+            value: '
+
+
+              '
+        desc: 将整图缩放后的分片 Base64 还原为 Dify 图片文件。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: channel-iteration
+        error_strategy: fail-branch
+      height: 132
+      id: decode_generated
+      parentId: channel-iteration
+      position:
+        x: 1552
+        y: 328.85
+      positionAbsolute:
+        x: 4318
+        y: 328.85
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - type: text
+            value: ''
+          type: none
+        desc: 下载竞对源图转为 Dify 文件对象，供转存阿里云 OSS 后使用原生图片处理压缩。
+        error_strategy: fail-branch
+        headers: Accept:image/avif,image/webp,image/apng,image/*,*/*;q=0.8
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 2
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 20
+          max_read_timeout: 60
+          max_write_timeout: 20
+        title: 下载竞对源图
+        type: http-request
+        url: '{{#normalize_source_url.image_url#}}'
+      height: 120
+      id: download_source_http
+      position:
+        x: 1406
+        y: 420
+      positionAbsolute:
+        x: 1406
+        y: 420
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 取竞对源图下载结果中的第一张图片文件。
+        extract_by:
+          enabled: true
+          serial: '1'
+        filter_by:
+          enabled: false
+        limit:
+          enabled: false
+          size: 10
+        order_by:
+          enabled: false
+        selected: false
+        title: 取源图首文件
+        type: list-operator
+        var_type: array[file]
+        variable:
+        - download_source_http
+        - files
+      height: 120
+      id: first_source_file
+      position:
+        x: 1746
+        y: 420
+      positionAbsolute:
+        x: 1746
+        y: 420
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 将竞对源图上传到阿里云 OSS，以便使用 OSS 原生图片压缩参数。
+        error_strategy: fail-branch
+        isInIteration: false
+        isInLoop: false
+        is_team_authorization: true
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The file to upload
+            ja_JP: The file to upload
+            pt_BR: O arquivo a ser enviado
+            zh_Hans: 要上传的文件
+          input_schema: null
+          label:
+            en_US: File
+            ja_JP: File
+            pt_BR: Arquivo
+            zh_Hans: 文件
+          llm_description: The file to upload
+          max: null
+          min: null
+          multiple: false
+          name: file
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The first-level directory name under the bucket
+            ja_JP: The first-level directory name under the bucket
+            pt_BR: O diretório de primeiro nível sob o bucket
+            zh_Hans: Bucket下的一级目录名称
+          input_schema: null
+          label:
+            en_US: Directory
+            ja_JP: Directory
+            pt_BR: Diretório
+            zh_Hans: 一级目录（例如：test）
+          llm_description: The first-level directory name under the bucket
+          max: null
+          min: null
+          multiple: false
+          name: directory
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded
+              file)
+            ja_JP: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded
+              file)
+            pt_BR: O nome do arquivo a ser usado ao armazenar o arquivo no OSS (opcional, o padrão é o nome original do arquivo
+              carregado)
+            zh_Hans: 在OSS中存储文件时使用的文件名（可选，默认为用户上传的原始文件名）
+          input_schema: null
+          label:
+            en_US: File Name
+            ja_JP: File Name
+            pt_BR: Nome do Arquivo
+            zh_Hans: 文件名
+          llm_description: The filename to use when storing the file in OSS, optional, default is the original filename of
+            the uploaded file
+          max: null
+          min: null
+          multiple: false
+          name: filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: filename
+          form: llm
+          human_description:
+            en_US: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'':
+              use the original filename plus timestamp'
+            ja_JP: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'':
+              use the original filename plus timestamp'
+            pt_BR: 'A forma de compor o nome do arquivo armazenado no OSS. ''filename'': usar o nome original do arquivo;
+              ''filename_timestamp'': usar o nome original do arquivo mais carimbo de data/hora'
+            zh_Hans: 存储在OSS上的文件名组成方式。'filename'：使用原始文件名；'filename_timestamp'：使用原始文件名加上时间戳
+          input_schema: null
+          label:
+            en_US: Filename Mode
+            ja_JP: Filename Mode
+            pt_BR: Modo de Nome do Arquivo
+            zh_Hans: 文件名组成
+          llm_description: The way to compose the filename stored in OSS
+          max: null
+          min: null
+          multiple: false
+          name: filename_mode
+          options:
+          - icon: ''
+            label:
+              en_US: Filename
+              ja_JP: Filename
+              pt_BR: Nome do Arquivo
+              zh_Hans: 纯文件名
+            value: filename
+          - icon: ''
+            label:
+              en_US: Filename + Timestamp
+              ja_JP: Filename + Timestamp
+              pt_BR: Nome do Arquivo + Carimbo de Data/Hora
+              zh_Hans: 文件名+时间戳数字
+            value: filename_timestamp
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: no_subdirectory
+          form: llm
+          human_description:
+            en_US: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory;
+              ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined
+              date directory (yyyymmdd)'
+            ja_JP: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory;
+              ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined
+              date directory (yyyymmdd)'
+            pt_BR: 'Modo de estrutura de diretório para armazenar arquivos. ''no_subdirectory'': armazenar diretamente no
+              diretório especificado; ''yyyy_mm_dd_hierarchy'': armazenar em hierarquia de data (ano/mês/dia); ''yyyy_mm_dd_combined'':
+              armazenar em diretório de data combinada (yyyymmdd)'
+            zh_Hans: 存储文件的目录结构模式。'no_subdirectory'：直接存储在指定目录；'yyyy_mm_dd_hierarchy'：按日期层级存储（年/月/日）；'yyyy_mm_dd_combined'：按合并日期目录存储（年月日）
+          input_schema: null
+          label:
+            en_US: Parent Directory Mode
+            ja_JP: Parent Directory Mode
+            pt_BR: Modo de Diretório Pai
+            zh_Hans: 文件上级目录结构
+          llm_description: Directory structure mode for storing files
+          max: null
+          min: null
+          multiple: false
+          name: directory_mode
+          options:
+          - icon: ''
+            label:
+              en_US: No Subdirectory
+              ja_JP: No Subdirectory
+              pt_BR: Sem Subdiretório
+              zh_Hans: 无子目录
+            value: no_subdirectory
+          - icon: ''
+            label:
+              en_US: Year/Month/Day Hierarchy
+              ja_JP: Year/Month/Day Hierarchy
+              pt_BR: Hierarquia Ano/Mês/Dia
+              zh_Hans: 年月日层级子目录
+            value: yyyy_mm_dd_hierarchy
+          - icon: ''
+            label:
+              en_US: Combined Date Directory
+              ja_JP: Combined Date Directory
+              pt_BR: Diretório de Data Combinada
+              zh_Hans: 年月日一体子目录
+            value: yyyy_mm_dd_combined
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Whether to sign the URL (public access) (optional, no signature by default)
+            ja_JP: Whether to sign the URL (public access) (optional, no signature by default)
+            pt_BR: Se deve assinar a URL (acesso público) (opcional, sem assinatura por padrão)
+            zh_Hans: 是否对URL进行签名（公开访问）（可选，默认为不签名）
+          input_schema: null
+          label:
+            en_US: signed
+            ja_JP: signed
+            pt_BR: assinatura
+            zh_Hans: 签名
+          llm_description: Whether to sign the URL, if sign then the file can be public access (optional, no signature by
+            default)
+          max: null
+          min: null
+          multiple: false
+          name: signed
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            ja_JP: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            pt_BR: Período de validade da assinatura, unidade de segundos (opcional, o padrão é 3600 segundos)
+            zh_Hans: 签名有效期，单位秒（可选，默认为3600秒）
+          input_schema: null
+          label:
+            en_US: 'sign expired(private - non-public access - complete account permission control: only effective when these
+              three conditions are met, unit is second)'
+            ja_JP: 'sign expired(private - non-public access - complete account permission control: only effective when these
+              three conditions are met, unit is second)'
+            pt_BR: Validade da assinatura
+            zh_Hans: 签名有效期(私有-非公共访问-完全账号权限控制：满足这三个条件设置才有效，单位秒)
+          llm_description: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+          max: null
+          min: null
+          multiple: false
+          name: sign_expired
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        params:
+          directory: ''
+          directory_mode: ''
+          file: ''
+          filename: ''
+          filename_mode: ''
+          sign_expired: ''
+          signed: ''
+        plugin_id: sawyer-shi/aliyun_oss
+        plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=78e26e672247e140affa3a3cecde8908b721f8da33aac703bda47a176234c955.png
+        provider_icon_dark: null
+        provider_id: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_name: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_show_name: 阿里云OSS云存储
+        provider_type: builtin
+        selected: false
+        title: 转存源图到OSS
+        tool_configurations: {}
+        tool_description: 上传本地文件到阿里云OSS并返回文件URL
+        tool_label: 上传文件到OSS
+        tool_name: upload_file
+        tool_node_version: '2'
+        tool_parameters:
+          directory:
+            type: mixed
+            value: uploads/images
+          directory_mode:
+            type: constant
+            value: yyyy_mm_dd_combined
+          file:
+            type: variable
+            value:
+            - first_source_file
+            - first_record
+          filename:
+            type: mixed
+            value: null
+          filename_mode:
+            type: constant
+            value: filename
+          sign_expired:
+            type: constant
+            value: 3600
+          signed:
+            type: constant
+            value: false
+        type: tool
+      height: 132
+      id: upload_source_oss
+      position:
+        x: 2086
+        y: 420
+      positionAbsolute:
+        x: 2086
+        y: 420
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(image_url=\"\", channel=\"\", error_type=\"\", error_message=\"\"):\n    etype =\
+          \ str(error_type or \"RuntimeError\").strip()\n    emsg = str(error_message or \"下载竞对源图执行异常\").strip()[:2000]\n\
+          \    msg = f\"[download_source_http] 下载竞对源图异常 ({etype}): {emsg}\"\n    payload = {\n        \"code\": 500,\n   \
+          \     \"msg\": msg,\n        \"data\": {\n            \"channel\": str(channel or \"\").strip().lower(),\n     \
+          \       \"source_image_url\": str(image_url or \"\").strip(),\n            \"task_count\": 0,\n            \"success_count\"\
+          : 0,\n            \"failed_count\": 0,\n            \"results\": [],\n            \"failed_node\": \"download_source_http\"\
+          ,\n            \"error_type\": etype,\n            \"error_message\": emsg,\n        },\n    }\n    return {\"response_json\"\
+          : json.dumps(payload, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 捕获 下载竞对源图 节点运行时异常并返回统一 code/msg/data 结构。
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: 下载竞对源图-异常响应
+        type: code
+        variables:
+        - value_selector:
+          - adw-start
+          - image_url
+          value_type: string
+          variable: image_url
+        - value_selector:
+          - adw-start
+          - channel
+          value_type: string
+          variable: channel
+        - value_selector:
+          - download_source_http
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - download_source_http
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: err_download_source
+      position:
+        x: 1406
+        y: 972
+      positionAbsolute:
+        x: 1406
+        y: 972
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(image_url=\"\", channel=\"\", error_type=\"\", error_message=\"\"):\n    etype =\
+          \ str(error_type or \"RuntimeError\").strip()\n    emsg = str(error_message or \"转存源图到OSS执行异常\").strip()[:2000]\n\
+          \    msg = f\"[upload_source_oss] 转存源图到OSS异常 ({etype}): {emsg}\"\n    payload = {\n        \"code\": 500,\n    \
+          \    \"msg\": msg,\n        \"data\": {\n            \"channel\": str(channel or \"\").strip().lower(),\n      \
+          \      \"source_image_url\": str(image_url or \"\").strip(),\n            \"task_count\": 0,\n            \"success_count\"\
+          : 0,\n            \"failed_count\": 0,\n            \"results\": [],\n            \"failed_node\": \"upload_source_oss\"\
+          ,\n            \"error_type\": etype,\n            \"error_message\": emsg,\n        },\n    }\n    return {\"response_json\"\
+          : json.dumps(payload, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 捕获 转存源图到OSS 节点运行时异常并返回统一 code/msg/data 结构。
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: 转存源图到OSS-异常响应
+        type: code
+        variables:
+        - value_selector:
+          - adw-start
+          - image_url
+          value_type: string
+          variable: image_url
+        - value_selector:
+          - adw-start
+          - channel
+          value_type: string
+          variable: channel
+        - value_selector:
+          - upload_source_oss
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - upload_source_oss
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: err_upload_source
+      position:
+        x: 2086
+        y: 972
+      positionAbsolute:
+        x: 2086
+        y: 972
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "def main(image_url=\"\"):\n    return {\"image_url\": str(image_url or \"\").strip()}\n"
+        code_language: python3
+        desc: 清洗源图 URL 并提供无连字符节点 ID，供 HTTP 请求节点模板正确解析。
+        outputs:
+          image_url:
+            children: null
+            type: string
+        selected: false
+        title: 标准化源图URL
+        type: code
+        variables:
+        - value_selector:
+          - adw-start
+          - image_url
+          value_type: string
+          variable: image_url
+      height: 88
+      id: normalize_source_url
+      position:
+        x: 1066
+        y: 436
+      positionAbsolute:
+        x: 1066
+        y: 436
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    viewport:
+      x: -322.59743172923277
+      y: 71.77207911267897
+      zoom: 0.5743491774985178
+  rag_pipeline_variables: []

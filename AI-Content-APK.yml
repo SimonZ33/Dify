@@ -1,0 +1,3729 @@
+app:
+  description: APK 子工作流：处理 APP 详情页、APK 话题文章与 APK 普通文章
+  icon: 🤖
+  icon_background: '#E8F5FF'
+  icon_type: emoji
+  mode: workflow
+  name: AI-Content-APK
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier:
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/gemini:0.9.15@16056d9c7a2de92433d96e5f18d17c444f9ff55bb7d6f91928023e25d14b1e64
+    version:
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables:
+  - description: 分类、OSS 转存与发布接口验证 Sign
+    id: env-category-sign
+    name: CATEGORY_API_SIGN
+    selector:
+    - env
+    - CATEGORY_API_SIGN
+    value: ''
+    value_type: secret
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: if-else
+      id: e-apk-start-delivery
+      selected: false
+      source: start
+      sourceHandle: source
+      target: apk_delivery_branch
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-apk-assemble-enrich-get-app
+      selected: false
+      source: apk_assemble
+      sourceHandle: source
+      target: enrich_get_app_metadata
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-enrich-get-app-success-agg
+      selected: false
+      source: enrich_get_app_metadata
+      sourceHandle: source
+      target: success_payload_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: http-request
+      id: e-apk-kind-topic-category
+      selected: false
+      source: apk_article_kind_branch
+      sourceHandle: topic
+      target: apk_category
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: http-request
+      id: e-apk-kind-article-context
+      selected: false
+      source: apk_article_kind_branch
+      sourceHandle: 'false'
+      target: apk_article_category
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: variable-aggregator
+      id: e-apk-topic-category-body
+      selected: false
+      source: apk_category
+      sourceHandle: source
+      target: apk_category_body_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: e-apk-context-kind
+      selected: false
+      source: apk_article_category_context
+      sourceHandle: source
+      target: apk_article_kind_branch
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: variable-aggregator
+      id: e-apk-article-category-body
+      selected: false
+      source: apk_article_category
+      sourceHandle: source
+      target: apk_category_body_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: llm
+      id: e-apk-article-format-select
+      selected: false
+      source: apk_article_format_categories
+      sourceHandle: source
+      target: apk_article_select_category
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: e-apk-article-select-resolve
+      selected: false
+      source: apk_article_select_category
+      sourceHandle: source
+      target: apk_article_resolve_category
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: code
+      id: e-apk-category-body-format
+      selected: false
+      source: apk_category_body_agg
+      sourceHandle: source
+      target: apk_article_format_categories
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-apk-category-id-contract
+      selected: false
+      source: apk_article_resolve_category
+      sourceHandle: source
+      target: apk_category_contract
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-apk-category-contract-passthrough
+      selected: false
+      source: apk_category_contract
+      sourceHandle: source
+      target: apk_passthrough_content
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-apk-category-contract-fail
+      selected: false
+      source: apk_category_contract
+      sourceHandle: fail-branch
+      target: apk_category_contract_failure
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-apk-article-context-fail
+      selected: false
+      source: apk_article_category_context
+      sourceHandle: fail-branch
+      target: apk_article_category_context_failure
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: e-apk-article-category-fail
+      selected: false
+      source: apk_article_category
+      sourceHandle: fail-branch
+      target: apk_article_category_http_failure
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-apk-article-format-fail
+      selected: false
+      source: apk_article_format_categories
+      sourceHandle: fail-branch
+      target: apk_article_format_categories_failure
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: e-apk-article-select-fail
+      selected: false
+      source: apk_article_select_category
+      sourceHandle: fail-branch
+      target: apk_article_select_category_failure
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-apk-article-resolve-fail
+      selected: false
+      source: apk_article_resolve_category
+      sourceHandle: fail-branch
+      target: apk_article_resolve_category_failure
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apk-article-category-http-failure-runtime
+      selected: false
+      source: apk_article_category_http_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apk-article-category-context-failure-runtime
+      selected: false
+      source: apk_article_category_context_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apk-article-format-failure-runtime
+      selected: false
+      source: apk_article_format_categories_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apk-article-select-failure-runtime
+      selected: false
+      source: apk_article_select_category_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apk-article-resolve-failure-runtime
+      selected: false
+      source: apk_article_resolve_category_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apk-category-contract-failure-runtime
+      selected: false
+      source: apk_category_contract_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: e-apk-delivery-app-detail-url
+      selected: false
+      source: apk_delivery_branch
+      sourceHandle: app_detail_url
+      target: app_detail_assemble
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: e-apk-delivery-app-detail-fallback
+      selected: false
+      source: apk_delivery_branch
+      sourceHandle: app_detail_fallback
+      target: app_detail_assemble
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: e-apk-delivery-app-detail
+      selected: false
+      source: apk_delivery_branch
+      sourceHandle: app_detail
+      target: app_detail_assemble
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: e-apk-delivery-false-reuse
+      selected: false
+      source: apk_delivery_branch
+      sourceHandle: 'false'
+      target: apk_reuse_normalize
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-apk_assemble-fail-apk_assemble__runtime_failure
+      selected: false
+      source: apk_assemble
+      sourceHandle: fail-branch
+      target: apk_assemble__runtime_failure
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apk_assemble__runtime_failure-runtime-agg
+      selected: false
+      source: apk_assemble__runtime_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: e-apk_category-fail-apk_category__runtime_failure
+      selected: false
+      source: apk_category
+      sourceHandle: fail-branch
+      target: apk_category__runtime_failure
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apk_category__runtime_failure-runtime-agg
+      selected: false
+      source: apk_category__runtime_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-apk_reuse_normalize-fail-apk_reuse_normalize__runtime_failure
+      selected: false
+      source: apk_reuse_normalize
+      sourceHandle: fail-branch
+      target: apk_reuse_normalize__runtime_failure
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apk_reuse_normalize__runtime_failure-runtime-agg
+      selected: false
+      source: apk_reuse_normalize__runtime_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-app-detail-normalize
+      selected: false
+      source: app_detail_assemble
+      sourceHandle: source
+      target: normalize_app_detail_payload
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-app-detail-normalized-agg
+      selected: false
+      source: normalize_app_detail_payload
+      sourceHandle: source
+      target: final_payload_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-app_detail_assemble-fail-app_detail_assemble__runtime_failure
+      selected: false
+      source: app_detail_assemble
+      sourceHandle: fail-branch
+      target: app_detail_assemble__runtime_failure
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-app_detail_assemble__runtime_failure-runtime-agg
+      selected: false
+      source: app_detail_assemble__runtime_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-apply_reuse_metadata-fail-apply_reuse_metadata__runtime_failure
+      selected: false
+      source: apply_reuse_metadata
+      sourceHandle: fail-branch
+      target: apply_reuse_metadata__runtime_failure
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apply_reuse_metadata-source-build_success_response
+      selected: false
+      source: apply_reuse_metadata
+      sourceHandle: source
+      target: final_payload_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: code
+      id: e-final-payload-agg-build-success
+      selected: false
+      source: final_payload_agg
+      sourceHandle: source
+      target: build_success_response
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apply_reuse_metadata__runtime_failure-runtime-agg
+      selected: false
+      source: apply_reuse_metadata__runtime_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apk-success-final-code
+      selected: false
+      source: build_success_response
+      sourceHandle: source
+      target: final_code_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apk-success-final-msg
+      selected: false
+      source: build_success_response
+      sourceHandle: source
+      target: final_msg_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apk-success-final-data
+      selected: false
+      source: build_success_response
+      sourceHandle: source
+      target: final_data_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-build_success_response-fail-build_success_response__runtime_failure
+      selected: false
+      source: build_success_response
+      sourceHandle: fail-branch
+      target: build_success_response__runtime_failure
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-build_success_response__runtime_failure-runtime-agg
+      selected: false
+      source: build_success_response__runtime_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-clone_cover_upload_final-fail-clone_cover_upload_final__runtime_failure
+      selected: false
+      source: clone_cover_upload_final
+      sourceHandle: fail-branch
+      target: clone_cover_upload_final__runtime_failure
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-clone_cover_upload_final-source-apply_reuse_metadata
+      selected: false
+      source: clone_cover_upload_final
+      sourceHandle: source
+      target: apply_reuse_metadata
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-clone_cover_upload_final__runtime_failure-runtime-agg
+      selected: false
+      source: clone_cover_upload_final__runtime_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-resolve_cover_source-fail-resolve_cover_source__runtime_failure
+      selected: false
+      source: resolve_cover_source
+      sourceHandle: fail-branch
+      target: resolve_cover_source__runtime_failure
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-resolve_cover_source-source-clone_cover_upload_final
+      source: resolve_cover_source
+      sourceHandle: source
+      target: clone_cover_upload_final
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-resolve_cover_source__runtime_failure-runtime-agg
+      selected: false
+      source: resolve_cover_source__runtime_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: code
+      id: e-runtime-error-agg-response
+      selected: false
+      source: runtime_error_agg
+      sourceHandle: source
+      target: runtime_error_response
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apk-runtime-final-code
+      selected: false
+      source: runtime_error_response
+      sourceHandle: source
+      target: final_code_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apk-runtime-final-msg
+      selected: false
+      source: runtime_error_response
+      sourceHandle: source
+      target: final_msg_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apk-runtime-final-data
+      selected: false
+      source: runtime_error_response
+      sourceHandle: source
+      target: final_data_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: end
+      id: e-apk-final-code-end
+      selected: false
+      source: final_code_agg
+      sourceHandle: source
+      target: pipeline_end
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: end
+      id: e-apk-final-msg-end
+      selected: false
+      source: final_msg_agg
+      sourceHandle: source
+      target: pipeline_end
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: end
+      id: e-apk-final-data-end
+      selected: false
+      source: final_data_agg
+      sourceHandle: source
+      target: pipeline_end
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: code
+      id: e-success_payload_agg-source-resolve_cover_source
+      selected: false
+      source: success_payload_agg
+      sourceHandle: source
+      target: resolve_cover_source
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-apk-reuse-topic-contract
+      selected: false
+      source: apk_reuse_normalize
+      sourceHandle: source
+      target: apk_topic_contract_gate
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: e-apk-topic-contract-kind
+      selected: false
+      source: apk_topic_contract_gate
+      sourceHandle: source
+      target: apk_article_category_context
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-apk-topic-contract-fail
+      selected: false
+      source: apk_topic_contract_gate
+      sourceHandle: fail-branch
+      target: apk_topic_contract_gate__runtime_failure
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-apk-topic-contract-failure-runtime
+      selected: false
+      source: apk_topic_contract_gate__runtime_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-apk-lang-restore-get-app
+      selected: false
+      source: apk_passthrough_content
+      sourceHandle: source
+      target: restore_get_app_after_language
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-restore-get-app-assemble
+      selected: false
+      source: restore_get_app_after_language
+      sourceHandle: source
+      target: apk_assemble
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        code: |
+          # 节点：恢复全部竞对 GET APP
+          # 作用：将全部竞对 GET APP 原样恢复到语言处理后的正文
+          # 排查提示：先核对上游变量是否为空、类型是否正确，再检查本节点输出字段是否完整。
+
+          # 恢复竞对全部 GET APP 模块，保留每个模块自己的 img 封面链接和原有顺序。
+
+          import json
+          import re
+
+
+          APP_BLOCK_RE = re.compile(r"\{app\}\s*(\{[\s\S]*?\})\s*\{/app\}", re.I)
+          P_END_RE = re.compile(r"</p\s*>", re.I)
+
+
+          def _blocks_from_content(content):
+              blocks = []
+              text = str(content or "")
+              for match in APP_BLOCK_RE.finditer(text):
+                  raw_block = match.group(0).strip()
+                  try:
+                      app = json.loads(match.group(1).strip())
+                  except Exception:
+                      app = {}
+                  if not isinstance(app, dict):
+                      app = {}
+                  package_id = str(app.get("id") or app.get("package") or "").strip()
+                  image_url = str(app.get("img") or app.get("image") or "").strip()
+                  blocks.append({
+                      "raw": raw_block,
+                      "id": package_id,
+                      "name": str(app.get("name") or "").strip(),
+                      "img": image_url,
+                      "valid": bool(package_id and image_url),
+                      "after_block_index": len(P_END_RE.findall(text[:match.start()])),
+                  })
+              return blocks
+
+
+          def _insert_blocks(content: str, blocks: list) -> str:
+              value = APP_BLOCK_RE.sub("", str(content or ""))
+              positions = [match.end() for match in P_END_RE.finditer(value)]
+              planned = []
+              for order, block in enumerate(blocks):
+                  raw_block = str(block.get("raw") or "").strip()
+                  if not raw_block:
+                      continue
+                  marker = max(0, int(block.get("after_block_index") or 0))
+                  if marker <= 0:
+                      position = 0
+                  elif positions:
+                      position = positions[min(marker - 1, len(positions) - 1)]
+                  else:
+                      position = 0
+                  planned.append((position, order, raw_block))
+              for position, _, raw_block in sorted(planned, key=lambda item: (item[0], item[1]), reverse=True):
+                  value = value[:position] + "\n" + raw_block + "\n" + value[position:]
+              return value.strip()
+
+
+          def main(
+              lang_payload_json: str,
+              clean_article_json: str,
+              fallback_package: str = "",
+              fallback_name: str = "",
+              fallback_image: str = "",
+          ) -> dict:
+              try:
+                  payload = json.loads(lang_payload_json or "{}")
+              except Exception:
+                  payload = {}
+              if not isinstance(payload, dict):
+                  payload = {}
+              try:
+                  source = json.loads(clean_article_json or "{}")
+              except Exception:
+                  source = {}
+              if not isinstance(source, dict):
+                  source = {}
+              source_blocks = source.get("get_app_blocks")
+              source_blocks = source_blocks if isinstance(source_blocks, list) else []
+              derived_blocks = _blocks_from_content(payload.get("content"))
+              blocks = source_blocks or derived_blocks
+              valid_blocks = [
+                  item for item in blocks
+                  if isinstance(item, dict)
+                  and item.get("valid") is True
+                  and str(item.get("raw") or "").strip()
+              ]
+              if source_blocks:
+                  payload["content"] = _insert_blocks(payload.get("content"), blocks)
+              first = valid_blocks[0] if valid_blocks else {}
+              package = str(first.get("id") or fallback_package or "").strip()
+              name = str(first.get("name") or fallback_name or "").strip()
+              image_url = str(first.get("img") or fallback_image or "").strip()
+              generated = bool(valid_blocks) and len(valid_blocks) == len(blocks)
+              if not generated and fallback_package and fallback_image:
+                  generated = bool(APP_BLOCK_RE.search(str(payload.get("content") or "")))
+              payload["get_app_count"] = len(blocks)
+              payload["get_app_all_valid"] = bool(blocks) and len(valid_blocks) == len(blocks)
+              payload["get_app_blocks"] = blocks
+              return {
+                  "payload_json": json.dumps(payload, ensure_ascii=False),
+                  "get_app_count": len(blocks),
+                  "get_app_generated": generated,
+                  "get_app_all_valid": bool(blocks) and len(valid_blocks) == len(blocks),
+                  "get_app_blocks_json": json.dumps(blocks, ensure_ascii=False),
+                  "app_package": package,
+                  "app_name": name,
+                  "apk_image_url": image_url,
+              }
+        code_language: python3
+        desc: 将全部竞对 GET APP 原样恢复到语言处理后的正文
+        outputs:
+          apk_image_url:
+            children:
+            type: string
+          app_name:
+            children:
+            type: string
+          app_package:
+            children:
+            type: string
+          get_app_all_valid:
+            children:
+            type: boolean
+          get_app_blocks_json:
+            children:
+            type: string
+          get_app_count:
+            children:
+            type: number
+          get_app_generated:
+            children:
+            type: boolean
+          payload_json:
+            children:
+            type: string
+        selected: false
+        title: 恢复全部竞对 GET APP
+        type: code
+        variables:
+        - value_selector:
+          - apk_passthrough_content
+          - payload_json
+          value_type: string
+          variable: lang_payload_json
+        - value_selector:
+          - start
+          - clean_article_json
+          value_type: string
+          variable: clean_article_json
+        - value_selector:
+          - apk_reuse_normalize
+          - app_package
+          value_type: string
+          variable: fallback_package
+        - value_selector:
+          - apk_reuse_normalize
+          - app_name
+          value_type: string
+          variable: fallback_name
+        - value_selector:
+          - apk_reuse_normalize
+          - apk_image_url
+          value_type: string
+          variable: fallback_image
+      height: 120
+      id: restore_get_app_after_language
+      position:
+        x: 2600
+        y: 710
+      positionAbsolute:
+        x: 2600
+        y: 710
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          # 节点：组装 APK JSON
+          # 作用：组装 APK 文章 JSON；package 仅包含包名、APP 名和 APK 图片
+          # 排查提示：分类必须由上游校验并传入，分类缺失时明确失败，禁止默认分类。
+
+          import json
+          import re
+
+
+          def main(
+              lang_payload_json: str,
+              cat_body: str,
+              cover: str,
+              website: str,
+              source_url: str,
+              app_package: str = "",
+              app_name: str = "",
+              apk_image_url: str = "",
+          ) -> dict:
+              try:
+                  lp = json.loads(lang_payload_json or "{}")
+              except Exception as exc:
+                  raise ValueError("lang_payload_json must decode to an object: " + str(exc))
+              if not isinstance(lp, dict):
+                  raise ValueError("lang_payload_json must decode to an object")
+              title = str(lp.get("title") or "")
+              content = str(lp.get("content") or "")
+              tags = str(lp.get("tags") or "")
+
+              try:
+                  obj = json.loads(cat_body) if isinstance(cat_body, str) else cat_body
+                  rows = (obj or {}).get("data") or []
+                  cat_id = int(rows[0]["id"])
+              except Exception as exc:
+                  raise ValueError("validated APK category is required: " + str(exc))
+              if cat_id <= 0:
+                  raise ValueError("validated APK category must be a positive integer")
+
+              package = str(app_package or "").strip()
+              image_url = str(apk_image_url or "").strip()
+              package_payload = (
+                  {"id": package, "name": str(app_name or "App").strip(), "img": image_url}
+                  if package and image_url
+                  else None
+              )
+              module_present = bool(
+                  re.search(r"\{app\}\s*\{[\s\S]*?\}\s*\{/app\}", str(content or ""), re.I)
+              )
+              has_get_app = bool(package_payload and module_present)
+
+              if has_get_app:
+                  final_json = {
+                      "project_type": "apk",
+                      "page_type": "apk_topic_article",
+                      "page_type_label": "APK 话题文章",
+                      "has_get_app": True,
+                      "delivery_action": "publish_apk_topic",
+                      "content_reused_from_competitor": True,
+                      "creation_mode": "replicate_exact",
+                      "get_app_generated": True,
+                      "ad_slots_generated": len(
+                          re.findall(r'class=["\'][^"\']*adv_slot_container', str(content or ""), re.I)
+                      ),
+                      "category": str(cat_id),
+                      "content": content,
+                      "cover": cover,
+                      "tags": tags,
+                      "title": title,
+                      "top_banner": "",
+                      "type": "1",
+                      "website": website,
+                      "source": "5",
+                      "source_url": source_url,
+                      "app_package": package,
+                      "apk_image_url": image_url,
+                      "package": package_payload,
+                  }
+              else:
+                  ordinary_content = re.sub(
+                      r"\{app\}\s*\{[\s\S]*?\}\s*\{/app\}",
+                      "",
+                      str(content or ""),
+                      flags=re.I,
+                  )
+                  ordinary_content = re.sub(
+                      r'<div\b[^>]*class=["\'][^"\']*adv_slot_container[^"\']*["\'][^>]*>\s*</div>',
+                      "",
+                      ordinary_content,
+                      flags=re.I,
+                  )
+                  final_json = {
+                      "project_type": "apk",
+                      "page_type": "apk_article",
+                      "page_type_label": "APK 普通文章",
+                      "has_get_app": False,
+                      "delivery_action": "publish_apk_article",
+                      "content_reused_from_competitor": True,
+                      "creation_mode": "replicate_exact",
+                      "get_app_generated": False,
+                      "ad_slots_generated": 0,
+                      "route_code": 200,
+                      "title": title,
+                      "cover_text": title,
+                      "category": str(cat_id),
+                      "tags": tags,
+                      "keyword": tags,
+                      "content": ordinary_content,
+                      "cover": cover,
+                      "website": website,
+                      "type": "5",
+                      "sub topic": "",
+                      "sub_topic": "",
+                      "cover_url": cover,
+                      "images": {"cover": {"url": cover}},
+                      "source_url": source_url,
+                      "app_package": "",
+                      "apk_image_url": "",
+                      "package": None,
+                  }
+              return {"payload_json": json.dumps(final_json, ensure_ascii=False)}
+        code_language: python3
+        desc: 组装 APK 文章 JSON；package 仅包含包名、APP 名和 APK 图片
+        error_strategy: fail-branch
+        outputs:
+          payload_json:
+            children:
+            type: string
+        selected: false
+        title: 组装 APK JSON
+        type: code
+        variables:
+        - value_selector:
+          - restore_get_app_after_language
+          - payload_json
+          value_type: string
+          variable: lang_payload_json
+        - value_selector:
+          - apk_category_contract
+          - cat_body
+          value_type: string
+          variable: cat_body
+        - value_selector:
+          - start
+          - source_cover_url
+          value_type: string
+          variable: cover
+        - value_selector:
+          - start
+          - website
+          value_type: string
+          variable: website
+        - value_selector:
+          - start
+          - source_url
+          value_type: string
+          variable: source_url
+        - value_selector:
+          - restore_get_app_after_language
+          - app_package
+          value_type: string
+          variable: app_package
+        - value_selector:
+          - restore_get_app_after_language
+          - app_name
+          value_type: string
+          variable: app_name
+        - value_selector:
+          - restore_get_app_after_language
+          - apk_image_url
+          value_type: string
+          variable: apk_image_url
+      height: 132
+      id: apk_assemble
+      position:
+        x: 2876
+        y: 712.2333333333333
+      positionAbsolute:
+        x: 2876
+        y: 712.2333333333333
+      selected: false
+      sourcePosition:
+      targetPosition:
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点：组装 APK JSON - 异常响应\n# 作用：由 fail-branch 触发，输出统一失败响应 JSON\n# 排查提示：确认触发的是 fail-branch，并保留 error_type/error_message 原文用于定位。\n\n# 节点职责：捕获单个节点的 fail-branch，并序列化为统一的失败响应。\n\nimport json\nimport re\n\n\ndef main(error_type: str, error_message: str) -> dict:\n    text = (\"%s %s\" % (str(error_type or \"\"), str(error_message or \"\"))).lower()\n    status_match = re.search(\n        r\"(?:HTTP(?: Error)?|status(?:_code)?)\\D{0,12}([45]\\d{2})\\b\",\n        text,\n        re.I,\n    )\n    code = int(status_match.group(1)) if status_match else 502\n    msg = \"工作流节点执行失败\"\n    reason_code = \"request_failed\"\n\n    if (\n        \"json.decoder.jsondecodeerror\" in text\n        or \"quiz output is not valid json\" in text\n    ):\n        code = 6\n        msg = \"Quiz 生成结果 JSON 非法\"\n        reason_code = \"quiz_output_invalid_json\"\n    elif \"length of output variable\" in text:\n        code = 502\n        msg = \"节点输出超过平台限制\"\n        reason_code = \"node_output_too_large\"\n    elif \"source_reuse requires\" in text:\n        code = 502\n        msg = \"APK 子工作流版本或封面输入异常\"\n        reason_code = \"apk_subworkflow_failure\"\n\n    response = {\n        \"code\": code,\n        \"msg\": msg,\n        \"data\": {\n            \"error_type\": str(error_type or \"RUNTIME_ERROR\"),\n            \"error_message\": str(error_message or \"\")[:4000],\n            \"reason_code\": reason_code,\n        },\n    }\n    return {\"response_json\": json.dumps(response, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 由 fail-branch 触发，输出统一失败响应 JSON
+        outputs:
+          response_json:
+            children:
+            type: string
+        selected: false
+        title: 组装 APK JSON - 异常响应
+        type: code
+        variables:
+        - value_selector:
+          - apk_assemble
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - apk_assemble
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: apk_assemble__runtime_failure
+      position:
+        x: 3238
+        y: 665.6333333333333
+      positionAbsolute:
+        x: 3238
+        y: 665.6333333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config:
+          type: no-auth
+        body:
+          data: []
+          type: none
+        desc: 通过 websiteCategory type=4 按 website 获取 APK 文章分类
+        error_strategy: fail-branch
+        headers: 'Accept:application/json
+
+          sign:{{#env.CATEGORY_API_SIGN#}}'
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          connect: 10
+          max_connect_timeout: 10
+          max_read_timeout: 600
+          max_write_timeout: 600
+          read: 600
+          write: 600
+        title: 获取 APK 文章分类 (type=4)
+        type: http-request
+        url: https://tw.buzzfun.me/api/websiteCategory?type=4&website={{#start.website#}}
+        variables: []
+        code: ''
+      height: 236
+      id: apk_category
+      position:
+        x: 704
+        y: 430.73333333333335
+      positionAbsolute:
+        x: 704
+        y: 430.73333333333335
+      selected: false
+      sourcePosition:
+      targetPosition:
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点：获取 APK 文章分类 (type=4) - 异常响应\n# 作用：由 fail-branch 触发，输出统一失败响应 JSON\n# 排查提示：确认触发的是 fail-branch，并保留 error_type/error_message 原文用于定位。\n\n# 节点职责：捕获单个节点的 fail-branch，并序列化为统一的失败响应。\n\nimport json\nimport re\n\n\ndef main(error_type: str, error_message: str) -> dict:\n    text = (\"%s %s\" % (str(error_type or \"\"), str(error_message or \"\"))).lower()\n    status_match = re.search(\n        r\"(?:HTTP(?: Error)?|status(?:_code)?)\\D{0,12}([45]\\d{2})\\b\",\n        text,\n        re.I,\n    )\n    code = int(status_match.group(1)) if status_match else 502\n    msg = \"工作流节点执行失败\"\n    reason_code = \"request_failed\"\n\n    if (\n        \"json.decoder.jsondecodeerror\" in text\n        or \"quiz output is not valid json\" in text\n    ):\n        code = 6\n        msg = \"Quiz 生成结果 JSON 非法\"\n        reason_code = \"quiz_output_invalid_json\"\n    elif \"length of output variable\" in text:\n        code = 502\n        msg = \"节点输出超过平台限制\"\n        reason_code = \"node_output_too_large\"\n    elif \"source_reuse requires\" in text:\n        code = 502\n        msg = \"APK 子工作流版本或封面输入异常\"\n        reason_code = \"apk_subworkflow_failure\"\n\n    response = {\n        \"code\": code,\n        \"msg\": msg,\n        \"data\": {\n            \"error_type\": str(error_type or \"RUNTIME_ERROR\"),\n            \"error_message\": str(error_message or \"\")[:4000],\n            \"reason_code\": reason_code,\n        },\n    }\n    return {\"response_json\": json.dumps(response, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 由 fail-branch 触发，输出统一失败响应 JSON
+        outputs:
+          response_json:
+            children:
+            type: string
+        selected: false
+        title: 获取 APK 文章分类 (type=4) - 异常响应
+        type: code
+        variables:
+        - value_selector:
+          - apk_category
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - apk_category
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: apk_category__runtime_failure
+      position:
+        x: 2514
+        y: 198.93333333333337
+      positionAbsolute:
+        x: 2514
+        y: 198.93333333333337
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config:
+          type: no-auth
+        body:
+          data: []
+          type: none
+        desc: 通过 websiteCategory type=1 按 website 获取 APK 普通文章分类
+        error_strategy: fail-branch
+        headers: 'Accept:application/json
+
+          sign:{{#env.CATEGORY_API_SIGN#}}'
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 0
+          retry_enabled: false
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          connect: 10
+          max_connect_timeout: 10
+          max_read_timeout: 600
+          max_write_timeout: 600
+          read: 600
+          write: 600
+        title: 获取 APK 普通文章分类 (type=1)
+        type: http-request
+        url: https://tw.buzzfun.me/api/websiteCategory?type=1&website={{#start.website#}}
+        variables: []
+        code: ''
+      height: 236
+      id: apk_article_category
+      position:
+        x: 2258
+        y: 760
+      positionAbsolute:
+        x: 2258
+        y: 760
+      selected: false
+      sourcePosition:
+      targetPosition:
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 汇合 APK 话题 type=4 与普通文章 type=1 分类接口返回
+        output_type: string
+        selected: false
+        title: 汇合 APK 分类接口返回
+        type: variable-aggregator
+        variables:
+        - - apk_category
+          - body
+        - - apk_article_category
+          - body
+        code: ''
+      height: 130
+      id: apk_category_body_agg
+      position: {x: 2258, y: 1080}
+      positionAbsolute: {x: 2258, y: 1080}
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          # 节点：整理 APK 文章分类
+          # 作用：严格校验分类接口并生成 LLM 可选择的真实分类候选项
+
+          import json
+          import re
+
+
+          def clean_name(value):
+              value = re.sub(r"^->\s*", "", str(value or "")).strip()
+              return re.sub(r"\s+", " ", value)
+
+
+          def main(category_body: str, status_code: int = 200) -> dict:
+              if int(status_code or 0) != 200:
+                  raise ValueError("APK article category HTTP status is not 200")
+              try:
+                  response = category_body if isinstance(category_body, dict) else json.loads(category_body or "{}")
+              except Exception as exc:
+                  raise ValueError("APK article category response is not valid JSON: " + str(exc))
+              if not isinstance(response, dict) or response.get("code") != 200:
+                  raise ValueError(
+                      "APK article category business status failed: "
+                      + str((response or {}).get("msg") or (response or {}).get("code"))
+                  )
+              rows = response.get("data")
+              if not isinstance(rows, list) or not rows:
+                  raise ValueError("APK article category data is empty")
+
+              options = []
+              ids = []
+              current_parent = None
+              for row in rows:
+                  if not isinstance(row, dict):
+                      continue
+                  if row.get("status") not in (None, 1, "1"):
+                      continue
+                  category_id = str(row.get("id") or "").strip()
+                  raw_name = str(row.get("name") or "").strip()
+                  if not category_id or not raw_name:
+                      continue
+                  if raw_name.startswith("->"):
+                      if not current_parent:
+                          continue
+                      name = clean_name(raw_name)
+                      level = "child"
+                      path = current_parent["name"] + "->" + name
+                      parent = current_parent["name"]
+                  else:
+                      name = clean_name(raw_name)
+                      level = "parent"
+                      path = name
+                      parent = ""
+                      current_parent = {"id": category_id, "name": name}
+                  options.append({
+                      "id": category_id,
+                      "name": name,
+                      "path": path,
+                      "level": level,
+                      "parent": parent,
+                  })
+                  ids.append(category_id)
+
+              if not options:
+                  raise ValueError("APK article category has no enabled categories")
+
+              lines = []
+              for option in [item for item in options if item["level"] == "child"]:
+                  lines.append("ID=%s | level=child | path=%s" % (option["id"], option["path"]))
+              for option in [item for item in options if item["level"] == "parent"]:
+                  lines.append("ID=%s | level=parent | path=%s" % (option["id"], option["path"]))
+              return {
+                  "category_options_text": "\n".join(lines),
+                  "category_options_json": json.dumps(options, ensure_ascii=False),
+                  "category_ids_json": json.dumps(ids, ensure_ascii=False),
+              }
+        code_language: python3
+        desc: 严格整理 APK 文章分类，接口失败或空列表直接报错
+        error_strategy: fail-branch
+        outputs:
+          category_ids_json:
+            children: null
+            type: string
+          category_options_json:
+            children: null
+            type: string
+          category_options_text:
+            children: null
+            type: string
+        selected: false
+        title: 整理 APK 文章分类
+        type: code
+        variables:
+        - value_selector:
+          - apk_category_body_agg
+          - output
+          value_type: string
+          variable: category_body
+      height: 132
+      id: apk_article_format_categories
+      position:
+        x: 2584
+        y: 760
+      positionAbsolute:
+        x: 2584
+        y: 760
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 基于 APK 分类接口真实候选项为 APK 文章选择唯一分类 ID
+        model:
+          completion_params:
+            temperature: 0.2
+          mode: chat
+          name: gemini-3.5-flash-lite
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: apk-article-category-system
+          role: system
+          text: '你是 APK 文章分类路由专家。你必须只从给定候选项中选择一个 category_id。
+
+            选择规则：
+
+            1. 结合标题、标签和正文摘要理解文章主题。
+
+            2. 优先选择最匹配主题的二级分类（level=child）；没有合适的二级分类时，再选择最匹配的一级分类（level=parent）。
+
+            3. category_id 必须逐字来自候选项，禁止编造 ID，禁止返回空值。
+
+            4. 无法明确匹配时，选择语义最接近的分类，不要返回候选项之外的通用分类。
+
+            5. 只输出严格 JSON，不要解释，不要代码块：
+
+            {"category_id":"候选项中的ID","matched_level":"child或parent","matched_topic":"候选项path","reason":"简短英文原因"}'
+        - id: apk-article-category-user
+          role: user
+          text: 'APK 文章：
+
+            {{#apk_article_category_context.context_text#}}
+
+
+            可用分类候选项：
+
+            {{#apk_article_format_categories.category_options_text#}}
+
+
+            请选择一个发布分类 ID。'
+        selected: false
+        title: LLM 选择 APK 文章分类
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+        code: ''
+      height: 190
+      id: apk_article_select_category
+      position:
+        x: 2910
+        y: 760
+      positionAbsolute:
+        x: 2910
+        y: 760
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          # 节点：严格校验 APK 文章分类
+          # 作用：要求 LLM 输出合法 JSON，且 category_id 必须存在于本次分类候选
+
+          import json
+          import re
+
+
+          def parse_json(raw):
+              text = re.sub(r"<think>[\s\S]*?</think>", "", str(raw or ""), flags=re.I).strip()
+              fence = re.search(r"```(?:json)?\s*([\s\S]*?)```", text, re.I)
+              if fence:
+                  text = fence.group(1).strip()
+              left, right = text.find("{"), text.rfind("}")
+              if left < 0 or right < left:
+                  raise ValueError("APK article category LLM output is not JSON")
+              value = json.loads(text[left:right + 1], strict=False)
+              if not isinstance(value, dict):
+                  raise ValueError("APK article category LLM output must be an object")
+              return value
+
+
+          def main(selection_raw: str, category_ids_json: str, category_options_json: str) -> dict:
+              selection = parse_json(selection_raw)
+              ids = json.loads(category_ids_json or "[]")
+              options = json.loads(category_options_json or "[]")
+              if not isinstance(ids, list) or not ids:
+                  raise ValueError("APK article category IDs are empty")
+              if not isinstance(options, list) or not options:
+                  raise ValueError("APK article category options are empty")
+              category_id = str(selection.get("category_id") or "").strip()
+              if not category_id or category_id not in {str(value) for value in ids}:
+                  raise ValueError("APK article LLM category_id is not in candidates")
+              option_by_id = {
+                  str(option.get("id")): option
+                  for option in options
+                  if isinstance(option, dict)
+              }
+              matched = option_by_id.get(category_id)
+              if not matched:
+                  raise ValueError("APK article selected category has no matching option")
+              return {
+                  "category_id": category_id,
+                  "normalized_topic": str(matched.get("path") or ""),
+                  "matched_level": str(matched.get("level") or ""),
+                  "category_source": "llm_selected",
+              }
+        code_language: python3
+        desc: 严格校验 APK 文章 LLM 分类，无效输出直接失败
+        error_strategy: fail-branch
+        outputs:
+          category_id:
+            children: null
+            type: string
+          category_source:
+            children: null
+            type: string
+          matched_level:
+            children: null
+            type: string
+          normalized_topic:
+            children: null
+            type: string
+        selected: false
+        title: 校验 APK 文章分类
+        type: code
+        variables:
+        - value_selector:
+          - apk_article_select_category
+          - text
+          value_type: string
+          variable: selection_raw
+        - value_selector:
+          - apk_article_format_categories
+          - category_ids_json
+          value_type: string
+          variable: category_ids_json
+        - value_selector:
+          - apk_article_format_categories
+          - category_options_json
+          value_type: string
+          variable: category_options_json
+      height: 132
+      id: apk_article_resolve_category
+      position:
+        x: 3236
+        y: 760
+      positionAbsolute:
+        x: 3236
+        y: 760
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import json
+
+
+          def main(source_url: str, error_type: str, error_message: str) -> dict:
+              response = {
+                  "code": 6,
+                  "msg": "APK普通文章分类接口失败，停止发布",
+                  "data": {
+                      "generation_eligible": False,
+                      "project_type": "apk",
+                      "page_type": "apk_article",
+                      "page_type_label": "APK 普通文章",
+                      "has_get_app": False,
+                      "delivery_action": "unsupported",
+                      "reason_code": "apk_article_category_failed",
+                      "reason": "[apk_article_category_http] " + str(error_type or "") + ": " + str(error_message or "")[:4000],
+                      "source_url": str(source_url or ""),
+                      "content": None,
+                  },
+              }
+              return {"response_json": json.dumps(response, ensure_ascii=False)}
+        code_language: python3
+        desc: 分类接口失败时保留 HTTP 错误并停止发布
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: APK 分类接口失败响应
+        type: code
+        variables:
+        - value_selector: [start, source_url]
+          value_type: string
+          variable: source_url
+        - value_selector: [apk_article_category, error_type]
+          value_type: string
+          variable: error_type
+        - value_selector: [apk_article_category, error_message]
+          value_type: string
+          variable: error_message
+      height: 110
+      id: apk_article_category_http_failure
+      position: {x: 3562, y: 1180}
+      positionAbsolute: {x: 3562, y: 1180}
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import json
+
+
+          def main(source_url: str, error_type: str, error_message: str) -> dict:
+              response = {
+                  "code": 6,
+                  "msg": "APK文章分类上下文失败，停止发布",
+                  "data": {
+                      "generation_eligible": False,
+                      "project_type": "apk",
+                      "page_type": "apk_article",
+                      "page_type_label": "APK 普通文章",
+                      "has_get_app": False,
+                      "delivery_action": "unsupported",
+                      "reason_code": "apk_article_category_failed",
+                      "reason": "[apk_article_category_context] " + str(error_type or "") + ": " + str(error_message or "")[:4000],
+                      "source_url": str(source_url or ""),
+                      "content": None,
+                  },
+              }
+              return {"response_json": json.dumps(response, ensure_ascii=False)}
+        code_language: python3
+        desc: APK 文章分类上下文失败时保留错误并停止发布
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: APK 文章分类上下文失败响应
+        type: code
+        variables:
+        - value_selector: [start, source_url]
+          value_type: string
+          variable: source_url
+        - value_selector: [apk_article_category_context, error_type]
+          value_type: string
+          variable: error_type
+        - value_selector: [apk_article_category_context, error_message]
+          value_type: string
+          variable: error_message
+      height: 110
+      id: apk_article_category_context_failure
+      position: {x: 3830, y: 1180}
+      positionAbsolute: {x: 3830, y: 1180}
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import json
+
+
+          def main(source_url: str, error_type: str, error_message: str) -> dict:
+              response = {
+                  "code": 6,
+                  "msg": "APK文章分类整理失败，停止发布",
+                  "data": {
+                      "generation_eligible": False,
+                      "project_type": "apk",
+                      "page_type": "apk_article",
+                      "page_type_label": "APK 普通文章",
+                      "has_get_app": False,
+                      "delivery_action": "unsupported",
+                      "reason_code": "apk_article_category_failed",
+                      "reason": "[apk_article_format_categories] " + str(error_type or "") + ": " + str(error_message or "")[:4000],
+                      "source_url": str(source_url or ""),
+                      "content": None,
+                  },
+              }
+              return {"response_json": json.dumps(response, ensure_ascii=False)}
+        code_language: python3
+        desc: APK 文章分类候选整理失败时保留错误并停止发布
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: APK 文章分类整理失败响应
+        type: code
+        variables:
+        - value_selector: [start, source_url]
+          value_type: string
+          variable: source_url
+        - value_selector: [apk_article_format_categories, error_type]
+          value_type: string
+          variable: error_type
+        - value_selector: [apk_article_format_categories, error_message]
+          value_type: string
+          variable: error_message
+      height: 110
+      id: apk_article_format_categories_failure
+      position: {x: 4098, y: 1180}
+      positionAbsolute: {x: 4098, y: 1180}
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import json
+
+
+          def main(source_url: str, error_type: str, error_message: str) -> dict:
+              response = {
+                  "code": 6,
+                  "msg": "APK文章分类 LLM 失败，停止发布",
+                  "data": {
+                      "generation_eligible": False,
+                      "project_type": "apk",
+                      "page_type": "apk_article",
+                      "page_type_label": "APK 普通文章",
+                      "has_get_app": False,
+                      "delivery_action": "unsupported",
+                      "reason_code": "apk_article_category_failed",
+                      "reason": "[apk_article_select_category] " + str(error_type or "") + ": " + str(error_message or "")[:4000],
+                      "source_url": str(source_url or ""),
+                      "content": None,
+                  },
+              }
+              return {"response_json": json.dumps(response, ensure_ascii=False)}
+        code_language: python3
+        desc: APK 文章分类 LLM 失败时保留错误并停止发布
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: APK 文章分类 LLM 失败响应
+        type: code
+        variables:
+        - value_selector: [start, source_url]
+          value_type: string
+          variable: source_url
+        - value_selector: [apk_article_select_category, error_type]
+          value_type: string
+          variable: error_type
+        - value_selector: [apk_article_select_category, error_message]
+          value_type: string
+          variable: error_message
+      height: 110
+      id: apk_article_select_category_failure
+      position: {x: 4366, y: 1180}
+      positionAbsolute: {x: 4366, y: 1180}
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import json
+
+
+          def main(source_url: str, error_type: str, error_message: str) -> dict:
+              response = {
+                  "code": 6,
+                  "msg": "APK文章分类 ID 校验失败，停止发布",
+                  "data": {
+                      "generation_eligible": False,
+                      "project_type": "apk",
+                      "page_type": "apk_article",
+                      "page_type_label": "APK 普通文章",
+                      "has_get_app": False,
+                      "delivery_action": "unsupported",
+                      "reason_code": "apk_article_category_failed",
+                      "reason": "[apk_article_resolve_category] " + str(error_type or "") + ": " + str(error_message or "")[:4000],
+                      "source_url": str(source_url or ""),
+                      "content": None,
+                  },
+              }
+              return {"response_json": json.dumps(response, ensure_ascii=False)}
+        code_language: python3
+        desc: APK 文章分类 ID 校验失败时保留错误并停止发布
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: APK 文章分类 ID 校验失败响应
+        type: code
+        variables:
+        - value_selector: [start, source_url]
+          value_type: string
+          variable: source_url
+        - value_selector: [apk_article_resolve_category, error_type]
+          value_type: string
+          variable: error_type
+        - value_selector: [apk_article_resolve_category, error_message]
+          value_type: string
+          variable: error_message
+      height: 110
+      id: apk_article_resolve_category_failure
+      position: {x: 4634, y: 1180}
+      positionAbsolute: {x: 4634, y: 1180}
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import json
+
+
+          def main(source_url: str, error_type: str, error_message: str) -> dict:
+              response = {
+                  "code": 6,
+                  "msg": "APK最终分类校验失败，停止发布",
+                  "data": {
+                      "generation_eligible": False,
+                      "project_type": "apk",
+                      "page_type": "apk_article",
+                      "page_type_label": "APK 普通文章",
+                      "has_get_app": False,
+                      "delivery_action": "unsupported",
+                      "reason_code": "apk_article_category_failed",
+                      "reason": "[apk_category_contract] " + str(error_type or "") + ": " + str(error_message or "")[:4000],
+                      "source_url": str(source_url or ""),
+                      "content": None,
+                  },
+              }
+              return {"response_json": json.dumps(response, ensure_ascii=False)}
+        code_language: python3
+        desc: 最终分类 ID 非法时保留错误并停止发布
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: APK 最终分类校验失败响应
+        type: code
+        variables:
+        - value_selector: [start, source_url]
+          value_type: string
+          variable: source_url
+        - value_selector: [apk_category_contract, error_type]
+          value_type: string
+          variable: error_type
+        - value_selector: [apk_category_contract, error_message]
+          value_type: string
+          variable: error_message
+      height: 110
+      id: apk_category_contract_failure
+      position: {x: 4902, y: 1180}
+      positionAbsolute: {x: 4902, y: 1180}
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          # 节点：校验最终 APK 分类 ID
+          # 作用：所有下游组装只接受正整数分类 ID，并转换为原组装节点可消费的 cat_body
+
+          import json
+
+
+          def main(category_id: str) -> dict:
+              value = str(category_id or "").strip()
+              if not value.isdigit() or int(value) <= 0:
+                  raise ValueError("APK category_id must be a positive integer")
+              return {
+                  "category_id": value,
+                  "cat_body": json.dumps(
+                      {"code": 200, "data": [{"id": value}]},
+                      ensure_ascii=False,
+                  ),
+              }
+        code_language: python3
+        desc: 严格校验最终 APK 分类 ID，并传给组装节点
+        error_strategy: fail-branch
+        outputs:
+          cat_body:
+            children: null
+            type: string
+          category_id:
+            children: null
+            type: string
+        selected: false
+        title: 校验最终 APK 分类 ID
+        type: code
+        variables:
+        - value_selector:
+          - apk_article_resolve_category
+          - category_id
+          value_type: string
+          variable: category_id
+      height: 113
+      id: apk_category_contract
+      position:
+        x: 3888
+        y: 760
+      positionAbsolute:
+        x: 3888
+        y: 760
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: topic
+          conditions:
+          - comparison_operator: is
+            id: apk-kind-get-app
+            value: true
+            varType: boolean
+            variable_selector:
+            - apk_reuse_normalize
+            - get_app_generated
+          id: topic
+          logical_operator: and
+        desc: 最终存在有效 GET APP 时走 APK 话题分类；否则走 APK 普通文章分类
+        logical_operator: and
+        selected: false
+        title: APK 文章类型分类分支
+        type: if-else
+        code: ''
+      height: 150
+      id: apk_article_kind_branch
+      position:
+        x: 1932
+        y: 520
+      positionAbsolute:
+        x: 1932
+        y: 520
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          # 节点：构造 APK 文章分类上下文
+          # 作用：向分类 LLM 提供标题、标签和正文纯文本摘要
+
+          import html
+          import re
+
+
+          def main(title: str, tags: str, content: str) -> dict:
+              clean = re.sub(r"<(?:script|style)\b[^>]*>[\s\S]*?</(?:script|style)>", " ", str(content or ""), flags=re.I)
+              clean = re.sub(r"<[^>]+>", " ", clean)
+              clean = re.sub(r"\{app\}[\s\S]*?\{/app\}", " ", clean, flags=re.I)
+              clean = re.sub(r"\s+", " ", html.unescape(clean)).strip()
+              context_text = (
+                  "title: " + str(title or "").strip()
+                  + "\ntags: " + str(tags or "").strip()
+                  + "\narticle excerpt: " + clean[:6000]
+              ).strip()
+              if not str(title or "").strip() and not clean:
+                  raise ValueError("APK article classification context is empty")
+              return {"context_text": context_text}
+        code_language: python3
+        desc: 为 APK 文章 LLM 分类提供标题、标签和正文摘要
+        error_strategy: fail-branch
+        outputs:
+          context_text:
+            children: null
+            type: string
+        selected: false
+        title: 构造 APK 文章分类上下文
+        type: code
+        variables:
+        - value_selector:
+          - start
+          - source_content_title
+          value_type: string
+          variable: title
+        - value_selector:
+          - apk_reuse_normalize
+          - tags
+          value_type: string
+          variable: tags
+        - value_selector:
+          - apk_reuse_normalize
+          - content
+          value_type: string
+          variable: content
+      height: 132
+      id: apk_article_category_context
+      position:
+        x: 1932
+        y: 760
+      positionAbsolute:
+        x: 1932
+        y: 760
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: app_detail_url
+          conditions:
+          - comparison_operator: contains
+            id: apk-url-app-detail
+            value: /app/detail/
+            varType: string
+            variable_selector:
+            - start
+            - source_url
+          - comparison_operator: '='
+            id: apk-url-route-ok
+            value: '200'
+            varType: number
+            variable_selector:
+            - start
+            - route_code
+          id: app_detail_url
+          logical_operator: and
+        - case_id: app_detail_fallback
+          conditions:
+          - comparison_operator: is
+            id: apk-evidence-app-detail
+            value: true
+            varType: boolean
+            variable_selector:
+            - start
+            - app_detail_likely
+          - comparison_operator: '='
+            id: apk-route-ok-fallback
+            value: '200'
+            varType: number
+            variable_selector:
+            - start
+            - route_code
+          id: app_detail_fallback
+          logical_operator: and
+        - case_id: app_detail
+          conditions:
+          - comparison_operator: is
+            id: apk-source-app-detail
+            value: app_detail
+            varType: string
+            variable_selector:
+            - start
+            - source_page_type
+          - comparison_operator: '='
+            id: apk-route-ok
+            value: '200'
+            varType: number
+            variable_selector:
+            - start
+            - route_code
+          id: app_detail
+          logical_operator: and
+        desc: APP 详情页返回包名创建详情页；APK 文章继续生成正文
+        logical_operator: and
+        selected: false
+        title: APP 详情页交付分支
+        type: if-else
+        code: ''
+      height: 218
+      id: apk_delivery_branch
+      position:
+        x: 342
+        y: 374.33333333333337
+      positionAbsolute:
+        x: 342
+        y: 374.33333333333337
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          # 节点：APK 话题硬规则校验
+          # 作用：明确话题文章必须具备包名、APK 图片和 GET APP，否则停止生成
+          # 排查提示：检查上游载荷类型与必填字段；不符合硬规则时应明确失败，不得静默放行。
+
+          # 话题文章是硬类型：分类明确为 apk_topic_article 时，缺包名、APK 图片或 GET APP 必须拦截。
+
+          import json
+
+
+          def main(
+              context_json: str,
+              source_page_type: str,
+              reason: str,
+              get_app_generated: bool,
+              app_package: str,
+              apk_image_url: str,
+              clean_article_json: str,
+          ) -> dict:
+              try:
+                  context = json.loads(context_json or "{}")
+              except Exception:
+                  context = {}
+              if not isinstance(context, dict):
+                  context = {}
+              page_type = str(
+                  context.get("source_page_type")
+                  or context.get("page_type")
+                  or source_page_type
+                  or ""
+              ).strip().lower()
+              explicit_topic = bool(
+                  page_type == "apk_topic_article"
+                  or context.get("has_get_app") is True
+                  or "apk_topic_article" in str(reason or "").lower()
+                  or "APK 话题" in str(reason or "")
+              )
+              try:
+                  source_payload = json.loads(clean_article_json or "{}")
+              except Exception:
+                  source_payload = {}
+              blocks = source_payload.get("get_app_blocks") if isinstance(source_payload, dict) else []
+              blocks = blocks if isinstance(blocks, list) else []
+              if blocks:
+                  complete = all(
+                      isinstance(block, dict)
+                      and block.get("valid") is True
+                      and str(block.get("id") or "").strip()
+                      and str(block.get("img") or "").strip()
+                      for block in blocks
+                  )
+              else:
+                  complete = bool(
+                      str(app_package or "").strip()
+                      and str(apk_image_url or "").strip()
+                      and get_app_generated
+                  )
+              if explicit_topic and not complete:
+                  raise ValueError("APK topic article requires package, APK image and GET APP")
+              return {
+                  "page_type": page_type or "apk_article",
+                  "explicit_topic": explicit_topic,
+                  "contract_valid": True,
+              }
+        code_language: python3
+        desc: 明确话题文章必须具备包名、APK 图片和 GET APP，否则停止生成
+        error_strategy: fail-branch
+        outputs:
+          contract_valid:
+            children:
+            type: boolean
+          explicit_topic:
+            children:
+            type: boolean
+          page_type:
+            children:
+            type: string
+        selected: false
+        title: APK 话题硬规则校验
+        type: code
+        variables:
+        - value_selector:
+          - start
+          - context_json
+          value_type: string
+          variable: context_json
+        - value_selector:
+          - start
+          - source_page_type
+          value_type: string
+          variable: source_page_type
+        - value_selector:
+          - start
+          - reason
+          value_type: string
+          variable: reason
+        - value_selector:
+          - apk_reuse_normalize
+          - get_app_generated
+          value_type: boolean
+          variable: get_app_generated
+        - value_selector:
+          - apk_reuse_normalize
+          - app_package
+          value_type: string
+          variable: app_package
+        - value_selector:
+          - apk_reuse_normalize
+          - apk_image_url
+          value_type: string
+          variable: apk_image_url
+        - value_selector:
+          - start
+          - clean_article_json
+          value_type: string
+          variable: clean_article_json
+      height: 120
+      id: apk_topic_contract_gate
+      position:
+        x: 1600
+        y: 790
+      positionAbsolute:
+        x: 1600
+        y: 790
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          # 节点：APK 话题硬规则失败响应
+          # 作用：将 APK 话题硬规则失败转换为统一失败响应
+          # 排查提示：确认触发的是 fail-branch，并保留 error_type/error_message 原文用于定位。
+
+          import json
+
+
+          def main(error_message: str, source_url: str) -> dict:
+              response = {
+                  "code": 6,
+                  "msg": "APK 话题缺少 APP 包名或 APK 图片，停止生成",
+                  "data": {
+                      "generation_eligible": False,
+                      "project_type": "apk",
+                      "page_type": "apk_topic_article",
+                      "page_type_label": "APK 话题文章",
+                      "has_get_app": False,
+                      "delivery_action": "unsupported",
+                      "reason_code": "apk_topic_missing_app_metadata",
+                      "reason": str(error_message or "APK topic article requires package, APK image and GET APP")[:2000],
+                      "source_url": str(source_url or ""),
+                      "content": None,
+                  },
+              }
+              return {"response_json": json.dumps(response, ensure_ascii=False)}
+        code_language: python3
+        desc: 将 APK 话题硬规则失败转换为统一失败响应
+        outputs:
+          response_json:
+            children:
+            type: string
+        selected: false
+        title: APK 话题硬规则失败响应
+        type: code
+        variables:
+        - value_selector:
+          - apk_topic_contract_gate
+          - error_message
+          value_type: string
+          variable: error_message
+        - value_selector:
+          - start
+          - source_url
+          value_type: string
+          variable: source_url
+      height: 100
+      id: apk_topic_contract_gate__runtime_failure
+      position:
+        x: 1600
+        y: 960
+      positionAbsolute:
+        x: 1600
+        y: 960
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点：复用竞品 APK 正文\n# 作用：直接使用清洗后的竞品正文，注入 GET APP 和两个自有广告位\n# 排查提示：检查输入 JSON 是否可解析，以及标准化后的字段类型和枚举值是否符合下游契约。\n\n# 节点职责：标准化 APK 话题，删除竞对广告和旧模块，按图片条件注入 GET APP，再插入两个自有广告位。\n\nimport html as html_lib\nimport json\nimport re\n\n\nAD_SLOT = '<div class=\"adv_slot_container\"></div>'\nAD_PATTERN = re.compile(\n    r'<(div|aside|section|figure|span|p)\\b[^>]*(?:class|id)=[\"\\'][^\"\\']*'\n    r'(?:\\bad\\b|adsbygoogle|advert|sponsor|affiliate|promo|banner|taboola|outbrain)'\n    r'[^\"\\']*[\"\\'][^>]*>[\\s\\S]*?</\\1>',\n    re.I,\n)\n\n\ndef _parse(raw):\n    text = re.sub(r\"<think>[\\s\\S]*?</think>\", \"\", str(raw or \"\"), flags=re.I).strip()\n    fence = re.search(r\"```(?:json)?\\s*([\\s\\S]*?)```\", text, re.I)\n    if fence:\n        text = fence.group(1).strip()\n    left, right = text.find(\"{\"), text.rfind(\"}\")\n    if left >= 0 and right >= left:\n        text = text[left:right + 1]\n    value = json.loads(text) if text else {}\n    return value if isinstance(value, dict) else {}\n\n\ndef _clean_markup(content):\n    value = str(content or \"\")\n    value = re.sub(r\"<script\\b[^>]*>[\\s\\S]*?</script>\", \"\", value, flags=re.I)\n    value = re.sub(r\"<style\\b[^>]*>[\\s\\S]*?</style>\", \"\", value, flags=re.I)\n    value = re.sub(r\"<(?:iframe|object|embed|form)\\b[^>]*>[\\s\\S]*?</(?:iframe|object|embed|form)>\", \"\", value, flags=re.I)\n    value = re.sub(r\"\\son[a-z]+\\s*=\\s*([\\\"']).*?\\1\", \"\", value, flags=re.I)\n    value = AD_PATTERN.sub(\"\", value)\n    value = re.sub(r\"\\{app\\}[\\s\\S]*?\\{/app\\}\", \"\", value, flags=re.I)\n    value = re.sub(r'<div\\b[^>]*class=[\"\\'][^\"\\']*adv_slot_container[^\"\\']*[\"\\'][^>]*>\\s*</div>', \"\", value, flags=re.I)\n    return value.strip()\n\n\ndef _inject_get_app(content, package, app_name, image_url):\n    if not package or not image_url:\n        return content\n    app_payload = json.dumps(\n        {\"id\": package, \"name\": app_name or \"App\", \"img\": image_url},\n        ensure_ascii=False,\n        separators=(\",\", \":\"),\n    )\n    module = \"{app}\" + app_payload + \"{/app}\"\n    paragraph = re.search(r\"</p\\s*>\", content, re.I)\n    if paragraph:\n        pos = paragraph.end()\n        return content[:pos] + \"\\n\" + module + content[pos:]\n    return module + \"\\n\" + content\n\n\ndef _inject_owned_ads(content):\n    value = _clean_markup(content)\n    positions = [match.end() for match in re.finditer(r\"</p\\s*>\", value, re.I)]\n    end_pos = len(value.rstrip())\n    if len(positions) >= 3:\n        middle_pos = positions[1]\n    elif positions:\n        middle_pos = positions[0]\n    else:\n        middle_pos = None\n    if middle_pos is None:\n        value = AD_SLOT + \"\\n\" + value\n    else:\n        value = value[:middle_pos] + \"\\n\" + AD_SLOT + value[middle_pos:]\n    end_pos = len(value.rstrip())\n    value = value[:end_pos].rstrip() + \"\\n\" + AD_SLOT + value[end_pos:]\n    return value.strip(), min(2, len(re.findall(r'class=\"adv_slot_container\"', value)))\n\n\ndef _result(payload, package, name, image_url):\n    content = _clean_markup(payload.get(\"content\"))\n    content, ad_count = _inject_owned_ads(content)\n    content = _inject_get_app(content, package, name, image_url)\n    return {\n        \"content\": content,\n        \"tags\": str(payload.get(\"tags\") or \"\"),\n        \"app_name\": name,\n        \"app_package\": package,\n        \"apk_image_url\": image_url,\n        \"get_app_generated\": bool(package and image_url and \"{app}\" in content),\n        \"ad_slots_generated\": ad_count,\n        \"image_prompt\": str(payload.get(\"image_prompt\") or \"App promotion scene, vibrant, no text, no watermark\").strip(),\n    }\n\n\ndef main(\n    raw: str,\n    app_package: str = \"\",\n    app_name: str = \"\",\n    apk_image_url: str = \"\",\n) -> dict:\n    payload = _parse(raw)\n    package = str(app_package or \"\").strip()\n    name = str(app_name or payload.get(\"app_name\") or payload.get(\"title\") or \"App\").strip()\n    image_url = str(apk_image_url or \"\").strip()\n    result
+          = _result(payload, package, name, image_url)\n    result[\"normalized_json\"] = json.dumps(result, ensure_ascii=False)\n    return result\n"
+        code_language: python3
+        desc: 直接使用清洗后的竞品正文，注入 GET APP 和两个自有广告位
+        error_strategy: fail-branch
+        outputs:
+          ad_slots_generated:
+            children:
+            type: number
+          apk_image_url:
+            children:
+            type: string
+          app_name:
+            children:
+            type: string
+          app_package:
+            children:
+            type: string
+          content:
+            children:
+            type: string
+          get_app_generated:
+            children:
+            type: boolean
+          image_prompt:
+            children:
+            type: string
+          normalized_json:
+            children:
+            type: string
+          tags:
+            children:
+            type: string
+        selected: false
+        title: 复用竞品 APK 正文
+        type: code
+        variables:
+        - value_selector:
+          - start
+          - clean_article_json
+          value_type: string
+          variable: raw
+        - value_selector:
+          - start
+          - app_package
+          value_type: string
+          variable: app_package
+        - value_selector:
+          - start
+          - app_name
+          value_type: string
+          variable: app_name
+        - value_selector:
+          - start
+          - apk_image_url
+          value_type: string
+          variable: apk_image_url
+      height: 132
+      id: apk_reuse_normalize
+      position:
+        x: 1066
+        y: 623.3333333333334
+      positionAbsolute:
+        x: 1066
+        y: 623.3333333333334
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点：复用竞品 APK 正文 - 异常响应\n# 作用：由 fail-branch 触发，输出统一失败响应 JSON\n# 排查提示：确认触发的是 fail-branch，并保留 error_type/error_message 原文用于定位。\n\n# 节点职责：捕获单个节点的 fail-branch，并序列化为统一的失败响应。\n\nimport json\nimport re\n\n\ndef main(error_type: str, error_message: str) -> dict:\n    text = (\"%s %s\" % (str(error_type or \"\"), str(error_message or \"\"))).lower()\n    status_match = re.search(\n        r\"(?:HTTP(?: Error)?|status(?:_code)?)\\D{0,12}([45]\\d{2})\\b\",\n        text,\n        re.I,\n    )\n    code = int(status_match.group(1)) if status_match else 502\n    msg = \"工作流节点执行失败\"\n    reason_code = \"request_failed\"\n\n    if (\n        \"json.decoder.jsondecodeerror\" in text\n        or \"quiz output is not valid json\" in text\n    ):\n        code = 6\n        msg = \"Quiz 生成结果 JSON 非法\"\n        reason_code = \"quiz_output_invalid_json\"\n    elif \"length of output variable\" in text:\n        code = 502\n        msg = \"节点输出超过平台限制\"\n        reason_code = \"node_output_too_large\"\n    elif \"source_reuse requires\" in text:\n        code = 502\n        msg = \"APK 子工作流版本或封面输入异常\"\n        reason_code = \"apk_subworkflow_failure\"\n\n    response = {\n        \"code\": code,\n        \"msg\": msg,\n        \"data\": {\n            \"error_type\": str(error_type or \"RUNTIME_ERROR\"),\n            \"error_message\": str(error_message or \"\")[:4000],\n            \"reason_code\": reason_code,\n        },\n    }\n    return {\"response_json\": json.dumps(response, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 由 fail-branch 触发，输出统一失败响应 JSON
+        outputs:
+          response_json:
+            children:
+            type: string
+        selected: false
+        title: 复用竞品 APK 正文 - 异常响应
+        type: code
+        variables:
+        - value_selector:
+          - apk_reuse_normalize
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - apk_reuse_normalize
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: apk_reuse_normalize__runtime_failure
+      position:
+        x: 1428
+        y: 83.93333333333334
+      positionAbsolute:
+        x: 1428
+        y: 83.93333333333334
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点：组装 APP 详情页包名\n# 作用：返回 create_app_detail 动作、Android 包名、APP 名称和 APK 图片\n# 排查提示：先核对上游变量是否为空、类型是否正确，再检查本节点输出字段是否完整。\n\n# 节点职责：APP 详情页只返回开发创建详情页所需的包名与应用图片，不生成文章或 Quiz。\n\nimport json\n\n\ndef main(\n    app_package: str,\n    app_name: str,\n    apk_image_url: str,\n    website: str,\n    source_url: str,\n    source_meta_json: str,\n) -> dict:\n    package = str(app_package or \"\").strip()\n    if not package:\n        raise ValueError(\"APP detail page requires an Android package name\")\n    clean_name = str(app_name or \"\").strip() or package\n    clean_image = str(apk_image_url or \"\").strip()\n    try:\n        source_meta = json.loads(source_meta_json or \"{}\")\n    except Exception:\n        source_meta = {}\n    content = {\n        \"action\": \"create_app_detail\",\n        \"package\": package,\n        \"app_name\": clean_name,\n        \"apk_image_url\": clean_image,\n        \"website\": str(website or \"\").strip(),\n        \"source_url\": str(source_url or \"\").strip(),\n        \"source\": \"5\",\n        \"type\": \"7\",\n        \"source_meta\": source_meta,\n    }\n    return {\"payload_json\": json.dumps(content, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 返回 create_app_detail 动作、Android 包名、APP 名称和 APK 图片
+        error_strategy: fail-branch
+        outputs:
+          payload_json:
+            children:
+            type: string
+        selected: false
+        title: 组装 APP 详情页包名
+        type: code
+        variables:
+        - value_selector:
+          - start
+          - app_package
+          value_type: string
+          variable: app_package
+        - value_selector:
+          - start
+          - app_name
+          value_type: string
+          variable: app_name
+        - value_selector:
+          - start
+          - apk_image_url
+          value_type: string
+          variable: apk_image_url
+        - value_selector:
+          - start
+          - website
+          value_type: string
+          variable: website
+        - value_selector:
+          - start
+          - source_url
+          value_type: string
+          variable: source_url
+        - value_selector:
+          - start
+          - source_meta_json
+          value_type: string
+          variable: source_meta_json
+      height: 132
+      id: app_detail_assemble
+      position:
+        x: 2876
+        y: 949.4333333333334
+      positionAbsolute:
+        x: 2876
+        y: 949.4333333333334
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点：组装 APP 详情页包名 - 异常响应\n# 作用：由 fail-branch 触发，输出统一失败响应 JSON\n# 排查提示：确认触发的是 fail-branch，并保留 error_type/error_message 原文用于定位。\n\n# 节点职责：捕获单个节点的 fail-branch，并序列化为统一的失败响应。\n\nimport json\nimport re\n\n\ndef main(error_type: str, error_message: str) -> dict:\n    text = (\"%s %s\" % (str(error_type or \"\"), str(error_message or \"\"))).lower()\n    status_match = re.search(\n        r\"(?:HTTP(?: Error)?|status(?:_code)?)\\D{0,12}([45]\\d{2})\\b\",\n        text,\n        re.I,\n    )\n    code = int(status_match.group(1)) if status_match else 502\n    msg = \"工作流节点执行失败\"\n    reason_code = \"request_failed\"\n\n    if (\n        \"json.decoder.jsondecodeerror\" in text\n        or \"quiz output is not valid json\" in text\n    ):\n        code = 6\n        msg = \"Quiz 生成结果 JSON 非法\"\n        reason_code = \"quiz_output_invalid_json\"\n    elif \"length of output variable\" in text:\n        code = 502\n        msg = \"节点输出超过平台限制\"\n        reason_code = \"node_output_too_large\"\n    elif \"source_reuse requires\" in text:\n        code = 502\n        msg = \"APK 子工作流版本或封面输入异常\"\n        reason_code = \"apk_subworkflow_failure\"\n\n    response = {\n        \"code\": code,\n        \"msg\": msg,\n        \"data\": {\n            \"error_type\": str(error_type or \"RUNTIME_ERROR\"),\n            \"error_message\": str(error_message or \"\")[:4000],\n            \"reason_code\": reason_code,\n        },\n    }\n    return {\"response_json\": json.dumps(response, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 由 fail-branch 触发，输出统一失败响应 JSON
+        outputs:
+          response_json:
+            children:
+            type: string
+        selected: false
+        title: 组装 APP 详情页包名 - 异常响应
+        type: code
+        variables:
+        - value_selector:
+          - app_detail_assemble
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - app_detail_assemble
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: app_detail_assemble__runtime_failure
+      position:
+        x: 3600
+        y: 635.2333333333333
+      positionAbsolute:
+        x: 3600
+        y: 635.2333333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          # 节点：写回复用标题与封面
+          # 作用：在 source_reuse 模式覆盖为竞品原始标题和相关封面字段
+          # target_language 仅作为请求标记，不得改变标题或正文语言。
+
+          import json
+
+
+          def main(
+              payload_json: str,
+              project_type: str,
+              source_content_title: str,
+              source_cover_url: str,
+              source_title_source: str = "",
+              source_cover_is_gif: bool = False,
+              target_language: str = "en",
+          ) -> dict:
+              try:
+                  payload = json.loads(payload_json) if isinstance(payload_json, str) else payload_json
+              except Exception as exc:
+                  raise ValueError("payload_json must decode to an object: " + str(exc))
+              if not isinstance(payload, dict):
+                  raise ValueError("payload_json must decode to an object")
+
+              title = str(source_content_title or "").strip()
+              cover = str(source_cover_url or "").strip()
+              payload_cover = str(payload.get("cover") or "").strip()
+              title_source = str(
+                  source_title_source
+                  or payload.get("title_source")
+                  or "generated"
+              ).strip()
+              if not cover:
+                  raise ValueError("source reuse requires a final cover URL")
+
+              if title:
+                  title_source = str(source_title_source or "source").strip()
+                  payload["title"] = title
+                  detail = payload.get("web_business_quiz_detail")
+                  if isinstance(detail, dict):
+                      detail["title"] = title
+
+              quiz_gif_passthrough = bool(
+                  str(project_type or "").strip().lower() == "quiz"
+                  and source_cover_is_gif
+                  and payload_cover
+              )
+              final_cover = payload_cover if quiz_gif_passthrough else cover
+              payload["cover"] = final_cover
+              if "cover_url" in payload or str(project_type or "").lower() == "fub":
+                  payload["cover_url"] = final_cover
+              if "image_url" in payload:
+                  payload["image_url"] = final_cover
+              images = payload.get("images")
+              if isinstance(images, dict):
+                  cover_image = images.get("cover")
+                  if isinstance(cover_image, dict):
+                      if "url" in cover_image:
+                          cover_image["url"] = final_cover
+                      if "image_url" in cover_image:
+                          cover_image["image_url"] = final_cover
+              detail = payload.get("web_business_quiz_detail")
+              if isinstance(detail, dict):
+                  detail["cover"] = final_cover
+              payload["title_source"] = title_source
+
+              return {
+                  "payload_json": json.dumps(payload, ensure_ascii=False),
+                  "title_source": title_source,
+                  "cover_source": "quiz_gif_passthrough" if quiz_gif_passthrough else "source_reuse",
+              }
+        code_language: python3
+        desc: 仅在 source_reuse 模式覆盖标题和相关封面字段
+        error_strategy: fail-branch
+        outputs:
+          cover_source:
+            children:
+            type: string
+          payload_json:
+            children:
+            type: string
+          title_source:
+            children:
+            type: string
+        selected: false
+        title: 写回复用标题与封面
+        type: code
+        variables:
+        - value_selector:
+          - success_payload_agg
+          - output
+          value_type: string
+          variable: payload_json
+        - value_selector:
+          - start
+          - project_type
+          value_type: string
+          variable: project_type
+        - value_selector:
+          - start
+          - source_content_title
+          value_type: string
+          variable: source_content_title
+        - value_selector:
+          - start
+          - title_source
+          value_type: string
+          variable: source_title_source
+        - value_selector:
+          - clone_cover_upload_final
+          - image_url
+          value_type: string
+          variable: source_cover_url
+        - value_selector:
+          - start
+          - source_cover_is_gif
+          value_type: boolean
+          variable: source_cover_is_gif
+        - value_selector:
+          - start
+          - target_language
+          value_type: string
+          variable: target_language
+      height: 132
+      id: apply_reuse_metadata
+      position:
+        x: 4324
+        y: 1063.7333333333333
+      positionAbsolute:
+        x: 4324
+        y: 1063.7333333333333
+      selected: false
+      sourcePosition:
+      targetPosition:
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点：写回复用标题与封面 - 异常响应\n# 作用：由 fail-branch 触发，输出统一失败响应 JSON\n# 排查提示：确认触发的是 fail-branch，并保留 error_type/error_message 原文用于定位。\n\n# 节点职责：捕获单个节点的 fail-branch，并序列化为统一的失败响应。\n\nimport json\nimport re\n\n\ndef main(error_type: str, error_message: str) -> dict:\n    text = (\"%s %s\" % (str(error_type or \"\"), str(error_message or \"\"))).lower()\n    status_match = re.search(\n        r\"(?:HTTP(?: Error)?|status(?:_code)?)\\D{0,12}([45]\\d{2})\\b\",\n        text,\n        re.I,\n    )\n    code = int(status_match.group(1)) if status_match else 502\n    msg = \"工作流节点执行失败\"\n    reason_code = \"request_failed\"\n\n    if (\n        \"json.decoder.jsondecodeerror\" in text\n        or \"quiz output is not valid json\" in text\n    ):\n        code = 6\n        msg = \"Quiz 生成结果 JSON 非法\"\n        reason_code = \"quiz_output_invalid_json\"\n    elif \"length of output variable\" in text:\n        code = 502\n        msg = \"节点输出超过平台限制\"\n        reason_code = \"node_output_too_large\"\n    elif \"source_reuse requires\" in text:\n        code = 502\n        msg = \"APK 子工作流版本或封面输入异常\"\n        reason_code = \"apk_subworkflow_failure\"\n\n    response = {\n        \"code\": code,\n        \"msg\": msg,\n        \"data\": {\n            \"error_type\": str(error_type or \"RUNTIME_ERROR\"),\n            \"error_message\": str(error_message or \"\")[:4000],\n            \"reason_code\": reason_code,\n        },\n    }\n    return {\"response_json\": json.dumps(response, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 由 fail-branch 触发，输出统一失败响应 JSON
+        outputs:
+          response_json:
+            children:
+            type: string
+        selected: false
+        title: 写回复用标题与封面 - 异常响应
+        type: code
+        variables:
+        - value_selector:
+          - apply_reuse_metadata
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - apply_reuse_metadata
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: apply_reuse_metadata__runtime_failure
+      position:
+        x: 4686
+        y: 1265.7333333333333
+      positionAbsolute:
+        x: 4686
+        y: 1265.7333333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点：组装统一成功响应\n# 作用：按业务类型组装 code/msg/data，并回传来源列表与首项信息\n# 排查提示：检查 code/msg/data 信封是否完整，失败时不得返回可发布的 content。\n\n# 节点职责：组装统一成功响应，并把列表页/首项页面或详情页身份写入 data.source。\n\nimport html as html_lib\nimport re\nimport json\n\n\nPAGE_LABELS = {\n    \"app_detail\": \"APP 详情页\",\n    \"apk_topic_article\": \"APK 话题文章\",\n    \"apk_article\": \"APK 普通文章\",\n    \"quiz_detail\": \"Quiz 详情页\",\n    \"article_detail\": \"普通文章详情页\",\n    \"list\": \"竞品列表页\",\n    \"unknown\": \"未知页面\",\n}\nDELIVERY_ACTIONS = {\n    \"app_detail\": \"create_app_detail\",\n    \"apk_topic_article\": \"publish_apk_topic\",\n    \"apk_article\": \"publish_apk_article\",\n    \"quiz_detail\": \"publish_quiz\",\n    \"article_detail\": \"publish_article\",\n}\nBUSINESS_TYPES = {\n    \"quiz_detail\": 1,\n    \"article_detail\": 2,\n    \"apk_topic_article\": 7,\n    \"apk_article\": 2,\n    \"app_detail\": 8,\n}\nERROR_MESSAGES = {\n    1: \"项目类型无法识别\",\n    2: \"页面抓取失败\",\n    3: \"分类结果解析失败\",\n    4: \"分类置信度过低\",\n    5: \"Quiz 题型无法识别\",\n    6: \"需人工复核\",\n    7: \"竞对标题或封面复用失败\",\n    8: \"APP 包名缺失\",\n}\n\n\ndef _parse_json(value, field_name):\n    if isinstance(value, (dict, list)):\n        return value\n    try:\n        return json.loads(str(value or \"\"))\n    except Exception as exc:\n        raise ValueError(\"%s must be valid JSON: %s\" % (field_name, exc))\n\n\ndef _has_get_app(content):\n    package = content.get(\"package\") if isinstance(content, dict) else None\n    content_text = str(content.get(\"content\") or \"\") if isinstance(content, dict) else \"\"\n    package_ok = bool(\n        isinstance(package, dict)\n        and str(package.get(\"id\") or \"\").strip()\n        and str(package.get(\"img\") or \"\").strip()\n    )\n    module_ok = bool(re.search(r\"\\{app\\}\\s*\\{[\\s\\S]*?\\}\\s*\\{/app\\}\", content_text, re.I))\n    return package_ok and module_ok\n\n\ndef _resolve_page_type(project, source_page_type, content, context):\n    source_page_type = str(source_page_type or \"\").strip().lower()\n    if project == \"apk\":\n        if source_page_type == \"app_detail\" or str(content.get(\"action\") or \"\") == \"create_app_detail\":\n            return \"app_detail\", False\n        has_get_app = _has_get_app(content)\n        return (\"apk_topic_article\" if has_get_app else \"apk_article\"), has_get_app\n    if project == \"quiz\":\n        return \"quiz_detail\", False\n    return \"article_detail\", False\n\n\ndef _enrich_source(\n    source,\n    project,\n    source_page_type,\n    quiz_type,\n    quiz_mode,\n    quiz_variant,\n    page_type,\n    has_get_app,\n    delivery_action,\n):\n    if not isinstance(source, dict):\n        source = {}\n    is_list_page = source.get(\"is_list\") is True\n    input_url = str(source.get(\"input_url\") or \"\")\n    first_item = source.get(\"first_item\")\n    if not isinstance(first_item, dict):\n        first_item = {}\n    effective_quiz_type = str(\n        first_item.get(\"quiz_type\")\n        or (quiz_type if str(project or \"\").lower() == \"quiz\" else \"none\")\n        or \"none\"\n    )\n    effective_quiz_mode = str(\n        first_item.get(\"quiz_mode\")\n        or (quiz_mode if str(project or \"\").lower() == \"quiz\" else \"none\")\n        or \"none\"\n    )\n    effective_quiz_variant = str(\n        first_item.get(\"quiz_variant\")\n        or (quiz_variant if str(project or \"\").lower() == \"quiz\" else \"none\")\n        or \"none\"\n    )\n    item = {\n        \"url\": str(first_item.get(\"url\") or source.get(\"first_item_url\") or (\"_\" if is_list_page else input_url)),\n        \"page_type\": str(page_type if is_list_page else page_type or source_page_type or \"unknown\"),\n        \"page_type_label\": PAGE_LABELS.get(str(page_type), \"未知页面\"),\n        \"project_type\": str(first_item.get(\"project_type\") or project or \"unknown\"),\n        \"has_get_app\": bool(has_get_app),\n        \"quiz_type\": effective_quiz_type,\n        \"quiz_mode\": effective_quiz_mode,\n        \"quiz_variant\": effective_quiz_variant,\n        \"delivery_action\": str(delivery_action
+          or DELIVERY_ACTIONS.get(str(page_type), \"unsupported\")),\n    }\n    if is_list_page:\n        source[\"competitor_page_kind\"] = \"list\"\n        source[\"competitor_page_label\"] = \"竞品列表页\"\n        source[\"list_page_url\"] = str(source.get(\"list_url\") or input_url)\n        source[\"page_type\"] = \"list\"\n        source[\"page_type_label\"] = PAGE_LABELS[\"list\"]\n        source[\"has_get_app\"] = False\n        source[\"delivery_action\"] = \"inspect_first_item\"\n        source[\"first_item_page_type\"] = item[\"page_type\"]\n        source[\"first_item_page_type_label\"] = item[\"page_type_label\"]\n        source[\"first_item_project_type\"] = item[\"project_type\"]\n        source[\"first_item_has_get_app\"] = item[\"has_get_app\"]\n        source[\"first_item_quiz_type\"] = item[\"quiz_type\"]\n        source[\"first_item_quiz_mode\"] = item[\"quiz_mode\"]\n        source[\"first_item_quiz_variant\"] = item[\"quiz_variant\"]\n        source[\"first_item_delivery_action\"] = item[\"delivery_action\"]\n        source[\"first_item\"] = item\n        source.pop(\"detail_item\", None)\n    else:\n        source[\"competitor_page_kind\"] = \"detail\"\n        source[\"competitor_page_label\"] = \"竞品详情页\"\n        source[\"detail_page_url\"] = input_url\n        source[\"detail_item\"] = item\n        source[\"page_type\"] = item[\"page_type\"]\n        source[\"page_type_label\"] = item[\"page_type_label\"]\n        source[\"has_get_app\"] = item[\"has_get_app\"]\n        source[\"delivery_action\"] = item[\"delivery_action\"]\n        source.pop(\"first_item\", None)\n    return source\n\n\ndef main(\n    payload_json: str,\n    project_type: str,\n    confidence: float,\n    reason: str,\n    source_page_type: str,\n    source_meta_json: str,\n    context_json: str = \"\",\n) -> dict:\n    project = str(project_type or \"\").strip().lower()\n    if project not in (\"quiz\", \"rsoc\", \"apk\", \"fub\"):\n        raise ValueError(\"unsupported project_type: %s\" % project)\n\n    content = _parse_json(payload_json, \"payload_json\")\n    source = _parse_json(source_meta_json or \"{}\", \"source_meta_json\")\n    try:\n        context = json.loads(context_json or \"{}\")\n    except Exception:\n        context = {}\n    if not isinstance(content, dict):\n        raise ValueError(\"payload_json must decode to an object\")\n    if not isinstance(context, dict):\n        context = {}\n    quiz_type = str(context.get(\"quiz_type\") or \"none\")\n    quiz_mode = str(context.get(\"quiz_mode\") or \"none\")\n    quiz_variant = str(context.get(\"quiz_variant\") or \"none\").strip().lower()\n    page_type, has_get_app = _resolve_page_type(project, source_page_type, content, context)\n    page_type_label = PAGE_LABELS.get(page_type, \"未知页面\")\n    delivery_action = DELIVERY_ACTIONS.get(page_type, \"unsupported\")\n    business_type = BUSINESS_TYPES.get(page_type, 0)\n    source = _enrich_source(\n        source, project, source_page_type, quiz_type, quiz_mode, quiz_variant,\n        page_type, has_get_app, delivery_action,\n    )\n    content.setdefault(\"title_source\", \"generated\")\n    content[\"project_type\"] = project\n    content[\"page_type\"] = page_type\n    content[\"page_type_label\"] = page_type_label\n    content[\"has_get_app\"] = has_get_app\n    content[\"delivery_action\"] = delivery_action\n    if project == \"quiz\":\n        content[\"quiz_type\"] = quiz_type\n        content[\"quiz_variant\"] = quiz_variant\n        content[\"source\"] = \"5\"\n        for field in (\"results\", \"questions\"):\n            value = content.get(field)\n            if isinstance(value, str) and value.strip():\n                content[field] = _parse_json(value, field)\n\n    try:\n        safe_confidence = max(0.0, min(1.0, float(confidence or 0)))\n    except Exception:\n        safe_confidence = 0.0\n    source_url = (\n        str(source.get(\"list_page_url\") or source.get(\"input_url\") or \"\")\n        if source.get(\"is_list\") is True\n        else str(source.get(\"input_url\") or \"\")\n    )\n \
+          \   is_list_page = source.get(\"is_list\") is True\n    page_info = None if is_list_page else (source.get(\"detail_item\") or {})\n    first_item = source.get(\"first_item\") if is_list_page else None\n    data = {\n        \"type\": business_type,\n        \"business_type\": business_type,\n        \"project_type\": project,\n        \"page_type\": page_type,\n        \"page_type_label\": page_type_label,\n        \"has_get_app\": has_get_app,\n        \"delivery_action\": delivery_action,\n        \"generation_eligible\": True,\n        \"is_list\": is_list_page,\n        \"source_page_kind\": source.get(\"competitor_page_kind\", \"detail\"),\n        \"source_url\": source_url,\n        \"first_item\": first_item,\n        \"page_info\": page_info,\n        \"source\": source,\n        \"diyfInfo\": {\n            \"project_type\": project,\n            \"workflow_revision\": \"2026-11-24-apk-v52\",\n            \"source_page_type\": str(source_page_type or \"\"),\n            \"page_type\": page_type,\n            \"page_type_label\": page_type_label,\n            \"has_get_app\": has_get_app,\n            \"delivery_action\": delivery_action,\n            \"generation_eligible\": True,\n            \"confidence\": safe_confidence,\n            \"reason\": str(reason or \"结构证据判型\"),\n        },\n        \"content\": content,\n    }\n    return {\"code\": 200, \"msg\": \"success\", \"data\": data}\n"
+        code_language: python3
+        desc: 按业务类型组装 code/msg/data，并回传来源列表与首项信息
+        error_strategy: fail-branch
+        outputs:
+          code:
+            children:
+            type: number
+          data:
+            children:
+            type: object
+          msg:
+            children:
+            type: string
+        selected: false
+        title: 组装统一成功响应
+        type: code
+        variables:
+        - value_selector:
+          - final_payload_agg
+          - output
+          value_type: string
+          variable: payload_json
+        - value_selector:
+          - start
+          - project_type
+          value_type: string
+          variable: project_type
+        - value_selector:
+          - start
+          - reason
+          value_type: string
+          variable: reason
+        - value_selector:
+          - start
+          - source_page_type
+          value_type: string
+          variable: source_page_type
+        - value_selector:
+          - start
+          - source_meta_json
+          value_type: string
+          variable: source_meta_json
+        - value_selector:
+          - start
+          - context_json
+          value_type: string
+          variable: context_json
+        - value_selector:
+          - start
+          - confidence
+          value_type: number
+          variable: confidence
+      height: 132
+      id: build_success_response
+      position:
+        x: 4686
+        y: 993.1333333333332
+      positionAbsolute:
+        x: 4686
+        y: 993.1333333333332
+      selected: false
+      sourcePosition:
+      targetPosition:
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点：组装统一成功响应 - 异常响应\n# 作用：由 fail-branch 触发，输出统一失败响应 JSON\n# 排查提示：确认触发的是 fail-branch，并保留 error_type/error_message 原文用于定位。\n\n# 节点职责：捕获单个节点的 fail-branch，并序列化为统一的失败响应。\n\nimport json\nimport re\n\n\ndef main(error_type: str, error_message: str) -> dict:\n    text = (\"%s %s\" % (str(error_type or \"\"), str(error_message or \"\"))).lower()\n    status_match = re.search(\n        r\"(?:HTTP(?: Error)?|status(?:_code)?)\\D{0,12}([45]\\d{2})\\b\",\n        text,\n        re.I,\n    )\n    code = int(status_match.group(1)) if status_match else 502\n    msg = \"工作流节点执行失败\"\n    reason_code = \"request_failed\"\n\n    if (\n        \"json.decoder.jsondecodeerror\" in text\n        or \"quiz output is not valid json\" in text\n    ):\n        code = 6\n        msg = \"Quiz 生成结果 JSON 非法\"\n        reason_code = \"quiz_output_invalid_json\"\n    elif \"length of output variable\" in text:\n        code = 502\n        msg = \"节点输出超过平台限制\"\n        reason_code = \"node_output_too_large\"\n    elif \"source_reuse requires\" in text:\n        code = 502\n        msg = \"APK 子工作流版本或封面输入异常\"\n        reason_code = \"apk_subworkflow_failure\"\n\n    response = {\n        \"code\": code,\n        \"msg\": msg,\n        \"data\": {\n            \"error_type\": str(error_type or \"RUNTIME_ERROR\"),\n            \"error_message\": str(error_message or \"\")[:4000],\n            \"reason_code\": reason_code,\n        },\n    }\n    return {\"response_json\": json.dumps(response, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 由 fail-branch 触发，输出统一失败响应 JSON
+        outputs:
+          response_json:
+            children:
+            type: string
+        selected: false
+        title: 组装统一成功响应 - 异常响应
+        type: code
+        variables:
+        - value_selector:
+          - build_success_response
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - build_success_response
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: build_success_response__runtime_failure
+      position:
+        x: 5048
+        y: 1147.5333333333333
+      positionAbsolute:
+        x: 5048
+        y: 1147.5333333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点：上传缩放封面至 OSS\n# 作用：将 wsrv.nl 900x473 (fit=fill) 整图缩放后的封面转存至 OSS 桶并返回永久 URL\n# 排查提示：先核对上游变量是否为空、类型是否正确，再检查本节点输出字段是否完整。\n\nimport base64\nimport json\nimport ssl\nimport urllib.request\nimport uuid\n\n\nUPLOAD_URL = \"https://tw.buzzfun.me/api/uploadOss\"\nUPLOAD_UA = \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36\"\n\n\ndef _upload_oss(image, oss_sign):\n    boundary = \"----DifyClone\" + uuid.uuid4().hex\n    chunks = []\n    for name, value in ((\"img\", image), (\"dir\", \"articles\")):\n        chunks.extend(\n            [\n                (\"--\" + boundary + \"\\r\\n\").encode(),\n                (\n                    'Content-Disposition: form-data; name=\"' + name + '\"\\r\\n'\n                ).encode(),\n                b\"Content-Type: text/plain; charset=utf-8\\r\\n\\r\\n\",\n                str(value).encode(\"utf-8\"),\n                b\"\\r\\n\",\n            ]\n        )\n    chunks.append((\"--\" + boundary + \"--\\r\\n\").encode())\n    body = b\"\".join(chunks)\n    request = urllib.request.Request(\n        UPLOAD_URL,\n        data=body,\n        headers={\n            \"sign\": str(oss_sign),\n            \"User-Agent\": UPLOAD_UA,\n            \"Accept\": \"application/json,text/plain,*/*\",\n            \"Content-Type\": \"multipart/form-data; boundary=\" + boundary,\n            \"Content-Length\": str(len(body)),\n        },\n        method=\"POST\",\n    )\n    context = ssl._create_unverified_context()\n    with urllib.request.urlopen(request, context=context, timeout=60) as response:\n        result = json.loads(response.read().decode(\"utf-8\"))\n    data = result.get(\"data\") if isinstance(result, dict) else {}\n    url = str((data or {}).get(\"url\") or \"\")\n    if int(result.get(\"code\") or 0) != 200 or not url:\n        raise RuntimeError(\n            \"cover source upload failed: \"\n            + str(result.get(\"msg\") or \"invalid response\")\n        )\n    return url\n\n\ndef main(cropped_url: str, oss_sign: str) -> dict:\n    target = str(cropped_url or \"\").strip()\n    if not target:\n        raise ValueError(\"cropped_url (wsrv.nl 900x473 URL) is required\")\n    if not str(oss_sign or \"\").strip():\n        raise ValueError(\"OSS upload sign is required\")\n    if target.startswith(\"https://img.buzzsight.co/Uploads/\"):\n        return {\"image_url\": target, \"status\": \"success\"}\n    try:\n        url = _upload_oss(target, oss_sign)\n    except Exception:\n        context = ssl._create_unverified_context()\n        req = urllib.request.Request(target, headers={\"User-Agent\": UPLOAD_UA})\n        with urllib.request.urlopen(req, context=context, timeout=30) as resp:\n            b64 = \"data:image/webp;base64,\" + base64.b64encode(resp.read()).decode(\"utf-8\")\n        url = _upload_oss(b64, oss_sign)\n    return {\"image_url\": url, \"status\": \"success\"}"
+        code_language: python3
+        desc: 将 wsrv.nl 900x473 (fit=fill) 整图缩放后的封面转存至 OSS 桶并返回永久 URL
+        error_strategy: fail-branch
+        outputs:
+          image_url:
+            children:
+            type: string
+          status:
+            children:
+            type: string
+        selected: false
+        title: 上传缩放封面至 OSS
+        type: code
+        variables:
+        - value_selector:
+          - resolve_cover_source
+          - image_url
+          value_type: string
+          variable: cropped_url
+        - value_selector:
+          - env
+          - CATEGORY_API_SIGN
+          value_type: string
+          variable: oss_sign
+      height: 132
+      id: clone_cover_upload_final
+      position:
+        x: 3962
+        y: 1134.3333333333335
+      positionAbsolute:
+        x: 3962
+        y: 1134.3333333333335
+      selected: false
+      sourcePosition:
+      targetPosition:
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点：上传缩放封面至 OSS - 异常响应\n# 作用：由 fail-branch 触发，输出统一失败响应 JSON\n# 排查提示：确认触发的是 fail-branch，并保留 error_type/error_message 原文用于定位。\n\n# 节点职责：捕获单个节点的 fail-branch，并序列化为统一的失败响应。\n\nimport json\nimport re\n\n\ndef main(error_type: str, error_message: str) -> dict:\n    text = (\"%s %s\" % (str(error_type or \"\"), str(error_message or \"\"))).lower()\n    status_match = re.search(\n        r\"(?:HTTP(?: Error)?|status(?:_code)?)\\D{0,12}([45]\\d{2})\\b\",\n        text,\n        re.I,\n    )\n    code = int(status_match.group(1)) if status_match else 502\n    msg = \"工作流节点执行失败\"\n    reason_code = \"request_failed\"\n\n    if (\n        \"json.decoder.jsondecodeerror\" in text\n        or \"quiz output is not valid json\" in text\n    ):\n        code = 6\n        msg = \"Quiz 生成结果 JSON 非法\"\n        reason_code = \"quiz_output_invalid_json\"\n    elif \"length of output variable\" in text:\n        code = 502\n        msg = \"节点输出超过平台限制\"\n        reason_code = \"node_output_too_large\"\n    elif \"source_reuse requires\" in text:\n        code = 502\n        msg = \"APK 子工作流版本或封面输入异常\"\n        reason_code = \"apk_subworkflow_failure\"\n\n    response = {\n        \"code\": code,\n        \"msg\": msg,\n        \"data\": {\n            \"error_type\": str(error_type or \"RUNTIME_ERROR\"),\n            \"error_message\": str(error_message or \"\")[:4000],\n            \"reason_code\": reason_code,\n        },\n    }\n    return {\"response_json\": json.dumps(response, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 由 fail-branch 触发，输出统一失败响应 JSON
+        outputs:
+          response_json:
+            children:
+            type: string
+        selected: false
+        title: 上传缩放封面至 OSS - 异常响应
+        type: code
+        variables:
+        - value_selector:
+          - clone_cover_upload_final
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - clone_cover_upload_final
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: clone_cover_upload_final__runtime_failure
+      position:
+        x: 4324
+        y: 1397.1333333333334
+      positionAbsolute:
+        x: 4324
+        y: 1397.1333333333334
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 汇合成功与运行时异常两类 code
+        output_type: number
+        selected: false
+        title: 最终 code 聚合
+        type: variable-aggregator
+        variables:
+        - - build_success_response
+          - code
+        - - runtime_error_response
+          - code
+        code: ''
+      height: 150
+      id: final_code_agg
+      position:
+        x: 4700
+        y: 760
+      positionAbsolute:
+        x: 4700
+        y: 760
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 汇合成功与运行时异常两类 msg
+        output_type: string
+        selected: false
+        title: 最终 msg 聚合
+        type: variable-aggregator
+        variables:
+        - - build_success_response
+          - msg
+        - - runtime_error_response
+          - msg
+        code: ''
+      height: 150
+      id: final_msg_agg
+      position:
+        x: 4700
+        y: 850
+      positionAbsolute:
+        x: 4700
+        y: 850
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 汇合成功与运行时异常两类 data
+        output_type: object
+        selected: false
+        title: 最终 data 聚合
+        type: variable-aggregator
+        variables:
+        - - build_success_response
+          - data
+        - - runtime_error_response
+          - data
+        code: ''
+      height: 150
+      id: final_data_agg
+      position:
+        x: 4700
+        y: 940
+      positionAbsolute:
+        x: 4700
+        y: 940
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 全工作流唯一结束节点，统一输出 code/msg/data
+        outputs:
+        - value_selector:
+          - final_code_agg
+          - output
+          variable: code
+        - value_selector:
+          - final_msg_agg
+          - output
+          variable: msg
+        - value_selector:
+          - final_data_agg
+          - output
+          variable: data
+        selected: false
+        title: 结束
+        type: end
+        code: ''
+      height: 184
+      id: pipeline_end
+      position:
+        x: 5048
+        y: 883.5333333333333
+      positionAbsolute:
+        x: 5048
+        y: 883.5333333333333
+      selected: false
+      sourcePosition:
+      targetPosition:
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点：解析封面来源\n# 作用：将已校验的竞对封面转换为 wsrv.nl 900x473 (fit=fill) 整图拉伸缩放 URL\n# 排查提示：先核对上游变量是否为空、类型是否正确，再检查本节点输出字段是否完整。\n\nfrom urllib.parse import quote\n\n\ndef main(\n    cover_url: str,\n    project_type: str = \"\",\n    source_cover_is_gif: bool = False,\n) -> dict:\n    source_url = str(cover_url or \"\").strip()\n    if not source_url:\n        raise ValueError(\"source_reuse requires a validated competitor cover URL\")\n    project = str(project_type or \"\").strip().lower()\n\n    # Quiz GIF 由 quiz_materialize 保留原链接，后续节点直接透传。\n    if project == \"quiz\" and source_cover_is_gif:\n        return {\n            \"image_url\": source_url,\n            \"cover_mode\": \"quiz_gif_passthrough\",\n            \"status\": \"success\",\n        }\n\n    wsrv_url = (\n        \"https://wsrv.nl/?url=\"\n        + quote(source_url, safe=\"\")\n        + \"&w=900&h=473&fit=fill&output=webp&q=82\"\n    )\n    return {\n        \"image_url\": wsrv_url,\n        \"cover_mode\": \"wsrv_fill_900x473\",\n        \"status\": \"success\",\n    }\n"
+        code_language: python3
+        desc: 将已校验的竞对封面转换为 wsrv.nl 900x473 (fit=fill) 整图拉伸缩放 URL
+        error_strategy: fail-branch
+        outputs:
+          cover_mode:
+            children:
+            type: string
+          image_url:
+            children:
+            type: string
+          status:
+            children:
+            type: string
+        selected: false
+        title: 解析封面来源
+        type: code
+        variables:
+        - value_selector:
+          - start
+          - source_cover_url
+          value_type: string
+          variable: cover_url
+        - value_selector:
+          - start
+          - project_type
+          value_type: string
+          variable: project_type
+        - value_selector:
+          - start
+          - source_cover_is_gif
+          value_type: boolean
+          variable: source_cover_is_gif
+      height: 132
+      id: resolve_cover_source
+      position:
+        x: 3600
+        y: 1204.9333333333334
+      positionAbsolute:
+        x: 3600
+        y: 1204.9333333333334
+      selected: false
+      sourcePosition:
+      targetPosition:
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点：解析封面来源 - 异常响应\n# 作用：由 fail-branch 触发，输出统一失败响应 JSON\n# 排查提示：确认触发的是 fail-branch，并保留 error_type/error_message 原文用于定位。\n\n# 节点职责：捕获单个节点的 fail-branch，并序列化为统一的失败响应。\n\nimport json\nimport re\n\n\ndef main(error_type: str, error_message: str) -> dict:\n    text = (\"%s %s\" % (str(error_type or \"\"), str(error_message or \"\"))).lower()\n    status_match = re.search(\n        r\"(?:HTTP(?: Error)?|status(?:_code)?)\\D{0,12}([45]\\d{2})\\b\",\n        text,\n        re.I,\n    )\n    code = int(status_match.group(1)) if status_match else 502\n    msg = \"工作流节点执行失败\"\n    reason_code = \"request_failed\"\n\n    if (\n        \"json.decoder.jsondecodeerror\" in text\n        or \"quiz output is not valid json\" in text\n    ):\n        code = 6\n        msg = \"Quiz 生成结果 JSON 非法\"\n        reason_code = \"quiz_output_invalid_json\"\n    elif \"length of output variable\" in text:\n        code = 502\n        msg = \"节点输出超过平台限制\"\n        reason_code = \"node_output_too_large\"\n    elif \"source_reuse requires\" in text:\n        code = 502\n        msg = \"APK 子工作流版本或封面输入异常\"\n        reason_code = \"apk_subworkflow_failure\"\n\n    response = {\n        \"code\": code,\n        \"msg\": msg,\n        \"data\": {\n            \"error_type\": str(error_type or \"RUNTIME_ERROR\"),\n            \"error_message\": str(error_message or \"\")[:4000],\n            \"reason_code\": reason_code,\n        },\n    }\n    return {\"response_json\": json.dumps(response, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 由 fail-branch 触发，输出统一失败响应 JSON
+        outputs:
+          response_json:
+            children:
+            type: string
+        selected: false
+        title: 解析封面来源 - 异常响应
+        type: code
+        variables:
+        - value_selector:
+          - resolve_cover_source
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - resolve_cover_source
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: resolve_cover_source__runtime_failure
+      position:
+        x: 3962
+        y: 1528.5333333333335
+      positionAbsolute:
+        x: 3962
+        y: 1528.5333333333335
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 汇总任一 fail-branch 的失败响应
+        output_type: string
+        selected: false
+        title: 运行时异常聚合
+        type: variable-aggregator
+        variables:
+        - - apk_assemble__runtime_failure
+          - response_json
+        - - apk_category__runtime_failure
+          - response_json
+        - - apply_reuse_metadata__runtime_failure
+          - response_json
+        - - build_success_response__runtime_failure
+          - response_json
+        - - clone_cover_upload_final__runtime_failure
+          - response_json
+        - - resolve_cover_source__runtime_failure
+          - response_json
+        - - app_detail_assemble__runtime_failure
+          - response_json
+        - - apk_reuse_normalize__runtime_failure
+          - response_json
+        - - apk_topic_contract_gate__runtime_failure
+          - response_json
+        - - apk_article_category_http_failure
+          - response_json
+        - - apk_article_category_context_failure
+          - response_json
+        - - apk_article_format_categories_failure
+          - response_json
+        - - apk_article_select_category_failure
+          - response_json
+        - - apk_article_resolve_category_failure
+          - response_json
+        - - apk_category_contract_failure
+          - response_json
+        code: ''
+      height: 344
+      id: runtime_error_agg
+      position:
+        x: 5410
+        y: 792.6333333333334
+      positionAbsolute:
+        x: 5410
+        y: 792.6333333333334
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点：运行时异常统一响应\n# 作用：把 fail-branch 聚合结果拆为 code/msg/data\n# 排查提示：检查 code/msg/data 信封是否完整，失败时不得返回可发布的 content。\n\n# 节点职责：把 fail-branch 聚合后的失败 JSON 拆成 code/msg/data 三个输出字段。\n\nimport json\n\n\ndef main(response_json: str) -> dict:\n    try:\n        response = json.loads(response_json or \"{}\")\n    except Exception:\n        response = {}\n    if not isinstance(response, dict):\n        response = {}\n    return {\n        \"code\": int(response.get(\"code\") or 502),\n        \"msg\": str(response.get(\"msg\") or \"工作流节点执行失败\"),\n        \"data\": {\n            **(response.get(\"data\") if isinstance(response.get(\"data\"), dict) else {}),\n            \"workflow_revision\": \"2026-11-24-apk-v52\",\n        },\n    }\n"
+        code_language: python3
+        desc: 把 fail-branch 聚合结果拆为 code/msg/data
+        outputs:
+          code:
+            children:
+            type: number
+          data:
+            children:
+            type: object
+          msg:
+            children:
+            type: string
+        selected: false
+        title: 运行时异常统一响应
+        type: code
+        variables:
+        - value_selector:
+          - runtime_error_agg
+          - output
+          value_type: string
+          variable: response_json
+      height: 96
+      id: runtime_error_response
+      position:
+        x: 5752
+        y: 973.9666666666667
+      positionAbsolute:
+        x: 5752
+        y: 973.9666666666667
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 输入待识别的竞对落地页 URL、目标站点及语言
+        selected: false
+        title: 开始
+        type: start
+        variables:
+        - label: 竞对落地页 URL
+          max_length: 2048
+          options: []
+          required: true
+          type: text-input
+          variable: source_url
+        - label: 目标业务站点
+          max_length: 256
+          options: []
+          required: true
+          type: text-input
+          variable: website
+        - label: 目标语言代码
+          max_length: 30
+          options: []
+          required: true
+          type: text-input
+          variable: target_language
+        - label: 项目类型
+          max_length: 32
+          options: []
+          required: true
+          type: text-input
+          variable: project_type
+        - label: 来源页面类型
+          max_length: 32
+          options: []
+          required: true
+          type: text-input
+          variable: source_page_type
+        - default: 200
+          label: 路由状态码
+          options: []
+          required: false
+          type: number
+          variable: route_code
+        - label: 分类/处理原因
+          max_length: 4000
+          options: []
+          required: false
+          type: text-input
+          variable: reason
+        - label: 竞品原标题
+          max_length: 2048
+          options: []
+          required: true
+          type: text-input
+          variable: source_content_title
+        - label: 标题来源
+          max_length: 64
+          options: []
+          required: false
+          type: text-input
+          variable: title_source
+        - label: 竞品封面图 URL
+          max_length: 2048
+          options: []
+          required: false
+          type: text-input
+          variable: source_cover_url
+        - default: false
+          label: 封面是否为 GIF
+          options: []
+          required: false
+          type: checkbox
+          variable: source_cover_is_gif
+        - default: false
+          label: 是否为列表页
+          options: []
+          required: false
+          type: checkbox
+          variable: is_source_list
+        - label: 列表页 URL
+          max_length: 2048
+          options: []
+          required: false
+          type: text-input
+          variable: source_list_url
+        - label: 首项详情页 URL
+          max_length: 2048
+          options: []
+          required: false
+          type: text-input
+          variable: first_item_url
+        - default: false
+          label: 是否疑似 APP 详情页
+          options: []
+          required: false
+          type: checkbox
+          variable: app_detail_likely
+        - label: APP 包名
+          max_length: 512
+          options: []
+          required: false
+          type: text-input
+          variable: app_package
+        - label: APP 名称
+          max_length: 512
+          options: []
+          required: false
+          type: text-input
+          variable: app_name
+        - label: APK 图标/图片 URL
+          max_length: 2048
+          options: []
+          required: false
+          type: text-input
+          variable: apk_image_url
+        - label: 清洗后的正文 JSON
+          max_length: 200000
+          options: []
+          required: true
+          type: paragraph
+          variable: clean_article_json
+        - label: 正文摘要线索
+          max_length: 64
+          options: []
+          required: false
+          type: text-input
+          variable: source_content_hint
+        - label: 来源元数据 JSON
+          max_length: 50000
+          options: []
+          required: false
+          type: paragraph
+          variable: source_meta_json
+        - label: 分类上下文 JSON
+          max_length: 50000
+          options: []
+          required: false
+          type: paragraph
+          variable: context_json
+        - default: 0.9
+          label: 分类置信度
+          options: []
+          required: false
+          type: number
+          variable: confidence
+        code: ''
+      height: 725
+      id: start
+      position:
+        x: 0
+        y: 0
+      positionAbsolute:
+        x: 0
+        y: 0
+      selected: false
+      sourcePosition:
+      targetPosition:
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          # 节点：写回全部 GET APP 元数据
+          # 作用：输出竞对 GET APP 总数、全部 package 与封面链接
+          # 排查提示：先核对上游变量是否为空、类型是否正确，再检查本节点输出字段是否完整。
+
+          # 将竞对全部 GET APP 的数量和 package 列表写入最终业务载荷。
+
+          import json
+          import re
+
+
+          def main(payload_json: str, get_app_blocks_json: str) -> dict:
+              payload = json.loads(payload_json or "{}")
+              if not isinstance(payload, dict):
+                  raise ValueError("APK payload must be an object")
+              try:
+                  blocks = json.loads(get_app_blocks_json or "[]")
+              except Exception:
+                  blocks = []
+              blocks = blocks if isinstance(blocks, list) else []
+              if not blocks:
+                  content = str(payload.get("content") or "")
+                  for match in re.finditer(
+                      r"\{app\}\s*(\{[\s\S]*?\})\s*\{/app\}", content, re.I
+                  ):
+                      try:
+                          app = json.loads(match.group(1))
+                      except Exception:
+                          app = {}
+                      if isinstance(app, dict):
+                          blocks.append(app)
+              packages = [
+                  {
+                      "id": str(block.get("id") or "").strip(),
+                      "name": str(block.get("name") or "").strip(),
+                      "img": str(block.get("img") or "").strip(),
+                  }
+                  for block in blocks
+                  if isinstance(block, dict)
+                  and str(block.get("id") or "").strip()
+                  and str(block.get("img") or "").strip()
+              ]
+              count = len(packages)
+              if count == 0:
+                  count = len(re.findall(r"\{app\}\s*\{[\s\S]*?\}\s*\{/app\}", str(payload.get("content") or ""), re.I))
+              payload["get_app_count"] = count
+              payload["get_app_all_valid"] = bool(packages) and len(packages) == count
+              payload["packages"] = packages
+              return {"payload_json": json.dumps(payload, ensure_ascii=False)}
+        code_language: python3
+        desc: 输出竞对 GET APP 总数、全部 package 与封面链接
+        outputs:
+          payload_json:
+            children:
+            type: string
+        selected: false
+        title: 写回全部 GET APP 元数据
+        type: code
+        variables:
+        - value_selector:
+          - apk_assemble
+          - payload_json
+          value_type: string
+          variable: payload_json
+        - value_selector:
+          - restore_get_app_after_language
+          - get_app_blocks_json
+          value_type: string
+          variable: get_app_blocks_json
+      height: 110
+      id: enrich_get_app_metadata
+      position:
+        x: 3240
+        y: 900
+      positionAbsolute:
+        x: 3240
+        y: 900
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 汇合四个互斥项目分支的业务载荷
+        output_type: string
+        selected: false
+        title: 成功业务载荷聚合
+        type: variable-aggregator
+        variables:
+        - - enrich_get_app_metadata
+          - payload_json
+        code: ''
+      height: 162
+      id: success_payload_agg
+      position:
+        x: 3238
+        y: 841.6333333333333
+      positionAbsolute:
+        x: 3238
+        y: 841.6333333333333
+      selected: false
+      sourcePosition:
+      targetPosition:
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          # 节点：规范化 APP 详情页载荷
+          # 作用：将 APP 详情页业务类型统一为 8，避免内层 type=7 与统一契约冲突
+          # 排查提示：检查输入 JSON 是否可解析，以及标准化后的字段类型和枚举值是否符合下游契约。
+
+          import json
+
+
+          def main(payload_json: str) -> dict:
+              payload = json.loads(payload_json or "{}")
+              if not isinstance(payload, dict):
+                  raise ValueError("APP detail payload must be an object")
+              payload["type"] = "8"
+              payload["business_type"] = 8
+              payload["page_type"] = "app_detail"
+              payload["page_type_label"] = "APP 详情页"
+              payload["delivery_action"] = "create_app_detail"
+              return {"payload_json": json.dumps(payload, ensure_ascii=False)}
+        code_language: python3
+        desc: 将 APP 详情页业务类型统一为 8，避免内层 type=7 与统一契约冲突
+        outputs:
+          payload_json:
+            children:
+            type: string
+        selected: false
+        title: 规范化 APP 详情页载荷
+        type: code
+        variables:
+        - value_selector:
+          - app_detail_assemble
+          - payload_json
+          value_type: string
+          variable: payload_json
+      height: 100
+      id: normalize_app_detail_payload
+      position:
+        x: 3920
+        y: 1020
+      positionAbsolute:
+        x: 3920
+        y: 1020
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 汇合文章分支与 APP 详情页分支的最终业务载荷
+        output_type: string
+        selected: false
+        title: 最终业务载荷聚合
+        type: variable-aggregator
+        variables:
+        - - apply_reuse_metadata
+          - payload_json
+        - - normalize_app_detail_payload
+          - payload_json
+        code: ''
+      height: 120
+      id: final_payload_agg
+      position:
+        x: 4200
+        y: 1120
+      positionAbsolute:
+        x: 4200
+        y: 1120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点：透传 APK 原文内容\n# 作用：全部语种直接透传竞品原文标题、正文与标签，不执行翻译或改写\n# 排查提示：竞品是什么语言就输出什么语言；target_language 仅作为请求标记。\n\nimport json\n\ndef main(title: str, content: str, tags: str) -> dict:\n    return {'payload_json': json.dumps({'title': str(title or ''), 'content': str(content or ''), 'tags': str(tags or '')}, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 全语种直接透传竞品原文标题、正文与标签
+        outputs:
+          payload_json:
+            children:
+            type: string
+        selected: false
+        title: 透传 APK 原文内容
+        type: code
+        variables:
+        - value_selector:
+          - start
+          - source_content_title
+          value_type: string
+          variable: title
+        - value_selector:
+          - apk_reuse_normalize
+          - content
+          value_type: string
+          variable: content
+        - value_selector:
+          - apk_reuse_normalize
+          - tags
+          value_type: string
+          variable: tags
+      height: 96
+      id: apk_passthrough_content
+      position:
+        x: 1790
+        y: 1266.7333333333333
+      positionAbsolute:
+        x: 1790
+        y: 1266.7333333333333
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    viewport:
+      x: -3153.79739804123
+      y: -204.95800026671031
+      zoom: 0.7000000000000002
+  rag_pipeline_variables: []

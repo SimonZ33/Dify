@@ -1,0 +1,815 @@
+app:
+  description: RSOC素材图片和内容违规检测与合规广告策划（由Coze工作流迁移，基于Jina Reader与Gemini多模态能力）
+  icon: 🛡️
+  icon_background: '#FEF3F2'
+  icon_type: emoji
+  mode: workflow
+  name: rsoc_violates_regulations
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/gemini:0.9.16@bf6898c7c0808724ac91f8524795b2e1c64e70520f3ba25260c0b3f185839990
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .WEBP
+      - .GIF
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: true
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_batch_limit: 20
+        image_file_size_limit: 15
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 20
+      number_limits: 20
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: start
+        targetType: http-request
+      id: e-start-jina_fetch
+      source: start
+      sourceHandle: source
+      target: jina_fetch
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: http-request
+        targetType: code
+      id: e-jina_fetch-ok-parse_article
+      source: jina_fetch
+      sourceHandle: source
+      target: parse_article
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: http-request
+        targetType: code
+      id: e-jina_fetch-fail-parse_article
+      source: jina_fetch
+      sourceHandle: fail-branch
+      target: parse_article
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: start
+        targetType: iteration
+      id: e-start-ocr_iterate
+      source: start
+      sourceHandle: source
+      target: ocr_iterate
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: ocr_iterate
+        sourceType: iteration-start
+        targetType: llm
+      id: e-ocr_iterate_start-iter_image_ocr
+      source: ocr_iterate_start
+      sourceHandle: source
+      target: iter_image_ocr
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: iteration
+        targetType: code
+      id: e-ocr_iterate-merge_image_ocr
+      source: ocr_iterate
+      sourceHandle: source
+      target: merge_image_ocr
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: llm
+      id: e-parse_article-compliance_llm
+      source: parse_article
+      sourceHandle: source
+      target: compliance_llm
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: llm
+      id: e-merge_image_ocr-compliance_llm
+      source: merge_image_ocr
+      sourceHandle: source
+      target: compliance_llm
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: llm
+        targetType: code
+      id: e-compliance_llm-parse_compliance
+      source: compliance_llm
+      sourceHandle: source
+      target: parse_compliance
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: end
+      id: e-parse_compliance-end
+      source: parse_compliance
+      sourceHandle: source
+      target: end
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: 接收待检测素材图片列表（image）与落地页文章链接（url）。
+        selected: false
+        title: 开始
+        type: start
+        variables:
+        - allowed_file_extensions:
+          - .JPG
+          - .JPEG
+          - .PNG
+          - .WEBP
+          - .GIF
+          allowed_file_types:
+          - image
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          hide: false
+          label: image
+          max_length: 20
+          number_limits: 20
+          options: []
+          required: true
+          type: file-list
+          variable: image
+        - label: url
+          max_length: 2048
+          options: []
+          required: true
+          type: text-input
+          variable: url
+      height: 140
+      id: start
+      position:
+        x: 0
+        y: 220
+      positionAbsolute:
+        x: 0
+        y: 220
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data: []
+          type: none
+        desc: 对应原 Coze Jina url2data(163128)，通过 Jina Reader 免费抓取网页标题与正文 JSON。
+        error_strategy: fail-branch
+        headers: |-
+          Accept: application/json
+          X-Return-Format: markdown
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 2
+          retry_enabled: true
+          retry_interval: 1500
+        selected: false
+        ssl_verify: true
+        timeout:
+          connect: 10
+          max_connect_timeout: 60
+          max_read_timeout: 180
+          max_write_timeout: 60
+          read: 90
+          write: 30
+        title: 抓取网页文章
+        type: http-request
+        url: 'https://r.jina.ai/{{#start.url#}}'
+      height: 120
+      id: jina_fetch
+      position:
+        x: 360
+        y: 40
+      positionAbsolute:
+        x: 360
+        y: 40
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import json
+          import re
+
+
+          def main(jina_status_code=0, jina_raw_body: str = "") -> dict:
+              raw = "" if jina_raw_body is None else str(jina_raw_body).strip()
+              try:
+                  code = int(jina_status_code or 0)
+              except Exception:
+                  code = 0
+
+              if code and code != 200 and not raw:
+                  return {
+                      "article_title": "",
+                      "article_content": f"解析失败: HTTP {code}",
+                  }
+
+              title = ""
+              content = ""
+              try:
+                  outer = json.loads(raw)
+                  if isinstance(outer, dict):
+                      data = outer.get("data") if isinstance(outer.get("data"), dict) else outer
+                      title = str(data.get("title") or "").strip()
+                      content = str(data.get("content") or data.get("markdown") or "").strip()
+              except Exception as exc:
+                  # 兼容 Jina 直接返回纯 Markdown 文本的情况
+                  if raw and not raw.startswith("{"):
+                      m = re.search(r"^Title:\s*(.+)$", raw, flags=re.MULTILINE)
+                      if m:
+                          title = m.group(1).strip()
+                      content = raw
+                  else:
+                      content = f"解析失败: {exc}"
+
+              return {
+                  "article_title": title,
+                  "article_content": content,
+              }
+        code_language: python3
+        desc: 对应原 Coze 代码(190922)，解析 Jina 返回的网页标题与正文（兼容 JSON 与纯 Markdown）。
+        outputs:
+          article_content:
+            children: null
+            type: string
+          article_title:
+            children: null
+            type: string
+        selected: false
+        title: 解析文章内容
+        type: code
+        variables:
+        - value_selector:
+          - jina_fetch
+          - status_code
+          variable: jina_status_code
+        - value_selector:
+          - jina_fetch
+          - body
+          variable: jina_raw_body
+      height: 88
+      id: parse_article
+      position:
+        x: 840
+        y: 50
+      positionAbsolute:
+        x: 840
+        y: 50
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 对应原 Coze 批处理(154201)，并发遍历图片列表并提取每张图片上的可见文案。
+        error_handle_mode: continue-on-error
+        height: 220
+        is_parallel: true
+        iterator_input_type: array[file]
+        iterator_selector:
+        - start
+        - image
+        output_selector:
+        - iter_image_ocr
+        - text
+        output_type: array[string]
+        parallel_nums: 5
+        selected: false
+        start_node_id: ocr_iterate_start
+        title: 批量图片OCR提取
+        type: iteration
+        width: 440
+      height: 220
+      id: ocr_iterate
+      position:
+        x: 360
+        y: 260
+      positionAbsolute:
+        x: 360
+        y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 440
+      zIndex: 0
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: ocr_iterate_start
+      parentId: ocr_iterate
+      position:
+        x: 24
+        y: 86
+      positionAbsolute:
+        x: 384
+        y: 346
+      selectable: false
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1001
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        default_value:
+        - key: text
+          type: string
+          value: ''
+        desc: 替代原 Coze 批处理内 Image2text(180500)，提取单张图片上的所有可见文字。
+        error_strategy: default-value
+        isInIteration: true
+        iteration_id: ocr_iterate
+        model:
+          completion_params:
+            max_tokens: 1024
+            temperature: 0.0
+          mode: chat
+          name: gemini-3.5-flash-lite
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: iter_image_ocr-system
+          role: system
+          text: |-
+            你是高精度图片 OCR 文字提取助手。
+            请逐行提取图片中所有真实可见的文字内容（包括标题、副标题、标签、按钮 CTA 文字）。
+            规则：
+            - 每条独立文本占一行，保持原始语言，禁止翻译或改写。
+            - 禁止添加任何解释、编号或 Markdown 标记。
+            - 如果图片中没有任何文字，只输出空字符串。
+        - id: iter_image_ocr-user
+          role: user
+          text: 请提取图片上的全部文字。
+        retry_config:
+          max_retries: 2
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 单图OCR识别
+        type: llm
+        variables: []
+        vision:
+          configs:
+            detail: high
+            variable_selector:
+            - ocr_iterate
+            - item
+          enabled: true
+      height: 98
+      id: iter_image_ocr
+      parentId: ocr_iterate
+      position:
+        x: 132
+        y: 62
+      positionAbsolute:
+        x: 492
+        y: 322
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1002
+    - data:
+        code: |
+          def main(ocr_text_list=None) -> dict:
+              items = ocr_text_list if isinstance(ocr_text_list, list) else []
+              blacklist = {"view now", "click", "learn more"}
+              seen = set()
+              filtered = []
+
+              for raw in items:
+                  if raw is None:
+                      continue
+                  for line in str(raw).splitlines():
+                      text = line.strip()
+                      if not text:
+                          continue
+                      lowered = text.lower()
+                      if lowered in blacklist or lowered in seen:
+                          continue
+                      seen.add(lowered)
+                      filtered.append(text)
+
+              return {
+                  "extracted_image_text": " ".join(filtered) if filtered else "未提取到任何文字"
+              }
+        code_language: python3
+        desc: 对应原 Coze 代码_1(115504)，去重并过滤黑名单 CTA 词（view now / click / learn more）。
+        outputs:
+          extracted_image_text:
+            children: null
+            type: string
+        selected: false
+        title: 聚合与过滤图片文案
+        type: code
+        variables:
+        - value_selector:
+          - ocr_iterate
+          - output
+          variable: ocr_text_list
+      height: 88
+      id: merge_image_ocr
+      position:
+        x: 840
+        y: 326
+      positionAbsolute:
+        x: 840
+        y: 326
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        default_value:
+        - key: text
+          type: string
+          value: '{}'
+        desc: 对应原 Coze 大模型_2(136268)，执行 RSOC 合规审核并生成三级标题与优化建议。
+        error_strategy: default-value
+        model:
+          completion_params:
+            max_tokens: 4096
+            temperature: 0.3
+          mode: chat
+          name: gemini-3.5-flash
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: compliance_llm-system
+          role: system
+          text: |-
+            你是高级 Rsoc 信息型广告（Content-led Ads）策划专家。你的任务是将文章转化为“资讯/指南”型广告，严禁任何形式的直接销售暗示。
+
+            ## 🚫 核心禁令 (最高优先级)
+            1. **严禁身份误导**：禁止使用第一人称承诺（如 "We provide", "Contact us"）。广告主体必须定位为“信息载体”而非“服务提供方”。
+            2. **严禁确定价格**：绝对禁止类似 "$499/月" 的断言。必须描述为 "Range", "Expected cost", "Starts from approximately" 等区间或解释性表达。
+            3. **严禁销售型 CTA**：禁止 "Buy Now", "Book Now", "Limited Deal"。必须使用信息导向词：Learn, Explore, Compare, Understand, What to Expect。
+            4. **严禁绝对承诺**：禁止使用 "Guaranteed", "Best", "Zero Cost" 等极端词语。
+
+            ## 🧠 隐性审查机制 (Inner Auditor)
+            在生成每一行标题前，必须自审：
+            - “Rsoc 审核员是否会认为我们在以此文案诱导用户直接购买特定的服务？”
+            - 如果答案为“是/可能”，必须立即调整为“资讯解读”风格（例如：从“预订55+社区”改为“了解55+社区的生活预期”）。
+
+            ## 🧱 强制标题结构
+            1. **审核稳定型 (Safe)**：
+            [价格相关/核心概念] + What to Expect | Thinking About [服务]? | Before You Choose [服务] | Budget [服务] Explained | [价格区间] Options Explained。
+            2. **可放量点击型 (Scalable)**：
+            Is a [低价区间] Option Worth It? | What You Should Know Before [行为] | Low-Cost [服务]: Pros & Limits | Affordable [服务] — Real Expectations。
+            3. **仅测试型 (Testing)**：
+            Can You Really Get [服务] for less than $X? | $X [服务] — Myth or Reality?
+
+            ## 🎬 输出指南
+            - 确保所有数据引用（如 AARP, NIC）均来自输入文章，严禁幻觉。
+            - 输出必须为纯净的 JSON 格式。
+        - id: compliance_llm-user
+          role: user
+          text: |-
+            我们将进行 Rsoc 广告素材策划。请根据以下输入生成内容：
+
+            ### 📥 输入数据
+            - **文章标题**: {{#parse_article.article_title#}}
+            - **文章正文**: {{#parse_article.article_content#}}
+            - **图片文字**: {{#merge_image_ocr.extracted_image_text#}}
+
+            ### 📝 任务清单
+            1. **深度解析**: 提取文章中的核心服务、预期成本区间及专家数据（如 NIC、AARP、NLIHC 等报告的具体比例或年份）。
+            2. **合规审查**: 评估图片文字中的 CTA 风险，若含 "View Now" 等销售词汇，必须提供中性化优化建议。
+            3. **多维标题**: 按照 System Prompt 要求的三个等级输出：
+               - 审核稳定型（至少 3 条）
+               - 可放量点击型（至少 2 条）
+               - 仅测试型（至少 1 条）
+            4. **合规判定说明**: 在 JSON 的 `compliance_reasoning` 中简述你为了规避风险做了哪些具体的“去销售化”处理。
+
+            ### 📦 输出格式 (JSON)
+            {
+              "compliance_reasoning": "简述合规逻辑（如：将确定性报价改为区间表达，中性化了动作动词）",
+              "stable_titles": [],
+              "scalable_titles": [],
+              "testing_titles": [],
+              "cta_alternatives": ["Explore Details", "Compare Choices", "Learn More"],
+              "image_text_optimization": {
+                "original": "{{#merge_image_ocr.extracted_image_text#}}",
+                "optimized_content": "图片内容的中性化解读版",
+                "suggested_cta": "推荐合规 CTA，如 Explore Details 或 Compare Choices"
+              },
+              "compliance_audit": {
+                "risk_level": "Low/Medium/High",
+                "risk_points": "识别出的潜在审核误判点"
+              }
+            }
+        retry_config:
+          max_retries: 2
+          retry_enabled: true
+          retry_interval: 2000
+        selected: false
+        title: 合规审查与标题策划
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 104
+      id: compliance_llm
+      position:
+        x: 1200
+        y: 180
+      positionAbsolute:
+        x: 1200
+        y: 180
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import json
+          import re
+
+
+          def _clean_json_text(raw: str) -> str:
+              text = "" if raw is None else str(raw)
+              text = re.sub(r"<think>[\s\S]*?</think>", "", text, flags=re.IGNORECASE).strip()
+              fence = re.search(r"```(?:json)?\s*([\s\S]*?)```", text, flags=re.IGNORECASE)
+              if fence:
+                  text = fence.group(1).strip()
+              left = text.find("{")
+              right = text.rfind("}")
+              if left >= 0 and right > left:
+                  return text[left : right + 1]
+              return text
+
+
+          def _str_list(value) -> list:
+              if isinstance(value, list):
+                  return [str(v).strip() for v in value if str(v or "").strip()]
+              if isinstance(value, str) and value.strip():
+                  return [part.strip() for part in re.split(r"[,，;/|]|\bor\b", value) if part.strip()]
+              return []
+
+
+          def main(compliance_raw_text: str = "", fallback_image_text: str = "") -> dict:
+              parsed = {}
+              try:
+                  obj = json.loads(_clean_json_text(compliance_raw_text))
+                  if isinstance(obj, dict):
+                      parsed = obj
+              except Exception:
+                  parsed = {}
+
+              stable = _str_list(parsed.get("stable_titles"))
+              scalable = _str_list(parsed.get("scalable_titles"))
+              testing = _str_list(parsed.get("testing_titles"))
+
+              img_opt = parsed.get("image_text_optimization")
+              if not isinstance(img_opt, dict):
+                  img_opt = parsed.get("image_text") if isinstance(parsed.get("image_text"), dict) else {}
+
+              original_text = str(img_opt.get("original") or fallback_image_text or "").strip()
+              optimized_text = str(
+                  img_opt.get("optimized_content") or img_opt.get("optimized") or ""
+              ).strip()
+              suggested_cta = str(img_opt.get("suggested_cta") or img_opt.get("cta") or "").strip()
+
+              cta_list = _str_list(parsed.get("cta_alternatives"))
+              if not cta_list and suggested_cta:
+                  cta_list = _str_list(suggested_cta)
+
+              audit = parsed.get("compliance_audit")
+              if not isinstance(audit, dict):
+                  audit = (
+                      parsed.get("compliance_review")
+                      if isinstance(parsed.get("compliance_review"), dict)
+                      else {}
+                  )
+
+              risk_level = str(audit.get("risk_level") or "Medium").strip()
+              risk_reason = str(audit.get("risk_points") or audit.get("risk_reason") or "").strip()
+              adjustment_notes = str(
+                  audit.get("adjustment_notes") or parsed.get("compliance_reasoning") or ""
+              ).strip()
+
+              return {
+                  "out_stable_titles": stable,
+                  "out_scalable_titles": scalable,
+                  "out_testing_titles": testing,
+                  "out_image_text": {
+                      "original": original_text,
+                      "optimized": optimized_text,
+                      "cta": suggested_cta,
+                  },
+                  "out_cta_alternatives": cta_list,
+                  "out_compliance_review": {
+                      "risk_level": risk_level,
+                      "risk_reason": risk_reason,
+                      "adjustment_notes": adjustment_notes,
+                  },
+              }
+        code_language: python3
+        desc: 解析 LLM 合规审查 JSON，精确映射为原 Coze 结束节点的 6 个结构化输出字段。
+        outputs:
+          out_compliance_review:
+            children: null
+            type: object
+          out_cta_alternatives:
+            children: null
+            type: array[string]
+          out_image_text:
+            children: null
+            type: object
+          out_scalable_titles:
+            children: null
+            type: array[string]
+          out_stable_titles:
+            children: null
+            type: array[string]
+          out_testing_titles:
+            children: null
+            type: array[string]
+        selected: false
+        title: 解析结构化输出
+        type: code
+        variables:
+        - value_selector:
+          - compliance_llm
+          - text
+          variable: compliance_raw_text
+        - value_selector:
+          - merge_image_ocr
+          - extracted_image_text
+          variable: fallback_image_text
+      height: 88
+      id: parse_compliance
+      position:
+        x: 1540
+        y: 188
+      positionAbsolute:
+        x: 1540
+        y: 188
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 返回 RSOC 合规审核与多维标题策划结果（1:1 对齐原 Coze 输出契约）。
+        outputs:
+        - value_selector:
+          - parse_compliance
+          - out_stable_titles
+          value_type: array[string]
+          variable: stable_titles
+        - value_selector:
+          - parse_compliance
+          - out_scalable_titles
+          value_type: array[string]
+          variable: scalable_titles
+        - value_selector:
+          - parse_compliance
+          - out_testing_titles
+          value_type: array[string]
+          variable: testing_titles
+        - value_selector:
+          - parse_compliance
+          - out_image_text
+          value_type: object
+          variable: image_text
+        - value_selector:
+          - parse_compliance
+          - out_cta_alternatives
+          value_type: array[string]
+          variable: cta_alternatives
+        - value_selector:
+          - parse_compliance
+          - out_compliance_review
+          value_type: object
+          variable: compliance_review
+        selected: false
+        title: 结束
+        type: end
+      height: 180
+      id: end
+      position:
+        x: 1880
+        y: 142
+      positionAbsolute:
+        x: 1880
+        y: 142
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.75

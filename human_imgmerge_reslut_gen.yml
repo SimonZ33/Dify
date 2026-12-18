@@ -1,0 +1,744 @@
+app:
+  description: 根据提示词与用户照片生成图合题结果图（由Coze工作流迁移，生图调用Universal Image Generator工作流工具）
+  icon: 🖼️
+  icon_background: '#FFF4ED'
+  icon_type: emoji
+  mode: workflow
+  name: human_imgmerge_reslut_gen
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/gemini:0.9.16@bf6898c7c0808724ac91f8524795b2e1c64e70520f3ba25260c0b3f185839990
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .WEBP
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: true
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_batch_limit: 10
+        image_file_size_limit: 15
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      number_limits: 1
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: start
+        targetType: llm
+      id: e-start-style_classifier
+      source: start
+      sourceHandle: source
+      target: style_classifier
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: llm
+        targetType: code
+      id: e-style_classifier-prepare_batch
+      source: style_classifier
+      sourceHandle: source
+      target: prepare_batch
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: iteration
+      id: e-prepare_batch-img_iterate
+      source: prepare_batch
+      sourceHandle: source
+      target: img_iterate
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: img_iterate
+        sourceType: iteration-start
+        targetType: tool
+      id: e-img_iterate_start-gen_image_tool
+      source: img_iterate_start
+      sourceHandle: source
+      target: gen_image_tool
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: img_iterate
+        sourceType: tool
+        targetType: code
+      id: e-gen_image_tool-parse_gen_url
+      source: gen_image_tool
+      sourceHandle: source
+      target: parse_gen_url
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: iteration
+        targetType: code
+      id: e-img_iterate-collect_result
+      source: img_iterate
+      sourceHandle: source
+      target: collect_result
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: end
+      id: e-collect_result-end
+      source: collect_result
+      sourceHandle: source
+      target: end
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: 接收生图提示词（prompt）与用户人像参考图（user_photo）。
+        selected: false
+        title: 开始
+        type: start
+        variables:
+        - label: prompt
+          max_length: 4000
+          options: []
+          required: true
+          type: paragraph
+          variable: prompt
+        - allowed_file_extensions:
+          - .JPG
+          - .JPEG
+          - .PNG
+          - .WEBP
+          allowed_file_types:
+          - image
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          hide: false
+          label: user_photo
+          required: true
+          type: file
+          variable: user_photo
+      height: 140
+      id: start
+      position:
+        x: 0
+        y: 180
+      positionAbsolute:
+        x: 0
+        y: 180
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        default_value:
+        - key: text
+          type: string
+          value: 人像风格
+        desc: 对应原 Coze 区分提示词风格类型(165861)，在人像/动漫/油画三种风格中选择。
+        error_strategy: default-value
+        model:
+          completion_params:
+            max_tokens: 64
+            temperature: 0.2
+          mode: chat
+          name: gemini-3.5-flash-lite
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: style_classifier-system
+          role: system
+          text: '你是一个文生图提示词分类专家，善于根据提示词来划分类别，你需要阅读提示词并划分适合的生图风格，总共有三个风格可选择：人像风格、动漫风格、油画风格，要求只在这三个风格中选择，如提示词主要是描述人物、妆容、服装等则选择"人像风格"，如无法选择风格则默认输出人像风格。
+
+
+            输出要求：
+
+            1. 只输出"人像风格"或"动漫风格"或"油画风格"，不输出任何其他内容。'
+        - id: style_classifier-user
+          role: user
+          text: 分析提示词-{{#start.prompt#}}并按照需求输出。
+        retry_config:
+          max_retries: 2
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 区分提示词风格类型
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 104
+      id: style_classifier
+      position:
+        x: 340
+        y: 190
+      positionAbsolute:
+        x: 340
+        y: 190
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "def _clean_str(value) -> str:\n    if value is None:\n        return\
+          \ \"\"\n    text = str(value).strip()\n    if text.lower() in (\"none\"\
+          , \"null\"):\n        return \"\"\n    return text\n\n\ndef main(\n    in_prompt:\
+          \ str = \"\",\n    in_user_photo_url: str = \"\",\n    in_style_raw: str\
+          \ = \"\",\n) -> dict:\n    prompt_text = _clean_str(in_prompt)\n    photo_url\
+          \ = _clean_str(in_user_photo_url)\n    style_text = _clean_str(in_style_raw)\n\
+          \n    negative_clause = (\n        \"Strictly avoid any brand name, brand\
+          \ logo, watermark, text overlay, or deformed hands. \"\n        \"Preserve\
+          \ the facial identity and key visual features of the reference user photo\
+          \ (weight ~0.7).\"\n    )\n\n    if \"人像\" in style_text:\n        detected_style\
+          \ = \"人像风格\"\n        gen_prompt = prompt_text\n        extra_req = f\"\
+          Photorealistic portrait style. {negative_clause}\"\n    elif \"动漫\" in style_text:\n\
+          \        detected_style = \"动漫风格\"\n        gen_prompt = f\"生成动漫风格，{prompt_text}\"\
+          \ if prompt_text else \"生成动漫风格\"\n        extra_req = f\"Anime illustration\
+          \ style while preserving reference character likeness. {negative_clause}\"\
+          \n    elif \"油画\" in style_text:\n        detected_style = \"油画风格\"\n  \
+          \      gen_prompt = f\"生成油画风格,{prompt_text}\" if prompt_text else \"生成油画风格\"\
+          \n        extra_req = f\"Classic oil painting style with rich brushstrokes\
+          \ while preserving reference subject likeness. {negative_clause}\"\n   \
+          \ else:\n        detected_style = \"人像风格\"\n        gen_prompt = prompt_text\n\
+          \        extra_req = f\"Photorealistic portrait style. {negative_clause}\"\
+          \n\n    # 对应原 Coze 图片批次数量(121525)，默认生成 1 张\n    batch_count = 1\n    batch_items\
+          \ = [str(i + 1) for i in range(batch_count)]\n\n    return {\n        \"\
+          batch_items\": batch_items,\n        \"detected_style\": detected_style,\n\
+          \        \"gen_prompt\": gen_prompt,\n        \"gen_ref_url\": photo_url,\n\
+          \        \"gen_extra_req\": extra_req,\n    }\n"
+        code_language: python3
+        desc: 合并风格路由与批次列表生成，拼装 Universal Image Generator 所需提示词、参考图 URL 与负向约束。
+        outputs:
+          batch_items:
+            children: null
+            type: array[string]
+          detected_style:
+            children: null
+            type: string
+          gen_extra_req:
+            children: null
+            type: string
+          gen_prompt:
+            children: null
+            type: string
+          gen_ref_url:
+            children: null
+            type: string
+        selected: false
+        title: 组装生图参数与批次
+        type: code
+        variables:
+        - value_selector:
+          - start
+          - prompt
+          variable: in_prompt
+        - value_selector:
+          - start
+          - user_photo
+          - url
+          variable: in_user_photo_url
+        - value_selector:
+          - style_classifier
+          - text
+          variable: in_style_raw
+      height: 88
+      id: prepare_batch
+      position:
+        x: 680
+        y: 198
+      positionAbsolute:
+        x: 680
+        y: 198
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 对应原 Coze 批处理_1(1811112)，按批次并发调用 Universal Image Generator 生成 1:1 结果图。
+        error_handle_mode: continue-on-error
+        height: 240
+        is_parallel: true
+        iterator_input_type: array[string]
+        iterator_selector:
+        - prepare_batch
+        - batch_items
+        output_selector:
+        - parse_gen_url
+        - gen_image_url
+        output_type: array[string]
+        parallel_nums: 2
+        selected: false
+        start_node_id: img_iterate_start
+        title: 批量生成结果图
+        type: iteration
+        width: 720
+      height: 240
+      id: img_iterate
+      position:
+        x: 1020
+        y: 120
+      positionAbsolute:
+        x: 1020
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 720
+      zIndex: 0
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: img_iterate_start
+      parentId: img_iterate
+      position:
+        x: 24
+        y: 96
+      positionAbsolute:
+        x: 1044
+        y: 216
+      selectable: false
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1001
+    - data:
+        default_value:
+        - key: text
+          type: string
+          value: ''
+        desc: 调用团队通用生图工作流工具 Universal Image Generator（1:1 画幅，对应原 Coze 2048x2048，参考图权重与负向词由
+          extra_requirements 传入）。
+        error_strategy: default-value
+        isInIteration: true
+        is_team_authorization: true
+        iteration_id: img_iterate
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: Prompt
+            ja_JP: Prompt
+            pt_BR: Prompt
+            zh_Hans: Prompt
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: prompt
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: 参考图 URLs
+            ja_JP: 参考图 URLs
+            pt_BR: 参考图 URLs
+            zh_Hans: 参考图 URLs
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: reference_image_urls
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: '1:1'
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: 画幅比例
+            ja_JP: 画幅比例
+            pt_BR: 画幅比例
+            zh_Hans: 画幅比例
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: aspect_ratio
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: false
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: 允许生成文字
+            ja_JP: 允许生成文字
+            pt_BR: 允许生成文字
+            zh_Hans: 允许生成文字
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: include_text
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: 额外约束
+            ja_JP: 额外约束
+            pt_BR: 额外约束
+            zh_Hans: 额外约束
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: extra_requirements
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: false
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: 生成私有签名链接
+            ja_JP: 生成私有签名链接
+            pt_BR: 生成私有签名链接
+            zh_Hans: 生成私有签名链接
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: signed_url
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        params:
+          aspect_ratio: ''
+          extra_requirements: ''
+          include_text: ''
+          prompt: ''
+          reference_image_urls: ''
+          signed_url: ''
+        plugin_id: null
+        plugin_unique_identifier: null
+        provider_icon:
+          background: '#FFEAD5'
+          content: 🤖
+        provider_icon_dark: null
+        provider_id: f461395b-f5f9-492b-8dad-f22758dd314c
+        provider_name: Universal Image Generator
+        provider_show_name: Universal Image Generator
+        provider_type: workflow
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 2000
+        selected: false
+        title: Universal Image Generator
+        tool_configurations:
+          aspect_ratio:
+            type: constant
+            value: '1:1'
+          include_text:
+            type: constant
+            value: false
+          prompt:
+            type: mixed
+            value: '{{#prepare_batch.gen_prompt#}}'
+          reference_image_urls:
+            type: mixed
+            value: '{{#prepare_batch.gen_ref_url#}}'
+          signed_url:
+            type: constant
+            value: false
+        tool_description: 通用生图工具。Code 节点调用 Gemini Nano Banana 2 Lite，Base64 插件转换 File/Blob，再通过阿里云
+          OSS 插件上传。
+        tool_label: Universal Image Generator
+        tool_name: Image_Generator
+        tool_node_version: '2'
+        tool_parameters:
+          extra_requirements:
+            type: mixed
+            value: '{{#prepare_batch.gen_extra_req#}}'
+        type: tool
+      height: 98
+      id: gen_image_tool
+      parentId: img_iterate
+      position:
+        x: 120
+        y: 72
+      positionAbsolute:
+        x: 1140
+        y: 192
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1002
+    - data:
+        code: "import json\n\n\ndef _find_url(value) -> str:\n    if isinstance(value,\
+          \ dict):\n        for key in (\"image_url\", \"file_url\", \"url\"):\n \
+          \           item = value.get(key)\n            if isinstance(item, str)\
+          \ and item.startswith((\"http://\", \"https://\")):\n                return\
+          \ item.strip()\n        for item in value.values():\n            found =\
+          \ _find_url(item)\n            if found:\n                return found\n\
+          \    elif isinstance(value, list):\n        for item in value:\n       \
+          \     found = _find_url(item)\n            if found:\n                return\
+          \ found\n    elif isinstance(value, str):\n        text = value.strip()\n\
+          \        if text.startswith((\"http://\", \"https://\")):\n            return\
+          \ text\n        if text.startswith((\"{\", \"[\")):\n            try:\n\
+          \                return _find_url(json.loads(text))\n            except\
+          \ Exception:\n                return \"\"\n    return \"\"\n\n\ndef main(imggen_json=None,\
+          \ imggen_text: str = \"\") -> dict:\n    url = _find_url(imggen_json) or\
+          \ _find_url(imggen_text)\n    return {\"gen_image_url\": url}\n"
+        code_language: python3
+        desc: 从 Universal Image Generator 返回的 json/text 中提取生成的图片 URL。
+        isInIteration: true
+        iteration_id: img_iterate
+        outputs:
+          gen_image_url:
+            children: null
+            type: string
+        selected: false
+        title: 解析生图链接
+        type: code
+        variables:
+        - value_selector:
+          - gen_image_tool
+          - json
+          variable: imggen_json
+        - value_selector:
+          - gen_image_tool
+          - text
+          variable: imggen_text
+      height: 88
+      id: parse_gen_url
+      parentId: img_iterate
+      position:
+        x: 420
+        y: 76
+      positionAbsolute:
+        x: 1440
+        y: 196
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1002
+    - data:
+        code: "def main(raw_url_list=None) -> dict:\n    items = raw_url_list if isinstance(raw_url_list,\
+          \ list) else []\n    urls = [str(u).strip() for u in items if isinstance(u,\
+          \ str) and u.strip()]\n    return {\"out_result\": urls}\n"
+        code_language: python3
+        desc: 过滤空值，整理最终结果图 URL 列表。
+        outputs:
+          out_result:
+            children: null
+            type: array[string]
+        selected: false
+        title: 整理结果图列表
+        type: code
+        variables:
+        - value_selector:
+          - img_iterate
+          - output
+          variable: raw_url_list
+      height: 88
+      id: collect_result
+      position:
+        x: 1840
+        y: 198
+      positionAbsolute:
+        x: 1840
+        y: 198
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 返回生成的结果图列表（对齐原 Coze 结束节点 result 字段）。
+        outputs:
+        - value_selector:
+          - collect_result
+          - out_result
+          value_type: array[string]
+          variable: result
+        selected: false
+        title: 结束
+        type: end
+      height: 88
+      id: end
+      position:
+        x: 2180
+        y: 198
+      positionAbsolute:
+        x: 2180
+        y: 198
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.8

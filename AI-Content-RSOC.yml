@@ -1,0 +1,1366 @@
+app:
+  description: RSOC 文章子工作流：接收总控提取的竞品证据与目标站点，生成或改写 RSOC 文章并转存封面
+  icon: 📰
+  icon_background: '#FFF3D6'
+  icon_type: emoji
+  mode: workflow
+  name: AI-Content-RSOC
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/gemini:0.9.15@16056d9c7a2de92433d96e5f18d17c444f9ff55bb7d6f91928023e25d14b1e64
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables:
+  - description: 分类、OSS 转存与发布接口验证 Sign
+    id: env-category-sign
+    name: CATEGORY_API_SIGN
+    selector:
+    - env
+    - CATEGORY_API_SIGN
+    value: ''
+    value_type: secret
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - id: e-start-cat
+      source: start
+      sourceHandle: source
+      target: rsoc_category
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: http-request
+    - id: e-cat-gen
+      source: rsoc_category
+      sourceHandle: source
+      target: rsoc_article_gen
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: llm
+    - id: e-gen-cover
+      source: rsoc_article_gen
+      sourceHandle: source
+      target: resolve_cover_source
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+    - id: e-cover-upload
+      source: resolve_cover_source
+      sourceHandle: source
+      target: clone_cover_upload_final
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+    - id: e-upload-assemble
+      source: clone_cover_upload_final
+      sourceHandle: source
+      target: rsoc_assemble
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+    - id: e-assemble-success
+      source: rsoc_assemble
+      sourceHandle: source
+      target: build_success_response
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+    - id: e-rsoc-success-final-code
+      source: build_success_response
+      sourceHandle: source
+      target: final_code_agg
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+    - id: e-rsoc-success-final-msg
+      source: build_success_response
+      sourceHandle: source
+      target: final_msg_agg
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+    - id: e-rsoc-success-final-data
+      source: build_success_response
+      sourceHandle: source
+      target: final_data_agg
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+    - id: e-err-agg-resp
+      source: runtime_error_agg
+      sourceHandle: source
+      target: runtime_error_response
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: code
+    - id: e-rsoc-runtime-final-code
+      source: runtime_error_response
+      sourceHandle: source
+      target: final_code_agg
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+    - id: e-rsoc-runtime-final-msg
+      source: runtime_error_response
+      sourceHandle: source
+      target: final_msg_agg
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+    - id: e-rsoc-runtime-final-data
+      source: runtime_error_response
+      sourceHandle: source
+      target: final_data_agg
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+    - id: e-rsoc-final-code-end
+      source: final_code_agg
+      sourceHandle: source
+      target: pipeline_end
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: end
+    - id: e-rsoc-final-msg-end
+      source: final_msg_agg
+      sourceHandle: source
+      target: pipeline_end
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: end
+    - id: e-rsoc-final-data-end
+      source: final_data_agg
+      sourceHandle: source
+      target: pipeline_end
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: end
+    - id: e-rsoc_category-fail
+      source: rsoc_category
+      sourceHandle: fail-branch
+      target: rsoc_category__runtime_failure
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+    - id: e-rsoc_category__runtime_failure-agg
+      source: rsoc_category__runtime_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+    - id: e-rsoc_article_gen-fail
+      source: rsoc_article_gen
+      sourceHandle: fail-branch
+      target: rsoc_article_gen__runtime_failure
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+    - id: e-rsoc_article_gen__runtime_failure-agg
+      source: rsoc_article_gen__runtime_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+    - id: e-resolve_cover_source-fail
+      source: resolve_cover_source
+      sourceHandle: fail-branch
+      target: resolve_cover_source__runtime_failure
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+    - id: e-resolve_cover_source__runtime_failure-agg
+      source: resolve_cover_source__runtime_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+    - id: e-clone_cover_upload_final-fail
+      source: clone_cover_upload_final
+      sourceHandle: fail-branch
+      target: clone_cover_upload_final__runtime_failure
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+    - id: e-clone_cover_upload_final__runtime_failure-agg
+      source: clone_cover_upload_final__runtime_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+    - id: e-rsoc_assemble-fail
+      source: rsoc_assemble
+      sourceHandle: fail-branch
+      target: rsoc_assemble__runtime_failure
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+    - id: e-rsoc_assemble__runtime_failure-agg
+      source: rsoc_assemble__runtime_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+    - id: e-build_success_response-fail
+      source: build_success_response
+      sourceHandle: fail-branch
+      target: build_success_response__runtime_failure
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+    - id: e-build_success_response__runtime_failure-agg
+      source: build_success_response__runtime_failure
+      sourceHandle: source
+      target: runtime_error_agg
+      targetHandle: target
+      type: custom
+      selected: false
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+    nodes:
+    - id: start
+      type: custom
+      width: 244
+      height: 180
+      position:
+        x: 80
+        y: 240
+      positionAbsolute:
+        x: 80
+        y: 240
+      selected: false
+      data:
+        desc: 接收总控工作流传入的 RSOC 文章上下文
+        selected: false
+        title: 开始
+        type: start
+        variables:
+        - label: 竞对落地页 URL
+          max_length: 2048
+          options: []
+          required: true
+          type: text-input
+          variable: source_url
+        - label: 目标业务站点
+          max_length: 128
+          options: []
+          required: true
+          type: text-input
+          variable: website
+        - label: 目标语言代码
+          max_length: 32
+          options: []
+          required: true
+          type: text-input
+          variable: target_language
+        - label: 项目类型
+          max_length: 32
+          options: []
+          required: true
+          type: text-input
+          variable: project_type
+        - label: 来源页面类型
+          max_length: 64
+          options: []
+          required: false
+          type: text-input
+          variable: source_page_type
+        - label: 路由状态码
+          max_length: 32
+          options: []
+          required: false
+          type: text-input
+          variable: route_code
+        - label: 分类置信度
+          max_length: 32
+          options: []
+          required: false
+          type: number
+          variable: confidence
+        - label: 分类/处理原因
+          max_length: 2000
+          options: []
+          required: false
+          type: paragraph
+          variable: reason
+        - label: 竞品原标题
+          max_length: 1000
+          options: []
+          required: true
+          type: text-input
+          variable: source_content_title
+        - label: 标题来源
+          max_length: 64
+          options: []
+          required: false
+          type: text-input
+          variable: title_source
+        - label: 竞品封面图 URL
+          max_length: 2048
+          options: []
+          required: true
+          type: text-input
+          variable: source_cover_url
+        - label: 来源元数据 JSON
+          max_length: 200000
+          options: []
+          required: false
+          type: paragraph
+          variable: source_meta_json
+        - label: 分类上下文 JSON
+          max_length: 200000
+          options: []
+          required: false
+          type: paragraph
+          variable: context_json
+        - label: 正文摘要线索
+          max_length: 200000
+          options: []
+          required: false
+          type: paragraph
+          variable: source_content_hint
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data: []
+          type: none
+        desc: 通过 websiteCategory type=4 按 website 获取 APK 文章分类
+        error_strategy: fail-branch
+        headers: 'Accept:application/json
+
+          sign:{{#env.CATEGORY_API_SIGN#}}'
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          connect: 10
+          max_connect_timeout: 10
+          max_read_timeout: 600
+          max_write_timeout: 600
+          read: 600
+          write: 600
+        title: 获取 RSOC 分类
+        type: http-request
+        url: https://tw.buzzfun.me/api/websiteCategory?type=3&website={{#start.website#}}
+        variables: []
+      height: 236
+      id: rsoc_category
+      position:
+        x: 380
+        y: 240
+      positionAbsolute:
+        x: 380
+        y: 240
+      selected: false
+      sourcePosition: null
+      targetPosition: null
+      type: custom
+      width: 242
+      zIndex: 0
+    - id: rsoc_article_gen
+      type: custom
+      width: 244
+      height: 98
+      position:
+        x: 680
+        y: 240
+      positionAbsolute:
+        x: 680
+        y: 240
+      selected: false
+      data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 按目标语言生成结构化 RSOC 文章（支持 en/es）
+        error_strategy: fail-branch
+        model:
+          completion_params:
+            max_tokens: 8192
+            temperature: 0.3
+            top_p: 0.9
+          mode: chat
+          name: gemini-3.5-flash-lite
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: rsoc-sys
+          role: system
+          text: 'You are an expert editorial writer creating engaging, well-structured
+            RSOC articles.
+
+            RULES:
+
+            1. Write ALL fields (`title`, `sub_title`, `tags`, `content`) strictly
+            in the requested `target_language` (e.g. `es` = Spanish, `en` = English).
+
+            2. Keep `content` in clean HTML using `<p>`, `<h2>`, `<ul>`, `<li>` tags
+            (no scripts, no ads, no markdown).
+
+            3. Stay strongly aligned with the source topic and title.
+
+            4. Output ONLY a valid JSON object with keys: `title`, `sub_title`, `tags`
+            (comma-separated string), `content`.'
+        - id: rsoc-user
+          role: user
+          text: 'target_language: {{#start.target_language#}}
+
+            source_title: {{#start.source_content_title#}}
+
+            source_url: {{#start.source_url#}}
+
+            source_content_hint:
+
+            {{#start.source_content_hint#}}'
+        selected: false
+        title: 生成 RSOC 文章
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+    - data:
+        code: "from urllib.parse import quote\n\n\ndef main(cover_url: str, project_type:\
+          \ str = \"\") -> dict:\n    source_url = str(cover_url or \"\").strip()\n\
+          \    if not source_url:\n        raise ValueError(\"RSOC requires a validated\
+          \ competitor cover URL\")\n    wsrv_url = (\n        \"https://wsrv.nl/?url=\"\
+          \n        + quote(source_url, safe=\"\")\n        + \"&w=900&h=473&fit=fill&output=webp&q=82\"\
+          \n    )\n    return {\n        \"image_url\": wsrv_url,\n        \"cover_mode\"\
+          : \"wsrv_fill_900x473\",\n        \"status\": \"success\",\n    }\n"
+        code_language: python3
+        desc: 将已校验的竞对封面转换为 wsrv.nl 900x473 (fit=fill) 整图拉伸缩放 URL
+        error_strategy: fail-branch
+        outputs:
+          cover_mode:
+            children: null
+            type: string
+          image_url:
+            children: null
+            type: string
+          status:
+            children: null
+            type: string
+        selected: false
+        title: 解析封面来源
+        type: code
+        variables:
+        - value_selector:
+          - start
+          - source_cover_url
+          value_type: string
+          variable: cover_url
+        - value_selector:
+          - start
+          - project_type
+          value_type: string
+          variable: project_type
+      height: 132
+      id: resolve_cover_source
+      position:
+        x: 980
+        y: 240
+      positionAbsolute:
+        x: 980
+        y: 240
+      selected: false
+      sourcePosition: null
+      targetPosition: null
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import base64\nimport json\nimport ssl\nimport urllib.request\nimport\
+          \ uuid\n\n\nUPLOAD_URL = \"https://tw.buzzfun.me/api/uploadOss\"\nUPLOAD_UA\
+          \ = \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,\
+          \ like Gecko) Chrome/140.0.0.0 Safari/537.36\"\n\n\ndef _upload_oss(image,\
+          \ oss_sign):\n    boundary = \"----DifyClone\" + uuid.uuid4().hex\n    chunks\
+          \ = []\n    for name, value in ((\"img\", image), (\"dir\", \"articles\"\
+          )):\n        chunks.extend(\n            [\n                (\"--\" + boundary\
+          \ + \"\\r\\n\").encode(),\n                (\n                    'Content-Disposition:\
+          \ form-data; name=\"' + name + '\"\\r\\n'\n                ).encode(),\n\
+          \                b\"Content-Type: text/plain; charset=utf-8\\r\\n\\r\\n\"\
+          ,\n                str(value).encode(\"utf-8\"),\n                b\"\\\
+          r\\n\",\n            ]\n        )\n    chunks.append((\"--\" + boundary\
+          \ + \"--\\r\\n\").encode())\n    body = b\"\".join(chunks)\n    request\
+          \ = urllib.request.Request(\n        UPLOAD_URL,\n        data=body,\n \
+          \       headers={\n            \"sign\": str(oss_sign),\n            \"\
+          User-Agent\": UPLOAD_UA,\n            \"Accept\": \"application/json,text/plain,*/*\"\
+          ,\n            \"Content-Type\": \"multipart/form-data; boundary=\" + boundary,\n\
+          \            \"Content-Length\": str(len(body)),\n        },\n        method=\"\
+          POST\",\n    )\n    context = ssl._create_unverified_context()\n    with\
+          \ urllib.request.urlopen(request, context=context, timeout=60) as response:\n\
+          \        result = json.loads(response.read().decode(\"utf-8\"))\n    data\
+          \ = result.get(\"data\") if isinstance(result, dict) else {}\n    url =\
+          \ str((data or {}).get(\"url\") or \"\")\n    if int(result.get(\"code\"\
+          ) or 0) != 200 or not url:\n        raise RuntimeError(\n            \"\
+          cover source upload failed: \"\n            + str(result.get(\"msg\") or\
+          \ \"invalid response\")\n        )\n    return url\n\n\ndef main(cropped_url:\
+          \ str, oss_sign: str) -> dict:\n    target = str(cropped_url or \"\").strip()\n\
+          \    if not target:\n        raise ValueError(\"cropped_url (wsrv.nl 900x473\
+          \ URL) is required\")\n    if not str(oss_sign or \"\").strip():\n     \
+          \   raise ValueError(\"OSS upload sign is required\")\n    if target.startswith(\"\
+          https://img.buzzsight.co/Uploads/\"):\n        return {\"image_url\": target,\
+          \ \"status\": \"success\"}\n    try:\n        url = _upload_oss(target,\
+          \ oss_sign)\n    except Exception:\n        context = ssl._create_unverified_context()\n\
+          \        req = urllib.request.Request(target, headers={\"User-Agent\": UPLOAD_UA})\n\
+          \        with urllib.request.urlopen(req, context=context, timeout=30) as\
+          \ resp:\n            b64 = \"data:image/webp;base64,\" + base64.b64encode(resp.read()).decode(\"\
+          utf-8\")\n        url = _upload_oss(b64, oss_sign)\n    return {\"image_url\"\
+          : url, \"status\": \"success\"}"
+        code_language: python3
+        desc: 将 wsrv.nl 900x473 (fit=fill) 整图缩放后的封面转存至 OSS 桶并返回永久 URL
+        error_strategy: fail-branch
+        outputs:
+          image_url:
+            children: null
+            type: string
+          status:
+            children: null
+            type: string
+        selected: false
+        title: 上传缩放封面至 OSS
+        type: code
+        variables:
+        - value_selector:
+          - resolve_cover_source
+          - image_url
+          value_type: string
+          variable: cropped_url
+        - value_selector:
+          - env
+          - CATEGORY_API_SIGN
+          value_type: string
+          variable: oss_sign
+      height: 132
+      id: clone_cover_upload_final
+      position:
+        x: 1280
+        y: 240
+      positionAbsolute:
+        x: 1280
+        y: 240
+      selected: false
+      sourcePosition: null
+      targetPosition: null
+      type: custom
+      width: 242
+      zIndex: 0
+    - id: rsoc_assemble
+      type: custom
+      width: 244
+      height: 54
+      position:
+        x: 1580
+        y: 240
+      positionAbsolute:
+        x: 1580
+        y: 240
+      selected: false
+      data:
+        code: "import json\nimport re\n\n\ndef _parse_json(raw):\n    text = re.sub(r\"\
+          <think>[\\s\\S]*?</think>\", \"\", str(raw or \"\"), flags=re.I).strip()\n\
+          \    fence = re.search(r\"```(?:json)?\\s*([\\s\\S]*?)```\", text, re.I)\n\
+          \    if fence:\n        text = fence.group(1).strip()\n    l, r = text.find(\"\
+          {\"), text.rfind(\"}\")\n    if l >= 0 and r >= l:\n        text = text[l:r\
+          \ + 1]\n    obj = json.loads(text) if text else {}\n    return obj if isinstance(obj,\
+          \ dict) else {}\n\n\ndef main(\n    llm_raw: str,\n    cat_body: str,\n\
+          \    cover: str,\n    website: str,\n    source_url: str,\n    fallback_title:\
+          \ str,\n    target_language: str,\n) -> dict:\n    parsed = _parse_json(llm_raw)\n\
+          \    cat_id = 18\n    try:\n        obj = json.loads(cat_body) if isinstance(cat_body,\
+          \ str) else cat_body\n        rows = (obj or {}).get(\"data\") or []\n \
+          \       if rows and rows[0].get(\"id\"):\n            cat_id = int(rows[0][\"\
+          id\"])\n    except Exception:\n        pass\n    title = str(parsed.get(\"\
+          title\") or fallback_title or \"\").strip()\n    sub_title = str(parsed.get(\"\
+          sub_title\") or \"\").strip()\n    tags = str(parsed.get(\"tags\") or \"\
+          \").strip()\n    content = str(parsed.get(\"content\") or \"\").strip()\n\
+          \    if not title or not content:\n        raise ValueError(\"RSOC article\
+          \ generation returned empty title or content\")\n    payload = {\n     \
+          \   \"project_type\": \"rsoc\",\n        \"page_type\": \"article_detail\"\
+          ,\n        \"page_type_label\": \"RSOC 文章页\",\n        \"delivery_action\"\
+          : \"publish_article\",\n        \"target_language\": str(target_language\
+          \ or \"en\").strip(),\n        \"category\": str(cat_id),\n        \"title\"\
+          : title,\n        \"sub_title\": sub_title,\n        \"tags\": tags,\n \
+          \       \"content\": content,\n        \"cover\": str(cover or \"\").strip(),\n\
+          \        \"website\": str(website or \"\").strip(),\n        \"source_url\"\
+          : str(source_url or \"\").strip(),\n        \"type\": \"12\",\n    }\n \
+          \   return {\"payload_json\": json.dumps(payload, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 组装 RSOC 文章发布 JSON 载荷
+        error_strategy: fail-branch
+        outputs:
+          payload_json:
+            children: null
+            type: string
+        selected: false
+        title: 组装 RSOC JSON
+        type: code
+        variables:
+        - value_selector:
+          - rsoc_article_gen
+          - text
+          value_type: string
+          variable: llm_raw
+        - value_selector:
+          - rsoc_category
+          - body
+          value_type: string
+          variable: cat_body
+        - value_selector:
+          - clone_cover_upload_final
+          - image_url
+          value_type: string
+          variable: cover
+        - value_selector:
+          - start
+          - website
+          value_type: string
+          variable: website
+        - value_selector:
+          - start
+          - source_url
+          value_type: string
+          variable: source_url
+        - value_selector:
+          - start
+          - source_content_title
+          value_type: string
+          variable: fallback_title
+        - value_selector:
+          - start
+          - target_language
+          value_type: string
+          variable: target_language
+    - id: build_success_response
+      type: custom
+      width: 244
+      height: 54
+      position:
+        x: 1880
+        y: 240
+      positionAbsolute:
+        x: 1880
+        y: 240
+      selected: false
+      data:
+        code: "import json\n\n\ndef main(\n    payload_json: str,\n    source_meta_json:\
+          \ str,\n    confidence: float = 0.9,\n    reason: str = \"\",\n) -> dict:\n\
+          \    content = json.loads(str(payload_json or \"{}\"))\n    try:\n     \
+          \   source = json.loads(str(source_meta_json or \"{}\"))\n    except Exception:\n\
+          \        source = {}\n    if not isinstance(source, dict):\n        source\
+          \ = {}\n    is_list = source.get(\"is_list\") is True\n    return {\n  \
+          \      \"code\": 200,\n        \"msg\": \"success\",\n        \"data\":\
+          \ {\n            \"type\": 12,\n            \"business_type\": 12,\n   \
+          \         \"project_type\": \"rsoc\",\n            \"page_type\": \"article_detail\"\
+          ,\n            \"page_type_label\": \"RSOC 文章页\",\n            \"delivery_action\"\
+          : \"publish_article\",\n            \"generation_eligible\": True,\n   \
+          \         \"is_list\": is_list,\n            \"source_url\": str(content.get(\"\
+          source_url\") or \"\"),\n            \"first_item\": source.get(\"first_item\"\
+          ) if is_list else None,\n            \"page_info\": None if is_list else\
+          \ {\n                \"page_type\": \"article_detail\",\n              \
+          \  \"page_type_label\": \"RSOC 文章页\",\n                \"project_type\"\
+          : \"rsoc\",\n                \"business_type\": 12,\n                \"\
+          delivery_action\": \"publish_article\",\n            },\n            \"\
+          source\": source,\n            \"confidence\": float(confidence or 0.9),\n\
+          \            \"reason\": str(reason or \"RSOC 文章生成完成\"),\n            \"\
+          content\": content,\n        },\n    }\n"
+        code_language: python3
+        desc: 组装 RSOC 统一成功响应
+        error_strategy: fail-branch
+        outputs:
+          code:
+            children: null
+            type: number
+          msg:
+            children: null
+            type: string
+          data:
+            children: null
+            type: object
+        selected: false
+        title: 组装统一成功响应
+        type: code
+        variables:
+        - value_selector:
+          - rsoc_assemble
+          - payload_json
+          value_type: string
+          variable: payload_json
+        - value_selector:
+          - start
+          - source_meta_json
+          value_type: string
+          variable: source_meta_json
+        - value_selector:
+          - start
+          - confidence
+          value_type: number
+          variable: confidence
+        - value_selector:
+          - start
+          - reason
+          value_type: string
+          variable: reason
+    - data:
+        desc: 汇合成功与运行时异常两类 code
+        output_type: number
+        selected: false
+        title: 最终 code 聚合
+        type: variable-aggregator
+        variables:
+        - - build_success_response
+          - code
+        - - runtime_error_response
+          - code
+      height: 150
+      id: final_code_agg
+      position:
+        x: 1850
+        y: 150
+      positionAbsolute:
+        x: 1850
+        y: 150
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 汇合成功与运行时异常两类 msg
+        output_type: string
+        selected: false
+        title: 最终 msg 聚合
+        type: variable-aggregator
+        variables:
+        - - build_success_response
+          - msg
+        - - runtime_error_response
+          - msg
+      height: 150
+      id: final_msg_agg
+      position:
+        x: 1850
+        y: 240
+      positionAbsolute:
+        x: 1850
+        y: 240
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 汇合成功与运行时异常两类 data
+        output_type: object
+        selected: false
+        title: 最终 data 聚合
+        type: variable-aggregator
+        variables:
+        - - build_success_response
+          - data
+        - - runtime_error_response
+          - data
+      height: 150
+      id: final_data_agg
+      position:
+        x: 1850
+        y: 330
+      positionAbsolute:
+        x: 1850
+        y: 330
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 全工作流唯一结束节点，统一输出 code/msg/data
+        outputs:
+        - value_selector:
+          - final_code_agg
+          - output
+          variable: code
+        - value_selector:
+          - final_msg_agg
+          - output
+          variable: msg
+        - value_selector:
+          - final_data_agg
+          - output
+          variable: data
+        selected: false
+        title: 结束
+        type: end
+      height: 184
+      id: pipeline_end
+      position:
+        x: 2180
+        y: 240
+      positionAbsolute:
+        x: 2180
+        y: 240
+      selected: false
+      sourcePosition: null
+      targetPosition: null
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点职责：捕获单个节点的 fail-branch，并序列化为统一的失败响应。\n\nimport json\nimport re\n\
+          \n\ndef main(error_type: str, error_message: str) -> dict:\n    text = (\"\
+          %s %s\" % (str(error_type or \"\"), str(error_message or \"\"))).lower()\n\
+          \    found = re.search(r\"\\b(4\\d\\d|5\\d\\d)\\b\", text)\n    code = int(found.group(1))\
+          \ if found else 502\n    response = {\n        \"code\": code,\n       \
+          \ \"msg\": \"工作流节点执行失败\",\n        \"data\": {\n            \"error_type\"\
+          : str(error_type or \"RUNTIME_ERROR\"),\n            \"error_message\":\
+          \ str(error_message or \"\")[:2000],\n        },\n    }\n    return {\"\
+          response_json\": json.dumps(response, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 由 fail-branch 触发，输出统一失败响应 JSON
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: 组装 APK JSON - 异常响应
+        type: code
+        variables:
+        - value_selector:
+          - rsoc_category
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - rsoc_category
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: rsoc_category__runtime_failure
+      position:
+        x: 380
+        y: 460
+      positionAbsolute:
+        x: 380
+        y: 460
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点职责：捕获单个节点的 fail-branch，并序列化为统一的失败响应。\n\nimport json\nimport re\n\
+          \n\ndef main(error_type: str, error_message: str) -> dict:\n    text = (\"\
+          %s %s\" % (str(error_type or \"\"), str(error_message or \"\"))).lower()\n\
+          \    found = re.search(r\"\\b(4\\d\\d|5\\d\\d)\\b\", text)\n    code = int(found.group(1))\
+          \ if found else 502\n    response = {\n        \"code\": code,\n       \
+          \ \"msg\": \"工作流节点执行失败\",\n        \"data\": {\n            \"error_type\"\
+          : str(error_type or \"RUNTIME_ERROR\"),\n            \"error_message\":\
+          \ str(error_message or \"\")[:2000],\n        },\n    }\n    return {\"\
+          response_json\": json.dumps(response, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 由 fail-branch 触发，输出统一失败响应 JSON
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: 组装 APK JSON - 异常响应
+        type: code
+        variables:
+        - value_selector:
+          - rsoc_article_gen
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - rsoc_article_gen
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: rsoc_article_gen__runtime_failure
+      position:
+        x: 680
+        y: 460
+      positionAbsolute:
+        x: 680
+        y: 460
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点职责：捕获单个节点的 fail-branch，并序列化为统一的失败响应。\n\nimport json\nimport re\n\
+          \n\ndef main(error_type: str, error_message: str) -> dict:\n    text = (\"\
+          %s %s\" % (str(error_type or \"\"), str(error_message or \"\"))).lower()\n\
+          \    found = re.search(r\"\\b(4\\d\\d|5\\d\\d)\\b\", text)\n    code = int(found.group(1))\
+          \ if found else 502\n    response = {\n        \"code\": code,\n       \
+          \ \"msg\": \"工作流节点执行失败\",\n        \"data\": {\n            \"error_type\"\
+          : str(error_type or \"RUNTIME_ERROR\"),\n            \"error_message\":\
+          \ str(error_message or \"\")[:2000],\n        },\n    }\n    return {\"\
+          response_json\": json.dumps(response, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 由 fail-branch 触发，输出统一失败响应 JSON
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: 组装 APK JSON - 异常响应
+        type: code
+        variables:
+        - value_selector:
+          - resolve_cover_source
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - resolve_cover_source
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: resolve_cover_source__runtime_failure
+      position:
+        x: 980
+        y: 460
+      positionAbsolute:
+        x: 980
+        y: 460
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点职责：捕获单个节点的 fail-branch，并序列化为统一的失败响应。\n\nimport json\nimport re\n\
+          \n\ndef main(error_type: str, error_message: str) -> dict:\n    text = (\"\
+          %s %s\" % (str(error_type or \"\"), str(error_message or \"\"))).lower()\n\
+          \    found = re.search(r\"\\b(4\\d\\d|5\\d\\d)\\b\", text)\n    code = int(found.group(1))\
+          \ if found else 502\n    response = {\n        \"code\": code,\n       \
+          \ \"msg\": \"工作流节点执行失败\",\n        \"data\": {\n            \"error_type\"\
+          : str(error_type or \"RUNTIME_ERROR\"),\n            \"error_message\":\
+          \ str(error_message or \"\")[:2000],\n        },\n    }\n    return {\"\
+          response_json\": json.dumps(response, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 由 fail-branch 触发，输出统一失败响应 JSON
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: 组装 APK JSON - 异常响应
+        type: code
+        variables:
+        - value_selector:
+          - clone_cover_upload_final
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - clone_cover_upload_final
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: clone_cover_upload_final__runtime_failure
+      position:
+        x: 1280
+        y: 460
+      positionAbsolute:
+        x: 1280
+        y: 460
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点职责：捕获单个节点的 fail-branch，并序列化为统一的失败响应。\n\nimport json\nimport re\n\
+          \n\ndef main(error_type: str, error_message: str) -> dict:\n    text = (\"\
+          %s %s\" % (str(error_type or \"\"), str(error_message or \"\"))).lower()\n\
+          \    found = re.search(r\"\\b(4\\d\\d|5\\d\\d)\\b\", text)\n    code = int(found.group(1))\
+          \ if found else 502\n    response = {\n        \"code\": code,\n       \
+          \ \"msg\": \"工作流节点执行失败\",\n        \"data\": {\n            \"error_type\"\
+          : str(error_type or \"RUNTIME_ERROR\"),\n            \"error_message\":\
+          \ str(error_message or \"\")[:2000],\n        },\n    }\n    return {\"\
+          response_json\": json.dumps(response, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 由 fail-branch 触发，输出统一失败响应 JSON
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: 组装 APK JSON - 异常响应
+        type: code
+        variables:
+        - value_selector:
+          - rsoc_assemble
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - rsoc_assemble
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: rsoc_assemble__runtime_failure
+      position:
+        x: 1580
+        y: 460
+      positionAbsolute:
+        x: 1580
+        y: 460
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点职责：捕获单个节点的 fail-branch，并序列化为统一的失败响应。\n\nimport json\nimport re\n\
+          \n\ndef main(error_type: str, error_message: str) -> dict:\n    text = (\"\
+          %s %s\" % (str(error_type or \"\"), str(error_message or \"\"))).lower()\n\
+          \    found = re.search(r\"\\b(4\\d\\d|5\\d\\d)\\b\", text)\n    code = int(found.group(1))\
+          \ if found else 502\n    response = {\n        \"code\": code,\n       \
+          \ \"msg\": \"工作流节点执行失败\",\n        \"data\": {\n            \"error_type\"\
+          : str(error_type or \"RUNTIME_ERROR\"),\n            \"error_message\":\
+          \ str(error_message or \"\")[:2000],\n        },\n    }\n    return {\"\
+          response_json\": json.dumps(response, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 由 fail-branch 触发，输出统一失败响应 JSON
+        outputs:
+          response_json:
+            children: null
+            type: string
+        selected: false
+        title: 组装 APK JSON - 异常响应
+        type: code
+        variables:
+        - value_selector:
+          - build_success_response
+          - error_type
+          value_type: string
+          variable: error_type
+        - value_selector:
+          - build_success_response
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 96
+      id: build_success_response__runtime_failure
+      position:
+        x: 1880
+        y: 460
+      positionAbsolute:
+        x: 1880
+        y: 460
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 汇总任一 fail-branch 的失败响应
+        output_type: string
+        selected: false
+        title: 运行时异常聚合
+        type: variable-aggregator
+        variables:
+        - - rsoc_category__runtime_failure
+          - response_json
+        - - rsoc_article_gen__runtime_failure
+          - response_json
+        - - resolve_cover_source__runtime_failure
+          - response_json
+        - - clone_cover_upload_final__runtime_failure
+          - response_json
+        - - rsoc_assemble__runtime_failure
+          - response_json
+        - - build_success_response__runtime_failure
+          - response_json
+      height: 1176
+      id: runtime_error_agg
+      position:
+        x: 1880
+        y: 460
+      positionAbsolute:
+        x: 1880
+        y: 460
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点职责：把 fail-branch 聚合后的失败 JSON 拆成 code/msg/data 三个输出字段。\n\nimport\
+          \ json\n\n\ndef main(response_json: str) -> dict:\n    try:\n        response\
+          \ = json.loads(response_json or \"{}\")\n    except Exception:\n       \
+          \ response = {}\n    if not isinstance(response, dict):\n        response\
+          \ = {}\n    return {\n        \"code\": int(response.get(\"code\") or 502),\n\
+          \        \"msg\": str(response.get(\"msg\") or \"工作流节点执行失败\"),\n       \
+          \ \"data\": {\n            **(response.get(\"data\") if isinstance(response.get(\"\
+          data\"), dict) else {}),\n            \"workflow_revision\": \"2026-11-17-unified-v25\"\
+          ,\n        },\n    }\n"
+        code_language: python3
+        desc: 把 fail-branch 聚合结果拆为 code/msg/data
+        outputs:
+          code:
+            children: null
+            type: number
+          data:
+            children: null
+            type: object
+          msg:
+            children: null
+            type: string
+        selected: false
+        title: 运行时异常统一响应
+        type: code
+        variables:
+        - value_selector:
+          - runtime_error_agg
+          - output
+          value_type: string
+          variable: response_json
+      height: 96
+      id: runtime_error_response
+      position:
+        x: 2180
+        y: 460
+      positionAbsolute:
+        x: 2180
+        y: 460
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0

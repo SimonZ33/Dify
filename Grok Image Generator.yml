@@ -1,0 +1,842 @@
+app:
+  description: 通用 Grok 生图工具。Code 节点调用 xAI grok-imagine-image（https://api.x.ai/v1），支持文生图与参考图编辑，Base64 插件转换 File/Blob，再通过阿里云 OSS 插件上传。
+  icon: 18ad55ee-6edd-469c-a522-c9c2ba91c379
+  icon_background: ''
+  icon_type: image
+  mode: workflow
+  name: Grok Image Generator
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: bowenliang123/base64_codec:1.1.0@a55b4d8f09cbd85d2dd36631978f7fb0467170fa60eb6615ce58f850e0d35022
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables:
+  - description: xAI Console 生成的 API Key，供 Code 节点调用 Grok Imagine Image 接口。
+    id: env-xai-key
+    name: XAI_API_KEY
+    selector:
+    - env
+    - XAI_API_KEY
+    value: ''
+    value_type: secret
+  - description: xAI API Base URL，默认 https://api.x.ai/v1。
+    id: env-xai-base-url
+    name: XAI_BASE_URL
+    selector:
+    - env
+    - XAI_BASE_URL
+    value: https://api.x.ai/v1
+    value_type: string
+  - description: Grok 图像生成模型 ID，默认 grok-imagine-image。
+    id: env-xai-image-model
+    name: XAI_IMAGE_MODEL
+    selector:
+    - env
+    - XAI_IMAGE_MODEL
+    value: grok-imagine-image
+    value_type: string
+  features:
+    file_upload: {}
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: end
+      id: 1795579000002-source-1794558731663-target
+      source: '1795579000002'
+      sourceHandle: source
+      target: '1794558731663'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: code
+      id: 1794364615979-source-1795579000003-target
+      source: '1794364615979'
+      sourceHandle: source
+      target: '1795579000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: tool
+      id: 1795579000003-source-1795578291537-target
+      source: '1795579000003'
+      sourceHandle: source
+      target: '1795578291537'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: list-operator
+      id: 1795578291537-source-1795579000001-target
+      source: '1795578291537'
+      sourceHandle: source
+      target: '1795579000001'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: list-operator
+        targetType: tool
+      id: 1795579000001-source-1795576761035-target
+      source: '1795579000001'
+      sourceHandle: source
+      target: '1795576761035'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+      id: 1795576761035-source-1795579000002-target
+      source: '1795576761035'
+      sourceHandle: source
+      target: '1795579000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: 输入 Prompt、参考图和业务约束。
+        selected: false
+        title: 生图请求
+        type: start
+        variables:
+        - label: Prompt
+          max_length: 12000
+          options: []
+          placeholder: Describe the image, subject, composition, lighting and style
+          required: true
+          type: paragraph
+          variable: prompt
+        - label: 参考图 URLs
+          max_length: 6000
+          options: []
+          placeholder: 可选，每行一个公开可访问的 HTTP(S) 图片 URL
+          required: false
+          type: paragraph
+          variable: reference_image_urls
+        - default: '1:1'
+          label: 画幅比例
+          max_length: 16
+          options: []
+          placeholder: '1:1'
+          required: true
+          type: text-input
+          variable: aspect_ratio
+        - default: 1k
+          label: 清晰度
+          max_length: 8
+          options: []
+          placeholder: 1k / 2k
+          required: false
+          type: text-input
+          variable: resolution
+        - default: false
+          label: 允许生成文字
+          options: []
+          required: false
+          type: checkbox
+          variable: include_text
+        - label: 额外约束
+          max_length: 3000
+          options: []
+          placeholder: 可选，例如 brand colors, clean background, no people
+          required: false
+          type: paragraph
+          variable: extra_requirements
+        - default: false
+          label: 生成私有签名链接
+          options: []
+          required: false
+          type: checkbox
+          variable: signed_url
+      height: 267
+      id: '1794364615979'
+      position:
+        x: 0
+        y: 0
+      positionAbsolute:
+        x: 0
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 返回统一的通用业务契约。
+        outputs:
+        - value_selector:
+          - '1795579000002'
+          - success
+          value_type: boolean
+          variable: success
+        - value_selector:
+          - '1795579000002'
+          - image_url
+          value_type: string
+          variable: image_url
+        - value_selector:
+          - '1795579000002'
+          - object_key
+          value_type: string
+          variable: object_key
+        - value_selector:
+          - '1795579000002'
+          - message
+          value_type: string
+          variable: message
+        selected: false
+        title: 输出
+        type: end
+      height: 194
+      id: '1794558731663'
+      position:
+        x: 2052
+        y: 155.66666666666663
+      positionAbsolute:
+        x: 2052
+        y: 155.66666666666663
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        credential_id: e7ef7bb5-854f-4172-9df4-0e9af154a5d6
+        is_team_authorization: true
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The file to upload
+            ja_JP: The file to upload
+            pt_BR: O arquivo a ser enviado
+            zh_Hans: 要上传的文件
+          input_schema: null
+          label:
+            en_US: File
+            ja_JP: File
+            pt_BR: Arquivo
+            zh_Hans: 文件
+          llm_description: The file to upload
+          max: null
+          min: null
+          multiple: false
+          name: file
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The first-level directory name under the bucket
+            ja_JP: The first-level directory name under the bucket
+            pt_BR: O diretório de primeiro nível sob o bucket
+            zh_Hans: Bucket下的一级目录名称
+          input_schema: null
+          label:
+            en_US: Directory
+            ja_JP: Directory
+            pt_BR: Diretório
+            zh_Hans: 一级目录（例如：test）
+          llm_description: The first-level directory name under the bucket
+          max: null
+          min: null
+          multiple: false
+          name: directory
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            ja_JP: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            pt_BR: O nome do arquivo a ser usado ao armazenar o arquivo no OSS (opcional, o padrão é o nome original do arquivo carregado)
+            zh_Hans: 在OSS中存储文件时使用的文件名（可选，默认为用户上传的原始文件名）
+          input_schema: null
+          label:
+            en_US: File Name
+            ja_JP: File Name
+            pt_BR: Nome do Arquivo
+            zh_Hans: 文件名
+          llm_description: The filename to use when storing the file in OSS, optional, default is the original filename of the uploaded file
+          max: null
+          min: null
+          multiple: false
+          name: filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: filename
+          form: llm
+          human_description:
+            en_US: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            ja_JP: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            pt_BR: 'A forma de compor o nome do arquivo armazenado no OSS. ''filename'': usar o nome original do arquivo; ''filename_timestamp'': usar o nome original do arquivo mais carimbo de data/hora'
+            zh_Hans: 存储在OSS上的文件名组成方式。'filename'：使用原始文件名；'filename_timestamp'：使用原始文件名加上时间戳
+          input_schema: null
+          label:
+            en_US: Filename Mode
+            ja_JP: Filename Mode
+            pt_BR: Modo de Nome do Arquivo
+            zh_Hans: 文件名组成
+          llm_description: The way to compose the filename stored in OSS
+          max: null
+          min: null
+          multiple: false
+          name: filename_mode
+          options:
+          - icon: ''
+            label:
+              en_US: Filename
+              ja_JP: Filename
+              pt_BR: Nome do Arquivo
+              zh_Hans: 纯文件名
+            value: filename
+          - icon: ''
+            label:
+              en_US: Filename + Timestamp
+              ja_JP: Filename + Timestamp
+              pt_BR: Nome do Arquivo + Carimbo de Data/Hora
+              zh_Hans: 文件名+时间戳数字
+            value: filename_timestamp
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: no_subdirectory
+          form: llm
+          human_description:
+            en_US: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            ja_JP: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            pt_BR: 'Modo de estrutura de diretório para armazenar arquivos. ''no_subdirectory'': armazenar diretamente no diretório especificado; ''yyyy_mm_dd_hierarchy'': armazenar em hierarquia de data (ano/mês/dia); ''yyyy_mm_dd_combined'': armazenar em diretório de data combinada (yyyymmdd)'
+            zh_Hans: 存储文件的目录结构模式。'no_subdirectory'：直接存储在指定目录；'yyyy_mm_dd_hierarchy'：按日期层级存储（年/月/日）；'yyyy_mm_dd_combined'：按合并日期目录存储（年月日）
+          input_schema: null
+          label:
+            en_US: Parent Directory Mode
+            ja_JP: Parent Directory Mode
+            pt_BR: Modo de Diretório Pai
+            zh_Hans: 文件上级目录结构
+          llm_description: Directory structure mode for storing files
+          max: null
+          min: null
+          multiple: false
+          name: directory_mode
+          options:
+          - icon: ''
+            label:
+              en_US: No Subdirectory
+              ja_JP: No Subdirectory
+              pt_BR: Sem Subdiretório
+              zh_Hans: 无子目录
+            value: no_subdirectory
+          - icon: ''
+            label:
+              en_US: Year/Month/Day Hierarchy
+              ja_JP: Year/Month/Day Hierarchy
+              pt_BR: Hierarquia Ano/Mês/Dia
+              zh_Hans: 年月日层级子目录
+            value: yyyy_mm_dd_hierarchy
+          - icon: ''
+            label:
+              en_US: Combined Date Directory
+              ja_JP: Combined Date Directory
+              pt_BR: Diretório de Data Combinada
+              zh_Hans: 年月日一体子目录
+            value: yyyy_mm_dd_combined
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Whether to sign the URL (public access) (optional, no signature by default)
+            ja_JP: Whether to sign the URL (public access) (optional, no signature by default)
+            pt_BR: Se deve assinar a URL (acesso público) (opcional, sem assinatura por padrão)
+            zh_Hans: 是否对URL进行签名（公开访问）（可选，默认为不签名）
+          input_schema: null
+          label:
+            en_US: signed
+            ja_JP: signed
+            pt_BR: assinatura
+            zh_Hans: 签名
+          llm_description: Whether to sign the URL, if sign then the file can be public access (optional, no signature by default)
+          max: null
+          min: null
+          multiple: false
+          name: signed
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            ja_JP: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            pt_BR: Período de validade da assinatura, unidade de segundos (opcional, o padrão é 3600 segundos)
+            zh_Hans: 签名有效期，单位秒（可选，默认为3600秒）
+          input_schema: null
+          label:
+            en_US: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            ja_JP: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            pt_BR: Validade da assinatura
+            zh_Hans: 签名有效期(私有-非公共访问-完全账号权限控制：满足这三个条件设置才有效，单位秒)
+          llm_description: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+          max: null
+          min: null
+          multiple: false
+          name: sign_expired
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        params:
+          directory: ''
+          directory_mode: ''
+          file: ''
+          filename: ''
+          filename_mode: ''
+          sign_expired: ''
+          signed: ''
+        plugin_id: sawyer-shi/aliyun_oss
+        plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=78e26e672247e140affa3a3cecde8908b721f8da33aac703bda47a176234c955.png
+        provider_icon_dark: null
+        provider_id: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_name: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_show_name: 阿里云OSS云存储
+        provider_type: builtin
+        selected: false
+        title: 上传文件到OSS
+        tool_configurations: {}
+        tool_description: 上传本地文件到阿里云OSS并返回文件URL
+        tool_label: 上传文件到OSS
+        tool_name: upload_file
+        tool_node_version: '2'
+        tool_parameters:
+          directory:
+            type: mixed
+            value: uploads/images
+          directory_mode:
+            type: constant
+            value: yyyy_mm_dd_combined
+          file:
+            type: variable
+            value:
+            - '1795579000001'
+            - first_record
+          filename:
+            type: mixed
+            value: null
+          filename_mode:
+            type: constant
+            value: filename
+          sign_expired:
+            type: constant
+            value: 3600
+          signed:
+            type: variable
+            value:
+            - '1794364615979'
+            - signed_url
+        type: tool
+      height: 52
+      id: '1795576761035'
+      position:
+        x: 1368
+        y: 201.99999999999997
+      positionAbsolute:
+        x: 1368
+        y: 201.99999999999997
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            ja_JP: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            pt_BR: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            zh_Hans: Base64 编码的图片字符串，默认转为PNG格式，支持PNG格式（data:image/png;base64开头）及JPG格式（data:image/jpeg;base64开头）, 支持使用分隔符分割多个文件
+          input_schema: null
+          label:
+            en_US: Base64 encoded Text
+            ja_JP: Base64 encoded Text
+            pt_BR: Base64 encoded Text
+            zh_Hans: 已 Base64 编码的图片字符串
+          llm_description: A tool for decoding Base64-encoded text to image file
+          max: null
+          min: null
+          multiple: false
+          name: encoded_text
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Optional output filename(s), one per line.
+            ja_JP: Optional output filename(s), one per line.
+            pt_BR: Optional output filename(s), one per line.
+            zh_Hans: 每行一个，非必填。
+          input_schema: null
+          label:
+            en_US: Filename of the output file
+            ja_JP: Filename of the output file
+            pt_BR: Filename of the output file
+            zh_Hans: 输出文件名
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: output_filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: '
+
+
+            '
+          form: llm
+          human_description:
+            en_US: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple files sequentially
+            ja_JP: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple files sequentially
+            pt_BR: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple files sequentially
+            zh_Hans: 支持多段Base64编码文本，按分隔符拆分后依次解码为多个文件
+          input_schema: null
+          label:
+            en_US: Delimiter
+            ja_JP: Delimiter
+            pt_BR: Delimiter
+            zh_Hans: 分隔符
+          llm_description: A tool for decoding Base64-encoded text to file file
+          max: null
+          min: null
+          multiple: false
+          name: splitter_str
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        params:
+          encoded_text: ''
+          output_filename: ''
+          splitter_str: ''
+        plugin_id: bowenliang123/base64_codec
+        plugin_unique_identifier: bowenliang123/base64_codec:1.1.0@a55b4d8f09cbd85d2dd36631978f7fb0467170fa60eb6615ce58f850e0d35022
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=cebbda2083c25c484bb939ab05f656c605dfabd2f0ca9c42f767737052b4977a.png
+        provider_id: bowenliang123/base64_codec/base64_codec
+        provider_name: bowenliang123/base64_codec/base64_codec
+        provider_show_name: Base64 编码解码
+        provider_type: builtin
+        selected: false
+        title: Base64 ⮕ 图片文件
+        tool_configurations: {}
+        tool_description: 将 Base64 编码文本转为 图片文件
+        tool_label: Base64 ⮕ 图片文件
+        tool_name: base64_image_decoder
+        tool_node_version: '2'
+        tool_parameters:
+          encoded_text:
+            type: mixed
+            value: '{{#1795579000003.part_1#}}{{#1795579000003.part_2#}}{{#1795579000003.part_3#}}{{#1795579000003.part_4#}}{{#1795579000003.part_5#}}{{#1795579000003.part_6#}}{{#1795579000003.part_7#}}{{#1795579000003.part_8#}}{{#1795579000003.part_9#}}{{#1795579000003.part_10#}}'
+          output_filename:
+            type: mixed
+            value: '{{#1795579000003.suggested_filename#}}'
+          splitter_str:
+            type: constant
+            value: \n\n
+        type: tool
+      height: 52
+      id: '1795578291537'
+      position:
+        x: 684
+        y: 170.66666666666663
+      positionAbsolute:
+        x: 684
+        y: 170.66666666666663
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import base64\nimport io\nimport json\nimport re\nimport time\nimport urllib.parse\nimport uuid\n\nimport requests\n\n\nDOWNLOAD_HEADERS = {\n    \"User-Agent\": \"Mozilla/5.0 (compatible; DifyGrokImageGenerator/1.0)\",\n    \"Accept\": \"image/png,image/jpeg,image/webp,image/*;q=0.8\",\n}\n\n\ndef _parse_reference_urls(value):\n    urls = []\n    for raw in re.split(r\"[\\r\\n,;]+\", str(value or \"\")):\n        url = raw.strip()\n        if not url:\n            continue\n        parsed = urllib.parse.urlparse(url)\n        if parsed.scheme not in {\"http\", \"https\"} or not parsed.netloc:\n            raise ValueError(\"reference_image_urls contains an invalid URL: \" + url)\n        if url not in urls:\n            urls.append(url)\n    if len(urls) > 5:\n        raise ValueError(\"At most 5 reference images are supported by Grok image edit\")\n    return urls\n\n\ndef _detect_mime_from_bytes(data):\n    if data.startswith(b\"\\x89PNG\\r\\n\\x1a\\n\"):\n        return\
+          \ \"image/png\"\n    if data.startswith(b\"\\xff\\xd8\\xff\"):\n        return \"image/jpeg\"\n    if len(data) >= 12 and data[:4] == b\"RIFF\" and data[8:12] == b\"WEBP\":\n        return \"image/webp\"\n    return \"\"\n\n\ndef _to_png_or_jpeg_base64(raw_bytes, detected_mime=\"\"):\n    mime = detected_mime or _detect_mime_from_bytes(raw_bytes)\n    if mime == \"image/png\":\n        return base64.b64encode(raw_bytes).decode(\"utf-8\"), \"image/png\", \"png\"\n    if mime == \"image/jpeg\":\n        return base64.b64encode(raw_bytes).decode(\"utf-8\"), \"image/jpeg\", \"jpg\"\n    # Base64 codec plugin expects PNG or JPEG; convert WebP or other formats via PIL if available.\n    try:\n        from PIL import Image\n\n        img = Image.open(io.BytesIO(raw_bytes)).convert(\"RGB\")\n        buf = io.BytesIO()\n        img.save(buf, format=\"JPEG\", quality=92, optimize=True)\n        return base64.b64encode(buf.getvalue()).decode(\"utf-8\"), \"image/jpeg\", \"jpg\"\n    except\
+          \ Exception:\n        return base64.b64encode(raw_bytes).decode(\"utf-8\"), \"image/png\", \"png\"\n\n\ndef main(\n    prompt: str,\n    reference_image_urls: str,\n    aspect_ratio: str,\n    resolution: str,\n    include_text,\n    extra_requirements: str,\n    xai_api_key: str,\n    xai_base_url: str,\n    xai_model: str,\n) -> dict:\n    prompt = str(prompt or \"\").strip()\n    extra_requirements = str(extra_requirements or \"\").strip()\n    aspect_ratio = str(aspect_ratio or \"1:1\").strip()\n    resolution = str(resolution or \"1k\").strip().lower()\n    api_key = str(xai_api_key or \"\").strip()\n    base_url = str(xai_base_url or \"\").strip().rstrip(\"/\")\n    model = str(xai_model or \"\").strip()\n\n    if not prompt:\n        raise ValueError(\"prompt is required\")\n    if not api_key:\n        raise ValueError(\"XAI_API_KEY is empty\")\n    if not base_url:\n        raise ValueError(\"XAI_BASE_URL is empty\")\n    if not model:\n        raise ValueError(\"XAI_IMAGE_MODEL\
+          \ is empty\")\n\n    requirements = []\n    if extra_requirements:\n        requirements.append(\"Additional requirements: \" + extra_requirements)\n    if not bool(include_text):\n        requirements.append(\n            \"Do not render any text, letters, numbers, logos, watermarks, \"\n            \"UI labels, or readable typography.\"\n        )\n    final_prompt = prompt\n    if requirements:\n        final_prompt += \"\\n\\n\" + \"\\n\".join(requirements)\n\n    ref_urls = _parse_reference_urls(reference_image_urls)\n    if ref_urls:\n        endpoint = f\"{base_url}/images/edits\"\n        payload = {\n            \"model\": model,\n            \"prompt\": final_prompt,\n            \"aspect_ratio\": aspect_ratio,\n            \"resolution\": resolution,\n            \"response_format\": \"b64_json\",\n        }\n        if len(ref_urls) == 1:\n            payload[\"image\"] = {\"url\": ref_urls[0], \"type\": \"image_url\"}\n        else:\n            payload[\"images\"\
+          ] = [{\"url\": u, \"type\": \"image_url\"} for u in ref_urls]\n    else:\n        endpoint = f\"{base_url}/images/generations\"\n        payload = {\n            \"model\": model,\n            \"prompt\": final_prompt,\n            \"aspect_ratio\": aspect_ratio,\n            \"resolution\": resolution,\n            \"response_format\": \"b64_json\",\n        }\n\n    headers = {\n        \"Authorization\": f\"Bearer {api_key}\",\n        \"Content-Type\": \"application/json\",\n    }\n\n    last_error = None\n    response = None\n    for attempt in range(3):\n        response = requests.post(\n            endpoint,\n            json=payload,\n            headers=headers,\n            timeout=120,\n        )\n        if 200 <= response.status_code < 300:\n            break\n        last_error = f\"{response.status_code} {response.text[:800]}\"\n        if response.status_code not in {429, 500, 502, 503, 504}:\n            raise RuntimeError(\"Grok image request failed: \" + last_error)\n\
+          \        if attempt < 2:\n            time.sleep(2 ** attempt)\n    else:\n        raise RuntimeError(\"Grok image request failed after retries: \" + str(last_error))\n\n    try:\n        result = response.json()\n    except Exception as exc:\n        raise ValueError(\"Grok response is not valid JSON: \" + str(exc))\n\n    if result.get(\"error\"):\n        raise RuntimeError(\n            \"Grok image generation failed: \"\n            + json.dumps(result.get(\"error\"), ensure_ascii=False)[:1200]\n        )\n\n    data_items = result.get(\"data\") or []\n    if not isinstance(data_items, list) or not data_items or not isinstance(data_items[0], dict):\n        raise ValueError(\n            \"Grok response contains no image data. response=\"\n            + json.dumps(result, ensure_ascii=False)[:800]\n        )\n\n    first = data_items[0]\n    b64_value = str(first.get(\"b64_json\") or \"\").strip()\n    url_value = str(first.get(\"url\") or \"\").strip()\n\n    if b64_value:\n\
+          \        if b64_value.startswith(\"data:\") and \",\" in b64_value:\n            b64_value = b64_value.split(\",\", 1)[1]\n        b64_value = re.sub(r\"\\s+\", \"\", b64_value)\n        raw_bytes = base64.b64decode(b64_value)\n    elif url_value.startswith((\"http://\", \"https://\")):\n        img_resp = requests.get(url_value, headers=DOWNLOAD_HEADERS, timeout=60)\n        if not (200 <= img_resp.status_code < 300) or not img_resp.content:\n            raise RuntimeError(\n                f\"Failed to download generated Grok image ({img_resp.status_code})\"\n            )\n        raw_bytes = img_resp.content\n    else:\n        raise ValueError(\n            \"Grok response item missing both b64_json and url: \"\n            + json.dumps(first, ensure_ascii=False)[:500]\n        )\n\n    if not raw_bytes:\n        raise ValueError(\"Grok returned an empty image\")\n\n    image_base64, normalized_mime, extension = _to_png_or_jpeg_base64(raw_bytes)\n    full_data_url = f\"data:{normalized_mime};base64,{image_base64}\"\
+          \n    chunk_size = 380000\n    max_parts = 10\n\n    if len(full_data_url) > chunk_size * max_parts:\n        try:\n            from PIL import Image\n\n            img = Image.open(io.BytesIO(raw_bytes)).convert(\"RGB\")\n            buf = io.BytesIO()\n            img.save(buf, format=\"JPEG\", quality=88, optimize=True)\n            image_base64 = base64.b64encode(buf.getvalue()).decode(\"utf-8\")\n            normalized_mime = \"image/jpeg\"\n            extension = \"jpg\"\n            full_data_url = f\"data:{normalized_mime};base64,{image_base64}\"\n        except Exception:\n            pass\n\n    if len(full_data_url) > chunk_size * max_parts:\n        raise ValueError(\n            f\"Generated image is too large ({len(full_data_url)} chars, max {chunk_size * max_parts})\"\n        )\n\n    output = {\n        \"suggested_filename\": f\"grok_{uuid.uuid4().hex}.{extension}\",\n        \"provider_request_id\": str(\n            result.get(\"id\") or result.get(\"request_id\"\
+          ) or \"\"\n        ),\n    }\n    for i in range(max_parts):\n        start = i * chunk_size\n        end = start + chunk_size\n        output[f\"part_{i + 1}\"] = full_data_url[start:end] if start < len(full_data_url) else \"\"\n    return output\n"
+        code_language: python3
+        desc: 调用 xAI grok-imagine-image（文生图 / 参考图编辑），将 Base64 Data URL 分片输出以绕过 Dify 单变量 400,000 字符限制。
+        outputs:
+          part_1:
+            type: string
+            children: null
+          part_10:
+            type: string
+            children: null
+          part_2:
+            type: string
+            children: null
+          part_3:
+            type: string
+            children: null
+          part_4:
+            type: string
+            children: null
+          part_5:
+            type: string
+            children: null
+          part_6:
+            type: string
+            children: null
+          part_7:
+            type: string
+            children: null
+          part_8:
+            type: string
+            children: null
+          part_9:
+            type: string
+            children: null
+          provider_request_id:
+            type: string
+            children: null
+          suggested_filename:
+            type: string
+            children: null
+        selected: false
+        title: Grok 生图
+        type: code
+        variables:
+        - value_selector:
+          - '1794364615979'
+          - prompt
+          variable: prompt
+          value_type: string
+        - value_selector:
+          - '1794364615979'
+          - reference_image_urls
+          variable: reference_image_urls
+          value_type: string
+        - value_selector:
+          - '1794364615979'
+          - aspect_ratio
+          variable: aspect_ratio
+          value_type: string
+        - value_selector:
+          - '1794364615979'
+          - resolution
+          variable: resolution
+          value_type: string
+        - value_selector:
+          - '1794364615979'
+          - include_text
+          variable: include_text
+          value_type: boolean
+        - value_selector:
+          - '1794364615979'
+          - extra_requirements
+          variable: extra_requirements
+          value_type: string
+        - value_selector:
+          - env
+          - XAI_API_KEY
+          variable: xai_api_key
+          value_type: string
+        - value_selector:
+          - env
+          - XAI_BASE_URL
+          variable: xai_base_url
+          value_type: string
+        - value_selector:
+          - env
+          - XAI_IMAGE_MODEL
+          variable: xai_model
+          value_type: string
+      height: 112
+      id: '1795579000003'
+      position:
+        x: 342
+        y: 122
+      positionAbsolute:
+        x: 342
+        y: 122
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: Base64 插件会返回 files 数组，这里取第一张图片交给 OSS 插件。
+        extract_by:
+          enabled: true
+          serial: '1'
+        filter_by:
+          enabled: false
+        limit:
+          enabled: false
+          size: 10
+        order_by:
+          enabled: false
+        selected: false
+        title: 取生成图片文件
+        type: list-operator
+        var_type: array[file]
+        variable:
+        - '1795578291537'
+        - files
+      height: 136
+      id: '1795579000001'
+      position:
+        x: 1026
+        y: 137.33333333333331
+      positionAbsolute:
+        x: 1026
+        y: 137.33333333333331
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport urllib.parse\n\n\ndef _find_url(value):\n    if isinstance(value, dict):\n        for key in (\"file_url\", \"url\"):\n            candidate = value.get(key)\n            if isinstance(candidate, str) and candidate.startswith((\"http://\", \"https://\")):\n                return candidate\n        for nested in value.values():\n            found = _find_url(nested)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_url(item)\n            if found:\n                return found\n    return \"\"\n\n\ndef _find_key(value):\n    if isinstance(value, dict):\n        for key in (\"object_key\", \"path\", \"filename\"):\n            candidate = value.get(key)\n            if isinstance(candidate, str) and candidate:\n                return candidate\n        for nested in value.values():\n            found = _find_key(nested)\n            if found:\n                return\
+          \ found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_key(item)\n            if found:\n                return found\n    return \"\"\n\n\ndef main(oss_result) -> dict:\n    if isinstance(oss_result, str):\n        try:\n            result = json.loads(oss_result)\n        except Exception:\n            return {\n                \"success\": False,\n                \"image_url\": \"\",\n                \"object_key\": \"\",\n                \"message\": oss_result[:1000],\n            }\n    elif isinstance(oss_result, (dict, list)):\n        result = oss_result\n    else:\n        result = {}\n\n    image_url = _find_url(result)\n    object_key = _find_key(result)\n    if not object_key and image_url:\n        object_key = urllib.parse.unquote(\n            urllib.parse.urlparse(image_url).path.lstrip(\"/\")\n        )\n    success = bool(image_url)\n    return {\n        \"success\": success,\n        \"image_url\": image_url,\n   \
+          \     \"object_key\": object_key,\n        \"message\": \"success\" if success else \"OSS response contains no file URL\",\n    }"
+        code_language: python3
+        desc: 从 OSS 插件 JSON 返回中提取统一业务字段。
+        outputs:
+          image_url:
+            type: string
+          message:
+            type: string
+          object_key:
+            type: string
+          success:
+            type: boolean
+        selected: false
+        title: 标准化生图结果
+        type: code
+        variables:
+        - value_selector:
+          - '1795576761035'
+          - json
+          variable: oss_result
+      height: 96
+      id: '1795579000002'
+      position:
+        x: 1710
+        y: 188.66666666666663
+      positionAbsolute:
+        x: 1710
+        y: 188.66666666666663
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    viewport:
+      x: 319.3141958723056
+      y: 240.5430429915529
+      zoom: 0.8040888484979246
+  rag_pipeline_variables: []

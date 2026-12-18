@@ -1,0 +1,1741 @@
+app:
+  description: 图片多语种翻译（视觉结构识别 + Nano Banana 2 Lite 插件 + CTA 容器约束 + 阿里云 OSS + 精确尺寸裁切）
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  icon_type: emoji
+  mode: workflow
+  name: image_AI_translate_aifactory
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/gemini:0.9.16@bf6898c7c0808724ac91f8524795b2e1c64e70520f3ba25260c0b3f185839990
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: sawyer-shi/image_toolbox:0.0.1@06f0eec5ff2856570f35fa160014284c5b9cd7c4ebbfe3f6d8ae6dbade9023de
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: bowenliang123/base64_codec:1.1.0@a55b4d8f09cbd85d2dd36631978f7fb0467170fa60eb6615ce58f850e0d35022
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: code
+      id: 1776390350134-source-1776677342753-target
+      selected: false
+      source: '1776390350134'
+      sourceHandle: source
+      target: '1776677342753'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: 1776677342753-source-1776678208995-target
+      selected: false
+      source: '1776677342753'
+      sourceHandle: source
+      target: '1776678208995'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: http-request
+      id: 1776678208995-true-download_source_image-target
+      selected: false
+      source: '1776678208995'
+      sourceHandle: 'true'
+      target: download_source_image
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: llm
+      id: download_source_image-source-vision_extract_translate-target
+      selected: false
+      source: download_source_image
+      sourceHandle: source
+      target: vision_extract_translate
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: vision_extract_translate-source-build_translation_tasks-target
+      selected: false
+      source: vision_extract_translate
+      sourceHandle: source
+      target: build_translation_tasks
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: end
+      id: 1776678208995-false-unified_end_1_17_1-target
+      selected: false
+      source: '1776678208995'
+      sourceHandle: 'false'
+      target: unified_end_1_17_1
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: iteration
+        targetType: end
+      id: 1776678188415-source-unified_end_1_17_1-target
+      selected: false
+      source: '1776678188415'
+      sourceHandle: source
+      target: unified_end_1_17_1
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: iteration-start
+        targetType: code
+        iteration_id: '1776678188415'
+      id: 1776678188415start-source-unpack_task-target
+      selected: false
+      source: 1776678188415start
+      sourceHandle: source
+      target: unpack_task
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: code
+        targetType: tool
+        iteration_id: '1776678188415'
+      id: unpack_task-source-generate_translated_image-target
+      selected: false
+      source: unpack_task
+      sourceHandle: source
+      target: generate_translated_image
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+        iteration_id: '1776678188415'
+      id: generate_translated_image-source-parse_gen_result-target
+      selected: false
+      source: generate_translated_image
+      sourceHandle: source
+      target: parse_gen_result
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: list-operator
+        targetType: tool
+        iteration_id: '1776678188415'
+      id: first_generated_file-source-crop_to_source-target
+      selected: false
+      source: first_generated_file
+      sourceHandle: source
+      target: crop_to_source
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: tool
+        targetType: list-operator
+        iteration_id: '1776678188415'
+      id: crop_to_source-source-first_cropped_file-target
+      selected: false
+      source: crop_to_source
+      sourceHandle: source
+      target: first_cropped_file
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: list-operator
+        targetType: tool
+        iteration_id: '1776678188415'
+      id: first_cropped_file-source-upload_final_oss-target
+      selected: false
+      source: first_cropped_file
+      sourceHandle: source
+      target: upload_final_oss
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+        iteration_id: '1776678188415'
+      id: upload_final_oss-source-parse_cropped_url-target
+      selected: false
+      source: upload_final_oss
+      sourceHandle: source
+      target: parse_cropped_url
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+        iteration_id: '1776678188415'
+      id: parse_cropped_url-source-merge_final_url-target
+      selected: false
+      source: parse_cropped_url
+      sourceHandle: source
+      target: merge_final_url
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: code
+        iteration_id: '1776678188415'
+      id: merge_final_url-source-1776742041704-target
+      selected: false
+      source: merge_final_url
+      sourceHandle: source
+      target: '1776742041704'
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: code
+      id: build_translation_tasks-source-prepare_nano_reference-target
+      selected: false
+      source: build_translation_tasks
+      sourceHandle: source
+      target: prepare_nano_reference
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: iteration
+      id: prepare_nano_reference-source-1776678188415-target
+      selected: false
+      source: prepare_nano_reference
+      sourceHandle: source
+      target: '1776678188415'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1776678188415'
+        sourceType: code
+        targetType: tool
+      id: parse_gen_result-source-nano_base64_to_file-target
+      selected: false
+      source: parse_gen_result
+      sourceHandle: source
+      target: nano_base64_to_file
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1776678188415'
+        sourceType: tool
+        targetType: list-operator
+      id: nano_base64_to_file-source-first_generated_file-target
+      selected: false
+      source: nano_base64_to_file
+      sourceHandle: source
+      target: first_generated_file
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        selected: false
+        title: User Input
+        type: start
+        variables:
+        - allowed_file_extensions: []
+          allowed_file_types:
+          - image
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          default: ''
+          hint: ''
+          label: image
+          max_length: 1024
+          options: []
+          placeholder: ''
+          required: true
+          type: paragraph
+          variable: image
+        - allowed_file_extensions: []
+          allowed_file_types:
+          - custom
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          default: ''
+          hint: ''
+          label: language
+          max_length: 256
+          options: []
+          placeholder: ''
+          required: true
+          type: paragraph
+          variable: language
+      height: 135
+      id: '1776390350134'
+      position:
+        x: 0
+        y: 127.28333333333333
+      positionAbsolute:
+        x: 0
+        y: 127.28333333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import math\nimport re\nimport requests\n\n\n# =========================\n# Ratio Config (aligned with Nano Banana 2 Lite)\n# =========================\n\nRATIO_PRESETS = {\n    \"1:1\": 1 / 1,\n    \"16:9\": 16 / 9,\n    \"9:16\": 9 / 16,\n    \"21:9\": 21 / 9,\n    \"4:3\": 4 / 3,\n    \"3:2\": 3 / 2,\n    \"2:3\": 2 / 3,\n    \"4:5\": 4 / 5,\n    \"5:4\": 5 / 4,\n    \"3:4\": 3 / 4,\n}\n\nSIZE_ALIAS_MAP = {\n    \"1.91:1\": \"1200x628\",\n    \"1200x628\": \"1200x628\",\n    \"1200*628\": \"1200x628\",\n}\n\nSAFE_RATIOS = set(RATIO_PRESETS.keys())\nMAX_OUTPUT_EDGE = 8192\n\nLANG_NAMES = {\n    \"aa\": \"阿法尔语\", \"ab\": \"阿布哈兹语\", \"ae\": \"阿维斯陀语\", \"af\": \"南非荷兰语\",\n    \"ak\": \"阿坎语\", \"am\": \"阿姆哈拉语\", \"an\": \"阿拉贡语\", \"ar\": \"阿拉伯语\",\n    \"as\": \"阿萨姆语\", \"av\": \"阿瓦尔语\", \"ay\": \"艾马拉语\", \"az\": \"阿塞拜疆语\",\n    \"ba\": \"巴什基尔语\", \"be\": \"白俄罗斯语\", \"bg\": \"保加利亚语\", \"bh\": \"比哈尔语\",\n    \"bi\": \"比斯拉马语\", \"bm\": \"班巴拉语\", \"bn\": \"孟加拉语\", \"bo\": \"藏语\",\n    \"br\": \"布列塔尼语\", \"bs\": \"波斯尼亚语\", \"ca\": \"加泰罗尼亚语\", \"ce\": \"车臣语\",\n    \"ch\": \"查莫罗语\", \"co\": \"科西嘉语\", \"cr\": \"克里语\", \"cs\": \"捷克语\",\n    \"cu\": \"教会斯拉夫语\", \"cv\": \"楚瓦什语\", \"cy\": \"威尔士语\", \"da\": \"丹麦语\",\n    \"de\": \"德语\", \"dv\": \"迪维希语\", \"dz\": \"宗卡语\", \"ee\": \"埃维语\",\n    \"el\": \"希腊语\", \"en\": \"英语\", \"eo\": \"世界语\", \"es\": \"西班牙语\",\n    \"et\": \"爱沙尼亚语\", \"eu\": \"巴斯克语\", \"fa\": \"波斯语\", \"ff\": \"富拉语\",\n    \"fi\": \"芬兰语\", \"fil\": \"菲律宾语\", \"fj\": \"斐济语\", \"fo\": \"法罗语\",\n    \"fr\": \"法语\", \"fy\": \"西弗里斯兰语\", \"ga\": \"爱尔兰语\", \"gd\": \"苏格兰盖尔语\",\n    \"gl\": \"加利西亚语\", \"gn\": \"瓜拉尼语\", \"gu\": \"古吉拉特语\", \"gv\": \"马恩语\",\n    \"ha\": \"豪萨语\", \"he\": \"希伯来语\", \"hi\": \"印地语\", \"ho\": \"希里莫图语\",\n    \"hr\": \"克罗地亚语\", \"ht\": \"海地克里奥尔语\", \"hu\": \"匈牙利语\", \"hy\": \"亚美尼亚语\",\n    \"hz\": \"赫雷罗语\", \"ia\": \"国际语\", \"id\": \"印尼语\", \"ie\": \"国际语（西方国际语）\",\n    \"ig\": \"伊博语\", \"ii\": \"四川彝语\", \"ik\": \"依努皮克语\", \"io\": \"伊多语\",\n    \"is\": \"冰岛语\", \"it\": \"意大利语\", \"iu\": \"因纽特语\", \"iw\": \"希伯来语\",\n    \"ja\": \"日语\", \"jp\": \"日语\", \"jv\": \"爪哇语\", \"ka\": \"格鲁吉亚语\",\n    \"kg\": \"刚果语\", \"ki\": \"基库尤语\", \"kj\": \"宽亚玛语\", \"kk\": \"哈萨克语\",\n    \"kl\": \"格陵兰语\", \"km\": \"高棉语\", \"kn\": \"卡纳达语\", \"ko\": \"韩语\",\n    \"kr\": \"卡努里语\", \"ks\": \"克什米尔语\", \"ku\": \"库尔德语\", \"kv\": \"科米语\",\n    \"kw\": \"康沃尔语\", \"ky\": \"吉尔吉斯语\", \"la\": \"拉丁语\", \"lb\": \"卢森堡语\",\n    \"lg\": \"卢干达语\", \"li\": \"林堡语\", \"ln\": \"林加拉语\", \"lo\": \"老挝语\",\n    \"lt\": \"立陶宛语\", \"lu\": \"卢巴加丹加语\", \"lv\": \"拉脱维亚语\", \"mg\": \"马达加斯加语\",\n    \"mh\": \"马绍尔语\", \"mi\": \"毛利语\", \"mk\": \"马其顿语\", \"ml\": \"马拉雅拉姆语\",\n    \"mn\": \"蒙古语\", \"mr\": \"马拉地语\", \"ms\": \"马来语\", \"mt\": \"马耳他语\",\n    \"my\": \"缅甸语\", \"na\": \"瑙鲁语\", \"nb\": \"挪威语（博克马尔语）\", \"nd\": \"北恩德贝勒语\",\n    \"ne\": \"尼泊尔语\", \"ng\": \"恩东加语\", \"nl\": \"荷兰语\", \"nn\": \"挪威语（尼诺斯克语）\",\n    \"no\": \"挪威语\", \"nr\": \"南恩德贝勒语\", \"nv\": \"纳瓦霍语\", \"ny\": \"齐切瓦语\",\n    \"oc\": \"奥克语\", \"oj\": \"奥吉布瓦语\", \"om\": \"奥罗莫语\", \"or\": \"奥里亚语\",\n    \"os\": \"奥塞梯语\", \"pa\": \"旁遮普语（果鲁穆奇文）\", \"pa_arab\": \"旁遮普语（沙木基文）\",\n    \"pi\": \"巴利语\", \"pl\": \"波兰语\", \"ps\": \"普什图语\", \"pt\": \"葡萄牙语\",\n    \"qu\": \"克丘亚语\", \"rm\": \"罗曼什语\", \"rn\": \"基隆迪语\", \"ro\": \"罗马尼亚语\",\n    \"ru\": \"俄语\", \"rw\": \"卢旺达语\", \"sa\": \"梵语\", \"sc\": \"撒丁语\",\n    \"sd\": \"信德语\", \"se\": \"北萨米语\", \"sg\": \"桑戈语\", \"si\": \"僧伽罗语\",\n    \"sk\": \"斯洛伐克语\", \"sl\": \"斯洛文尼亚语\", \"sm\": \"萨摩亚语\", \"sn\": \"绍纳语\",\n    \"so\": \"索马里语\", \"sq\": \"阿尔巴尼亚语\", \"sr\": \"塞尔维亚语\", \"ss\": \"斯瓦蒂语\",\n    \"st\": \"南索托语\", \"su\": \"巽他语\", \"sv\": \"瑞典语\", \"sw\": \"斯瓦希里语\",\n    \"ta\": \"泰米尔语\", \"te\": \"泰卢固语\", \"tg\": \"塔吉克语\", \"th\": \"泰语\",\n    \"tk\": \"土库曼语\", \"tl\": \"他加禄语\", \"tn\": \"茨瓦纳语\", \"to\": \"汤加语\",\n    \"tr\": \"土耳其语\", \"ts\": \"聪加语\", \"tt\": \"鞑靼语\", \"tw\": \"特威语\",\n    \"ty\": \"塔希提语\", \"ug\": \"维吾尔语\", \"uk\": \"乌克兰语\", \"ur\": \"乌尔都语\",\n    \"uz\": \"乌兹别克语\", \"ve\": \"文达语\", \"vi\": \"越南语\", \"vo\": \"沃拉普克语\",\n    \"wa\": \"瓦隆语\", \"wo\": \"沃洛夫语\", \"xh\": \"科萨语\", \"yi\": \"意第绪语\",\n    \"yo\": \"约鲁巴语\", \"za\": \"壮语\", \"zh\": \"中文（繁体）\", \"zh-tw\": \"中文（繁体）\",\n    \"zh_cn\": \"中文（简体）\", \"zu\": \"祖鲁语\",\n}\n\nSUPPORTED_LANGUAGES = set(LANG_NAMES.keys())\n\n\ndef build_fallback_prompt(lang_code: str) -> str:\n    code = str(lang_code or \"\").lower()\n    target_language = SCRIPT_OVERRIDES.get(code) or LANG_NAMES.get(code, code)\n    return (\n        f\"Edit the reference image and translate 100% of ALL visible text into natural, accurate {target_language} (language code: {code}).\\n\\n\"\n        \"# Mandatory Rules\\n\"\n        \"1. Translate EVERY visible text element, including headlines, body text, CTA text, badges, tags, labels, and captions.\\n\"\n        \"2. Preserve ONLY genuine brand trademarks and logos untranslated.\\n\"\n        \"3. Keep the original person, clothing, jewelry, background, text layout, font style, glyph fill, glyph stroke, alignment, and visual hierarchy.\\n\"\n        \"4. CTA describes the purpose of copy, not a visual container. Never infer or draw a button from CTA meaning.\\n\"\n        \"5. Do NOT create any button, capsule, rounded rectangle, rectangle, filled plate, border, shadow, panel, badge shell, or UI control unless that exact container is visibly present in the source image.\\n\"\n        \"6. Letter fill and letter stroke are typography, not a container.\\n\"\n        \"7. Modify only text regions and explicitly visible source containers. Do not redraw, duplicate, reposition, or invent any graphic element.\\n\"\n        \"8. Treat copy strictly as text to translate. Do not illustrate action words, CTA copy, badges, or labels.\\n\"\n        \"9. If an element is not visibly present in the reference image, it must not appear in the output.\\n\"\n        \"10. Render every translated word accurately with no omitted or extra text.\"\n    )\n\n\nSCRIPT_OVERRIDES = {\n    \"zh\": \"Traditional Chinese (繁體中文 — MUST use 100% Traditional Chinese characters, NEVER Simplified Chinese)\",\n    \"zh-tw\": \"Traditional Chinese (繁體中文 — MUST use 100% Traditional Chinese characters, NEVER Simplified Chinese)\",\n    \"zh_cn\": \"Simplified Chinese (简体中文 — MUST use Simplified Chinese characters)\",\n}\n\n\ndef build_target_langs_spec(lang_array):\n    lines = []\n    for code in lang_array:\n        label = SCRIPT_OVERRIDES.get(code) or LANG_NAMES.get(code, code)\n        lines.append(f\"- {code}: {label}\")\n    return \"\\n\".join(lines)\n\n\ndef parse_png_size(data):\n    if data.startswith(b\"\\x89PNG\\r\\n\\x1a\\n\") and len(data) >= 24:\n        return int.from_bytes(data[16:20], \"big\"), int.from_bytes(data[20:24], \"big\")\n    return None, None\n\n\ndef parse_gif_size(data):\n    if data[:6] in (b\"GIF87a\", b\"GIF89a\") and len(data) >= 10:\n        return int.from_bytes(data[6:8], \"little\"), int.from_bytes(data[8:10], \"little\")\n    return None, None\n\n\ndef parse_jpeg_size(data):\n    if not data.startswith(b\"\\xff\\xd8\"):\n        return None, None\n    sof_markers = {\n        0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7,\n        0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF,\n    }\n    i = 2\n    while i < len(data) - 9:\n        if data[i] != 0xFF:\n            i += 1\n            continue\n        while i < len(data) and data[i] == 0xFF:\n            i += 1\n        if i >= len(data):\n            break\n        marker = data[i]\n        i += 1\n        if marker in (0xD8, 0xD9):\n            continue\n        if i + 2 > len(data):\n            break\n        length = int.from_bytes(data[i:i + 2], \"big\")\n        if length < 2:\n            break\n        if marker in sof_markers and i + 7 <= len(data):\n            height = int.from_bytes(data[i + 3:i + 5], \"big\")\n            width = int.from_bytes(data[i + 5:i + 7], \"big\")\n            return width, height\n        i += length\n    return None, None\n\n\ndef parse_webp_size(data):\n    if len(data) < 30 or data[:4] != b\"RIFF\" or data[8:12] != b\"WEBP\":\n        return None, None\n    offset = 12\n    while offset + 8 <= len(data):\n        chunk_type = data[offset:offset + 4]\n        chunk_size = int.from_bytes(data[offset + 4:offset + 8], \"little\")\n        payload = offset + 8\n        if payload + chunk_size > len(data):\n            break\n        if chunk_type == b\"VP8X\" and chunk_size >= 10:\n            w = int.from_bytes(data[payload + 4:payload + 7], \"little\") + 1\n            h = int.from_bytes(data[payload + 7:payload + 10], \"little\") + 1\n            return w, h\n        if chunk_type == b\"VP8L\" and chunk_size >= 5:\n            bits = int.from_bytes(data[payload + 1:payload + 5], \"little\")\n            return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1\n        if chunk_type == b\"VP8 \" and chunk_size >= 10 and data[payload + 3:payload + 6] == b\"\\x9d\\x01\\x2a\":\n            w = int.from_bytes(data[payload + 6:payload + 8], \"little\") & 0x3FFF\n            h = int.from_bytes(data[payload + 8:payload + 10], \"little\") & 0x3FFF\n            return w, h\n        offset = payload + chunk_size + (chunk_size & 1)\n    return None, None\n\n\ndef parse_image_size(data):\n    for parser in (parse_png_size, parse_jpeg_size, parse_gif_size, parse_webp_size):\n        w, h = parser(data)\n        if w and h:\n            return w, h\n    return None, None\n\n\ndef get_url_size_hint(url):\n    match = re.search(r\"(\\d{2,5})\\s*[xX*×]\\s*(\\d{2,5})\", url or \"\")\n    if match:\n        return int(match.group(1)), int(match.group(2))\n    return None, None\n\n\ndef get_image_size(url):\n    url = str(url or \"\").strip()\n    if not url.startswith((\"http://\", \"https://\")):\n        return None, None\n    # 注意：禁止请求 ?x-oss-process=image/info，忽略参数缓存的 CDN 会把 JSON 元数据缓存到原图 URL 上。\n    # 1. 优先读取前 64KB 文件头（Range 请求，避免整图下载）\n    headers = {\n        \"User-Agent\": \"Mozilla/5.0 (compatible; DifyImageTranslate/1.0)\",\n        \"Range\": \"bytes=0-65535\",\n    }\n    try:\n        resp = requests.get(url, headers=headers, timeout=10)\n        if resp.status_code in (200, 206):\n            w, h = parse_image_size(resp.content)\n            if w and h:\n                return w, h\n            # 2. 若 JPEG EXIF/ICC 头超过 64KB 且刚才仅返回了 206 分片，则兜底读取完整图片\n            if resp.status_code == 206:\n                full_resp = requests.get(\n                    url,\n                    headers={\"User-Agent\": headers[\"User-Agent\"]},\n                    timeout=15,\n                )\n                if full_resp.status_code == 200:\n                    w, h = parse_image_size(full_resp.content)\n                    if w and h:\n                        return w, h\n    except Exception:\n        pass\n    return get_url_size_hint(url)\n\n\ndef normalize_output_size(width, height):\n    try:\n        w = int(round(float(width)))\n        h = int(round(float(height)))\n    except (TypeError, ValueError):\n        return 0, 0\n    if w <= 0 or h <= 0:\n        return 0, 0\n    scale = min(1.0, MAX_OUTPUT_EDGE / max(w, h))\n    return max(1, round(w * scale)), max(1, round(h * scale))\n\n\ndef closest_supported_ratio(ratio):\n    return min(\n        RATIO_PRESETS,\n        key=lambda name: abs(math.log(RATIO_PRESETS[name] / ratio)),\n    )\n\n\ndef normalize_size_key(size_input):\n    return (\n        str(size_input or \"1:1\")\n        .strip()\n        .replace(\" \", \"\")\n        .lower()\n        .replace(\"*\", \"x\")\n        .replace(\"×\", \"x\")\n    )\n\n\ndef parse_dimensions(size_input):\n    match = re.fullmatch(r\"(\\d{1,6})x(\\d{1,6})\", normalize_size_key(size_input))\n    if not match:\n        return None, None\n    w, h = int(match.group(1)), int(match.group(2))\n    return (w, h) if (w > 0 and h > 0) else (None, None)\n\n\ndef normalize_input_size(size_input):\n    key = normalize_size_key(size_input)\n    w, h = parse_dimensions(key)\n    if w and h:\n        return f\"{w}x{h}\", closest_supported_ratio(w / h)\n    if key in SIZE_ALIAS_MAP:\n        return SIZE_ALIAS_MAP[key], closest_supported_ratio(1200 / 628)\n    if key in SAFE_RATIOS:\n        return key, key\n    return \"1:1\", \"1:1\"\n\n\ndef normalize_by_image(width, height, fallback_size):\n    w, h = normalize_output_size(width, height)\n    if w > 0 and h > 0:\n        return f\"{w}x{h}\", closest_supported_ratio(w / h), w, h\n    raw_size, safe_size = normalize_input_size(fallback_size)\n    return raw_size, safe_size, 0, 0\n\n\ndef parse_languages(lang_data):\n    if isinstance(lang_data, str):\n        parts = lang_data.replace(\"，\", \",\").split(\",\")\n        return [p.strip().lower() for p in parts if p.strip()]\n    if isinstance(lang_data, list):\n        return [str(p).strip().lower() for p in lang_data if str(p).strip()]\n    return []\n\n\ndef main(**kwargs):\n    img_data = (\n        kwargs.get(\"img_raw\")\n        or kwargs.get(\"image\")\n        or kwargs.get(\"img_field\")\n        or kwargs.get(\"image_url\")\n        or \"\"\n    )\n    if isinstance(img_data, dict):\n        image_url = img_data.get(\"url\") or img_data.get(\"remote_url\") or \"\"\n    else:\n        image_url = str(img_data or \"\").strip()\n\n    lang_data = (\n        kwargs.get(\"lang_raw\")\n        or kwargs.get(\"languages\")\n        or kwargs.get(\"language\")\n        or kwargs.get(\"lang\")\n        or \"\"\n    )\n    lang_array = parse_languages(lang_data)\n    unsupported = [lang for lang in lang_array if lang not in SUPPORTED_LANGUAGES]\n\n    fallback_size = kwargs.get(\"raw_size\") or kwargs.get(\"size\") or \"1:1\"\n    detected_w, detected_h = get_image_size(image_url)\n    raw_size, safe_size, target_w, target_h = normalize_by_image(\n        detected_w, detected_h, fallback_size\n    )\n\n    if unsupported or not lang_array or not image_url.startswith((\"http://\", \"https://\")):\n        err = (\n            \"Unsupported language: \" + \",\".join(unsupported)\n            if unsupported\n            else (\"Missing language\" if not lang_array else \"Invalid image URL\")\n        )\n        return {\n            \"detect\": \"0\",\n            \"error_msg\": err,\n            \"clean_langs\": [],\n            \"target_langs_spec\": \"\",\n            \"image_url\": image_url,\n            \"raw_size\": raw_size,\n            \"safe_size\": safe_size,\n            \"source_width\": target_w,\n            \"source_height\": target_h,\n            \"tasks\": [],\n        }\n\n    tasks = []\n    for lang in lang_array:\n        tasks.append({\n            \"lang\": lang,\n            \"image_url\": image_url,\n            \"raw_size\": raw_size,\n            \"safe_size\": safe_size,\n            \"source_width\": target_w,\n            \"source_height\": target_h,\n            \"prompt\": build_fallback_prompt(lang),\n        })\n\n    return {\n        \"detect\": \"1\",\n        \"error_msg\": \"\",\n        \"clean_langs\": lang_array,\n        \"target_langs_spec\": build_target_langs_spec(lang_array),\n        \"image_url\": image_url,\n        \"raw_size\": raw_size,\n        \"safe_size\": safe_size,\n        \"source_width\": target_w,\n        \"source_height\": target_h,\n        \"tasks\": tasks,\n    }\n"
+        code_language: python3
+        outputs:
+          clean_langs:
+            children: null
+            type: array[string]
+          detect:
+            children: null
+            type: string
+          error_msg:
+            children: null
+            type: string
+          image_url:
+            children: null
+            type: string
+          raw_size:
+            children: null
+            type: string
+          safe_size:
+            children: null
+            type: string
+          source_height:
+            children: null
+            type: number
+          source_width:
+            children: null
+            type: number
+          tasks:
+            children: null
+            type: array[object]
+          target_langs_spec:
+            children: null
+            type: string
+        selected: false
+        title: 图片处理参数预处理
+        type: code
+        variables:
+        - value_selector:
+          - '1776390350134'
+          - image
+          value_type: string
+          variable: img_raw
+        - value_selector:
+          - '1776390350134'
+          - language
+          value_type: string
+          variable: lang_raw
+      height: 52
+      id: '1776677342753'
+      position:
+        x: 342
+        y: 191.28333333333333
+      positionAbsolute:
+        x: 342
+        y: 191.28333333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: contains
+            id: ab327afd-42d8-4b18-a218-004a6574935b
+            value: '1'
+            varType: string
+            variable_selector:
+            - '1776677342753'
+            - detect
+          id: 'true'
+          logical_operator: and
+        selected: false
+        title: IF/ELSE 2
+        type: if-else
+      height: 124
+      id: '1776678208995'
+      position:
+        x: 684
+        y: 163.95
+      positionAbsolute:
+        x: 684
+        y: 163.95
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data: []
+          type: none
+        desc: 下载原图转为 Dify 文件对象，供前置视觉 LLM 高清识图提取全部文案与按钮文字。
+        headers: ''
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 2
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        ssl_verify: true
+        timeout:
+          connect: 10
+          max_connect_timeout: 60
+          max_read_timeout: 60
+          max_write_timeout: 60
+          read: 30
+          write: 10
+        title: 下载原图供识图
+        type: http-request
+        url: '{{#1776677342753.image_url#}}'
+        variables: []
+      height: 108
+      id: download_source_image
+      position:
+        x: 1026
+        y: 164
+      positionAbsolute:
+        x: 1026
+        y: 164
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 识别全部文字和真实视觉容器，区分 CTA 文案与按钮外壳，禁止把语义角色推断为底板或按钮。
+        model:
+          completion_params:
+            max_tokens: 8192
+            temperature: 0.1
+          mode: chat
+          name: gemini-3.5-flash-lite
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: vision-extract-structure-translate-system
+          role: system
+          text: "You are a precision OCR, source-image analyst, and multilingual ad localization engine.\n\nInspect the supplied image, extract every visible readable text block, identify whether a real visual container exists around each text block, and translate every translatable block into each requested target language.\n\n# 1. Exhaustive Text Extraction\n\nScan the image from top to bottom, left to right, edge to edge.\n\nExtract all visible text, including headlines, subheadlines, body copy, CTA text, badges, labels, captions, callouts, and genuine brand wordmarks. Do not omit text merely because it is short, small, stylized, outlined, or near an image edge.\n\nDo not extract decorative garment patterns, background patterns, screenshot controls, checkboxes, selection frames, dotted borders, image-card borders, trash or edit icons, or decorative lines and textures that contain no readable text.\n\n# 2. Text Role and Visual Container Are Separate\n\nThe role field describes what the text means or does. It does not describe its visual container.\n\nUse only these role values: headline, subheadline, body, cta_text, badge_text, label, caption, brand_logo, other_text.\n\nAlways use cta_text for call-to-action copy. Never use cta_button, button, button_text, rectangle, panel, or any container description as the role.\n\n# 3. Visual Container Rules\n\nA visual container is an actually visible enclosing design element around or behind the text.\n\nSet visual_container.present to true ONLY when the source image visibly contains at least one of these:\n- a bounded filled area surrounding the text\n- a closed or substantially closed outline surrounding the text\n- a capsule, rounded rectangle, rectangle, circle, badge plate, or other explicit container\n- a distinct shadow or panel that visibly separates the text from the underlying scene\n\nSet visual_container.present to false when none of those elements are visible.\n\nThe following are NOT visual containers:\n- fill inside individual letters\n- a stroke or outline around individual letters\n- normal anti-aliasing\n- text shadows drawn only around glyphs\n- clothing, jewelry, architecture, bokeh, or other scene decoration\n- the fact that the text performs a CTA function\n\nNever infer a visual container from role, wording, advertising convention, or what a button usually looks like elsewhere. Describe only what is visibly present. Do not describe what a downstream renderer might want to add.\n\n# 4. Region Description\n\nUse neutral spatial descriptions such as lower-center headline text, top-left small label, or bottom-center standalone text.\n\nDo not use the word button unless a visible button container actually exists. For isolated CTA lettering with no plate or enclosed border, use bottom-center standalone text.\n\n# 5. Translation Rules\n\nFor every block with translate=true, translate it into every requested target language using natural, idiomatic, grammatically correct language. Preserve intended meaning, numbers, meaningful punctuation, and deliberate source line breaks where reasonable. Do not add slogans, explanations, headings, labels, or extra copy.\n\nKeep CTA translations concise and natural. If text is already in the requested target language, preserve its complete properly spelled text. Set translate=false only for genuine company or brand trademarks and wordmarks.\n\n# 6. Required Output\n\nReturn STRICT valid JSON only, without markdown fences or commentary.\n\nRequired schema:\n{\n  \"source_blocks\": [\n    {\n      \"id\": \"B1\",\n      \"region\": \"neutral spatial description\",\n      \"role\": \"headline | subheadline | body | cta_text | badge_text | label | caption | brand_logo | other_text\",\n      \"original_text\": \"exact visible source text\",\n      \"translate\": true,\n      \"visual_container\": {\n        \"present\": false,\n        \"shape\": \"none\",\n        \"fill\": \"none\",\n        \"border\": \"none\"\n      }\n    }\n  ],\n  \"translations\": {\n    \"<lang_code>\": [\n      {\n        \"id\": \"B1\",\n        \"translated_text\": \"exact translated text\"\n      }\n    ]\n  }\n}\n\nWhen a container is visibly present, describe it accurately, for example present=true, shape=rounded_rectangle, fill=solid yellow, border=black outline. When no container is present, use none for shape, fill, and border.\n\nEvery source block with translate=true must have exactly one translation entry for every requested language. Return only the JSON object."
+        - id: vision-extract-structure-translate-user
+          role: user
+          text: 'Inspect the attached image and perform complete OCR plus visual-structure analysis.
+
+
+            Extract every visible readable text block and translate every translatable block into the target languages listed below.
+
+
+            Target languages:
+
+            {{#1776677342753.target_langs_spec#}}
+
+
+            For each source block:
+
+            1. Preserve the exact visible text, including intentional line breaks.
+
+            2. Classify its semantic role using a text-only role such as headline, body, or cta_text.
+
+            3. Describe its position with neutral spatial wording.
+
+            4. Separately report whether a real visual container exists in the source image.
+
+            5. Treat letter fill and letter stroke as typography, not as a container.
+
+            6. Do not infer a button, plate, pill, rectangle, border, or panel merely because the text is a CTA.
+
+            7. Include one translation entry for every requested target language.
+
+            8. Use the exact target language code as the key under translations.
+
+
+            Example: isolated CTA lettering with yellow letter fill and a black letter stroke, but no surrounding panel, must use role=cta_text, region=bottom-center standalone text, and visual_container={present:false,shape:none,fill:none,border:none}.
+
+
+            Return ONLY the strict JSON object required by the system prompt.'
+        selected: false
+        title: 视觉识图、结构识别与多语种翻译
+        type: llm
+        variables: []
+        vision:
+          configs:
+            detail: high
+            variable_selector:
+            - download_source_image
+            - files
+          enabled: true
+      height: 116
+      id: vision_extract_translate
+      position:
+        x: 1368
+        y: 164
+      positionAbsolute:
+        x: 1368
+        y: 164
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\n\n\nALLOWED_ROLES = {\n    \"headline\", \"subheadline\", \"body\", \"cta_text\", \"badge_text\",\n    \"label\", \"caption\", \"brand_logo\", \"other_text\",\n}\n\nROLE_ALIASES = {\n    \"cta\": \"cta_text\",\n    \"button\": \"cta_text\",\n    \"button_text\": \"cta_text\",\n    \"cta_button\": \"cta_text\",\n    \"subhead\": \"subheadline\",\n    \"badge\": \"badge_text\",\n    \"logo\": \"brand_logo\",\n    \"text\": \"other_text\",\n    \"other\": \"other_text\",\n}\n\n\ndef _extract_json_obj(raw_text: str):\n    text = str(raw_text or \"\").strip()\n    if not text:\n        return {}\n    fenced = re.search(r\"```(?:json)?\\s*([\\s\\S]*?)```\", text, re.IGNORECASE)\n    if fenced:\n        text = fenced.group(1).strip()\n    try:\n        obj = json.loads(text)\n        return obj if isinstance(obj, dict) else {}\n    except Exception:\n        pass\n    start = text.find(\"{\")\n    end = text.rfind(\"}\")\n    if start != -1 and end > start:\n        try:\n            obj = json.loads(text[start:end + 1])\n            return obj if isinstance(obj, dict) else {}\n        except Exception:\n            pass\n    return {}\n\n\ndef _build_lang_label_map(target_langs_spec: str):\n    mapping = {}\n    for line in str(target_langs_spec or \"\").splitlines():\n        match = re.match(r\"^\\s*-\\s*([A-Za-z0-9_-]+)\\s*:\\s*(.+?)\\s*$\", line)\n        if match:\n            mapping[match.group(1).strip().lower()] = match.group(2).strip()\n    return mapping\n\n\ndef _normalize_role(value) -> str:\n    role = re.sub(r\"[\\s-]+\", \"_\", str(value or \"\").strip().lower())\n    role = ROLE_ALIASES.get(role, role)\n    return role if role in ALLOWED_ROLES else \"other_text\"\n\n\ndef _is_true(value) -> bool:\n    if value is True:\n        return True\n    if isinstance(value, (int, float)):\n        return value == 1\n    return str(value or \"\").strip().lower() in {\"true\", \"yes\", \"1\"}\n\n\ndef _normalize_container(block: dict) -> dict:\n    raw = block.get(\"visual_container\")\n    if not isinstance(raw, dict):\n        return {\"present\": False, \"shape\": \"none\", \"fill\": \"none\", \"border\": \"none\"}\n    if not _is_true(raw.get(\"present\")):\n        return {\"present\": False, \"shape\": \"none\", \"fill\": \"none\", \"border\": \"none\"}\n\n    def text_value(key):\n        return str(raw.get(key) or \"unspecified\").strip() or \"unspecified\"\n\n    return {\n        \"present\": True,\n        \"shape\": text_value(\"shape\"),\n        \"fill\": text_value(\"fill\"),\n        \"border\": text_value(\"border\"),\n    }\n\n\ndef _normalize_region(value, container_present: bool) -> str:\n    region = re.sub(r\"\\s+\", \" \", str(value or \"visible text area\").strip())\n    if container_present:\n        return region\n    replacements = (\n        (r\"\\bCTA\\s+button\\s+text\\b\", \"CTA text\"),\n        (r\"\\bCTA\\s+button\\b\", \"CTA text\"),\n        (r\"\\bbutton\\s+text\\b\", \"text\"),\n        (r\"\\bbutton\\s+area\\b\", \"text area\"),\n        (r\"\\bbutton\\s+region\\b\", \"text region\"),\n        (r\"\\bbutton\\b\", \"text\"),\n    )\n    for pattern, replacement in replacements:\n        region = re.sub(pattern, replacement, region, flags=re.IGNORECASE)\n    return re.sub(r\"\\s+\", \" \", region).strip() or \"visible text area\"\n\n\ndef _container_instruction(container: dict) -> str:\n    if not container.get(\"present\"):\n        return (\n            \"   - Visual container: NONE.\\n\"\n            \"   - Render text glyphs only, preserving the original text color, glyph fill, glyph stroke, and natural text shadow.\\n\"\n            \"   - Do NOT create any surrounding button, plate, pill, capsule, rounded rectangle, rectangle, filled background, border, shadow, panel, badge shell, or UI control.\"\n        )\n    return (\n        \"   - Visual container: PRESENT.\\n\"\n        f\"   - Shape: {container.get('shape', 'unspecified')}.\\n\"\n        f\"   - Fill: {container.get('fill', 'unspecified')}.\\n\"\n        f\"   - Border: {container.get('border', 'unspecified')}.\\n\"\n        \"   - Reproduce only the exact visible source container and do not enlarge, restyle, duplicate, or create additional containers.\"\n    )\n\n\ndef _build_replacement_prompt(lang: str, lang_label: str, source_blocks, lang_translations, fallback_prompt: str) -> str:\n    if not isinstance(source_blocks, list) or not source_blocks:\n        return fallback_prompt\n\n    trans_by_id = {}\n    if isinstance(lang_translations, list):\n        for item in lang_translations:\n            if isinstance(item, dict):\n                bid = str(item.get(\"id\") or \"\").strip()\n                translated = str(item.get(\"translated_text\") or \"\").strip()\n                if bid and translated:\n                    trans_by_id[bid] = translated\n    elif isinstance(lang_translations, dict):\n        for bid, translated in lang_translations.items():\n            bid_text = str(bid or \"\").strip()\n            translated_text = str(translated or \"\").strip()\n            if bid_text and translated_text:\n                trans_by_id[bid_text] = translated_text\n\n    replace_lines = []\n    keep_lines = []\n    idx = 1\n\n    for block in source_blocks:\n        if not isinstance(block, dict):\n            continue\n        bid = str(block.get(\"id\") or f\"B{idx}\").strip()\n        original = str(block.get(\"original_text\") or \"\").strip()\n        if not original:\n            continue\n\n        container = _normalize_container(block)\n        role = _normalize_role(block.get(\"role\"))\n        region = _normalize_region(block.get(\"region\"), container[\"present\"])\n        should_translate = block.get(\"translate\", True)\n        container_text = _container_instruction(container)\n\n        if should_translate is False:\n            keep_lines.append(\n                f'- [{bid} | {role} | {region}] Keep unchanged exactly: \"{original}\"\\n'\n                f\"{container_text}\"\n            )\n            idx += 1\n            continue\n\n        translated = trans_by_id.get(bid, \"\")\n        if translated:\n            replace_lines.append(\n                f'{idx}. [{bid} | {role} | {region}]\\n'\n                f'   - Original text: \"{original}\"\\n'\n                f'   - Replace with exact text: \"{translated}\"\\n'\n                f\"{container_text}\"\n            )\n        else:\n            replace_lines.append(\n                f'{idx}. [{bid} | {role} | {region}]\\n'\n                f'   - Original text: \"{original}\"\\n'\n                f'   - Action: Translate accurately into {lang_label} ({lang}) and replace completely.\\n'\n                f\"{container_text}\"\n            )\n        idx += 1\n\n    if not replace_lines:\n        return fallback_prompt\n\n    parts = [\n        f\"Edit the reference image by replacing every listed source text item with its exact {lang_label} (language code: {lang}) translation.\",\n        \"\",\n        \"# Exact Text Replacement Table (MANDATORY - replace every item)\",\n        \"\\n\".join(replace_lines),\n    ]\n    if keep_lines:\n        parts.extend([\n            \"\",\n            \"# Keep Unchanged (Genuine Brand Logos Only)\",\n            \"\\n\".join(keep_lines),\n        ])\n\n    parts.extend([\n        \"\",\n        \"# Strict Text and Visual Rules\",\n        \"1. Replace 100% of the text items in the Exact Text Replacement Table. Leave no untranslated source text in any replaced item.\",\n        \"2. Render every word, character, diacritic, and punctuation mark exactly as written in 'Replace with exact text'. Do not omit words, add words, or produce garbled glyphs.\",\n        \"3. Role names such as cta_text, headline, badge_text, and label describe semantic copy function only. They must never cause you to draw a button, panel, badge shell, or UI element.\",\n        \"4. Reproduce a visual container only when the entry explicitly says 'Visual container: PRESENT'. If it says 'Visual container: NONE', render glyphs only and preserve the underlying source background.\",\n        \"5. Letter fill and letter stroke belong to typography. They are not a visual container and must not become a filled rectangle, pill, plate, or button.\",\n        \"6. Do not add a button, capsule, rounded rectangle, rectangle, filled plate, border, shadow, panel, badge shell, or any other UI control around CTA text when its container is NONE.\",\n        \"7. Preserve the original person, clothing, jewelry, background photo or illustration, colors, text alignment, font weight, font style, glyph fill, glyph stroke, and visual hierarchy.\",\n        \"8. Modify only listed text regions and explicitly specified existing containers. Every non-text region must remain visually identical to the reference image.\",\n        \"9. Do not redraw, duplicate, reposition, or invent any graphic element. An element not visibly present in the reference image must not appear.\",\n        \"10. Treat copy strictly as text to translate. Do not illustrate the meaning of action words, instructions, CTA copy, badges, or labels.\",\n        \"11. Slightly adjust font size or wrapping only when necessary to fit translated text in its original text area without clipping.\",\n        \"12. Do not add extra text, captions, labels, badges, banners, frames, or decorative elements.\",\n    ])\n    if lang in (\"zh\", \"zh-tw\"):\n        parts.append(\"13. Render ALL Chinese characters strictly in Traditional Chinese glyphs, never Simplified Chinese.\")\n    elif lang == \"zh_cn\":\n        parts.append(\"13. Render ALL Chinese characters strictly in Simplified Chinese glyphs.\")\n    return \"\\n\".join(parts)\n\n\ndef main(base_tasks=None, vision_output=\"\", target_langs_spec=\"\"):\n    tasks_in = base_tasks if isinstance(base_tasks, list) else []\n    parsed = _extract_json_obj(vision_output)\n    source_blocks = parsed.get(\"source_blocks\") if isinstance(parsed, dict) else []\n    translations = parsed.get(\"translations\") if isinstance(parsed, dict) else {}\n    if not isinstance(source_blocks, list):\n        source_blocks = []\n    if not isinstance(translations, dict):\n        translations = {}\n\n    translations_ci = {str(key).strip().lower(): value for key, value in translations.items()}\n    lang_labels = _build_lang_label_map(target_langs_spec)\n    out_tasks = []\n\n    for item in tasks_in:\n        if not isinstance(item, dict):\n            continue\n        lang = str(item.get(\"lang\") or \"\").strip().lower()\n        fallback_prompt = str(item.get(\"prompt\") or \"\")\n        prompt = _build_replacement_prompt(\n            lang=lang,\n            lang_label=lang_labels.get(lang, lang),\n            source_blocks=source_blocks,\n            lang_translations=translations_ci.get(lang),\n            fallback_prompt=fallback_prompt,\n        )\n        new_task = dict(item)\n        new_task[\"prompt\"] = prompt\n        out_tasks.append(new_task)\n\n    return {\n        \"tasks\": out_tasks,\n        \"extracted_block_count\": len(source_blocks),\n    }\n"
+        code_language: python3
+        desc: 解析 OCR 译文和 visual_container；仅当源图真实存在容器时才允许复现，CTA 不得被推断成按钮。
+        outputs:
+          extracted_block_count:
+            children: null
+            type: number
+          tasks:
+            children: null
+            type: array[object]
+        selected: false
+        title: 组装多语种生图任务
+        type: code
+        variables:
+        - value_selector:
+          - '1776677342753'
+          - tasks
+          value_type: array[object]
+          variable: base_tasks
+        - value_selector:
+          - vision_extract_translate
+          - text
+          value_type: string
+          variable: vision_output
+        - value_selector:
+          - '1776677342753'
+          - target_langs_spec
+          value_type: string
+          variable: target_langs_spec
+      height: 108
+      id: build_translation_tasks
+      position:
+        x: 1710
+        y: 164
+      positionAbsolute:
+        x: 1710
+        y: 164
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        selected: false
+        title: 准备 Nano Banana 2 Lite 参考图
+        type: code
+        code: "import base64\nimport io\nimport ssl\nimport urllib.parse\nimport urllib.request\n\n\nMAX_BASE64_CHARS = 280000\n\n\ndef _download(url):\n    request = urllib.request.Request(\n        url,\n        headers={\n            \"User-Agent\": (\n                \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) \"\n                \"AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36\"\n            ),\n            \"Accept\": \"image/avif,image/webp,image/apng,image/*,*/*;q=0.8\",\n        },\n    )\n    with urllib.request.urlopen(\n        request,\n        context=ssl._create_unverified_context(),\n        timeout=60,\n    ) as response:\n        return response.read(), str(response.headers.get(\"Content-Type\") or \"\")\n\n\ndef _mime(data, header):\n    if data.startswith(b\"\\x89PNG\\r\\n\\x1a\\n\"):\n        return \"image/png\"\n    if data.startswith(b\"\\xff\\xd8\\xff\"):\n        return \"image/jpeg\"\n    if data[:4] == b\"RIFF\" and data[8:12] == b\"WEBP\":\n        return \"image/webp\"\n    detected = header.split(\";\", 1)[0].strip().lower()\n    return detected if detected.startswith(\"image/\") else \"image/jpeg\"\n\n\ndef _compress(raw_bytes, source_url, mime_type):\n    raw_b64 = base64.b64encode(raw_bytes).decode(\"ascii\")\n    if len(raw_b64) <= MAX_BASE64_CHARS and mime_type in {\"image/jpeg\", \"image/png\", \"image/webp\"}:\n        return raw_b64, mime_type\n\n    try:\n        from PIL import Image, ImageOps\n\n        image = Image.open(io.BytesIO(raw_bytes))\n        if getattr(image, \"is_animated\", False):\n            image.seek(0)\n        try:\n            image = ImageOps.exif_transpose(image)\n        except Exception:\n            pass\n        if image.mode in {\"RGBA\", \"LA\", \"PA\"} or (image.mode == \"P\" and \"transparency\" in image.info):\n            rgba = image.convert(\"RGBA\")\n            background = Image.new(\"RGB\", rgba.size, (255, 255, 255))\n            background.paste(rgba, mask=rgba.split()[-1])\n            image = background\n        else:\n            image = image.convert(\"RGB\")\n\n        original_width, original_height = image.size\n        for max_edge in (1280, 1024, 896, 768, 640, 512):\n            current = image\n            if max(original_width, original_height) > max_edge:\n                scale = max_edge / float(max(original_width, original_height))\n                current = image.resize(\n                    (max(1, int(round(original_width * scale))), max(1, int(round(original_height * scale)))),\n                    Image.LANCZOS,\n                )\n            for quality in (85, 78, 70, 62, 55):\n                buffer = io.BytesIO()\n                current.save(buffer, format=\"JPEG\", quality=quality, optimize=True)\n                encoded = base64.b64encode(buffer.getvalue()).decode(\"ascii\")\n                if len(encoded) <= MAX_BASE64_CHARS:\n                    return encoded, \"image/jpeg\"\n    except Exception:\n        pass\n\n    if source_url.startswith((\"http://\", \"https://\")):\n        separator = \"&\" if \"?\" in source_url else \"?\"\n        for max_edge, quality in ((1024, 80), (800, 72), (640, 65), (512, 60)):\n            candidate = (\n                f\"{source_url}{separator}x-oss-process=\"\n                f\"image/resize,l_{max_edge},limit_1/format,jpg/quality,q_{quality}\"\n            )\n            try:\n                data, header = _download(candidate)\n                encoded = base64.b64encode(data).decode(\"ascii\")\n                if len(encoded) <= MAX_BASE64_CHARS:\n                    return encoded, _mime(data, header)\n            except Exception:\n                pass\n\n        quoted = urllib.parse.quote(source_url, safe=\"\")\n        for max_edge, quality in ((1024, 80), (800, 72), (640, 65), (512, 60)):\n            candidate = (\n                f\"https://wsrv.nl/?url={quoted}\"\n                f\"&w={max_edge}&h={max_edge}&fit=inside&output=jpg&q={quality}\"\n            )\n            try:\n                data, header = _download(candidate)\n                encoded = base64.b64encode(data).decode(\"ascii\")\n                if len(encoded) <= MAX_BASE64_CHARS:\n                    return encoded, _mime(data, header)\n            except Exception:\n                pass\n\n    raise RuntimeError(\"Reference image exceeds the Nano input limit after compression\")\n\n\ndef main(image_url=\"\"):\n    source_url = str(image_url or \"\").strip()\n    if not source_url.startswith((\"http://\", \"https://\")):\n        raise ValueError(\"A valid source image URL is required\")\n    raw_bytes, header = _download(source_url)\n    mime_type = _mime(raw_bytes, header)\n    image_base64, final_mime = _compress(raw_bytes, source_url, mime_type)\n    return {\n        \"image_base64\": image_base64,\n        \"mime_type\": final_mime,\n        \"source_url\": source_url,\n    }\n"
+        code_language: python3
+        desc: 下载并按插件输入上限压缩原图，生成一次跨语种复用的 Base64。
+        outputs:
+          image_base64:
+            children: null
+            type: string
+          mime_type:
+            children: null
+            type: string
+          source_url:
+            children: null
+            type: string
+        variables:
+        - value_selector:
+          - '1776677342753'
+          - image_url
+          value_type: string
+          variable: image_url
+      height: 108
+      id: prepare_nano_reference
+      position:
+        x: 1860
+        y: 35
+      positionAbsolute:
+        x: 1860
+        y: 35
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        error_handle_mode: terminated
+        flatten_output: true
+        height: 460
+        is_parallel: true
+        iterator_input_type: array[object]
+        iterator_selector:
+        - build_translation_tasks
+        - tasks
+        output_selector:
+        - '1776742041704'
+        - results
+        output_type: array[object]
+        parallel_nums: 2
+        selected: false
+        start_node_id: 1776678188415start
+        title: Iteration
+        type: iteration
+        width: 2780
+      height: 460
+      id: '1776678188415'
+      position:
+        x: 2052
+        y: 0
+      positionAbsolute:
+        x: 2052
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 2780
+      zIndex: 0
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: 1776678188415start
+      parentId: '1776678188415'
+      position:
+        x: 40
+        y: 170
+      positionAbsolute:
+        x: 2092
+        y: 170
+      selectable: false
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1001
+    - data:
+        code: "import json\n\n\ndef main(item=None, image_base64=\"\", mime_type=\"image/jpeg\"):\n    task = item if isinstance(item, dict) else {}\n    encoded = str(image_base64 or \"\").strip()\n    mime = str(mime_type or \"image/jpeg\").strip() or \"image/jpeg\"\n    if not encoded:\n        raise ValueError(\"Nano Banana 2 Lite reference image Base64 is missing\")\n\n    width = int(task.get(\"source_width\") or 0)\n    height = int(task.get(\"source_height\") or 0)\n    lang = str(task.get(\"lang\") or \"\")\n    prompt = str(task.get(\"prompt\") or \"\")\n    aspect_ratio = str(task.get(\"safe_size\") or \"1:1\")\n    contents = [{\n        \"role\": \"user\",\n        \"parts\": [\n            {\"text\": prompt},\n            {\"inlineData\": {\"mimeType\": mime, \"data\": encoded}},\n        ],\n    }]\n    generation_config = json.dumps({\n        \"responseModalities\": [\"IMAGE\"],\n        \"imageConfig\": {\n            \"aspectRatio\": aspect_ratio,\n            \"imageSize\": \"1K\",\n        },\n    }, ensure_ascii=False)\n    return {\n        \"lang\": lang,\n        \"image_url\": str(task.get(\"image_url\") or \"\"),\n        \"prompt\": prompt,\n        \"aspect_ratio\": aspect_ratio,\n        \"source_width\": width,\n        \"source_height\": height,\n        \"raw_size\": str(task.get(\"raw_size\") or \"1:1\"),\n        \"gemini_contents\": contents,\n        \"gemini_generation_config\": generation_config,\n        \"filename_base\": f\"nano_lite_{lang or 'image'}\",\n    }\n"
+        code_language: python3
+        desc: 组装 Nano Banana 2 Lite 的 contents、生成配置和输出文件名。
+        outputs:
+          aspect_ratio:
+            children: null
+            type: string
+          image_url:
+            children: null
+            type: string
+          lang:
+            children: null
+            type: string
+          prompt:
+            children: null
+            type: string
+          raw_size:
+            children: null
+            type: string
+          source_height:
+            children: null
+            type: number
+          source_width:
+            children: null
+            type: number
+          gemini_contents:
+            children: null
+            type: array[object]
+          gemini_generation_config:
+            children: null
+            type: string
+          filename_base:
+            children: null
+            type: string
+        selected: false
+        title: 拆包单语种参数
+        type: code
+        variables:
+        - value_selector:
+          - '1776678188415'
+          - item
+          value_type: object
+          variable: item
+        - value_selector:
+          - prepare_nano_reference
+          - image_base64
+          value_type: string
+          variable: image_base64
+        - value_selector:
+          - prepare_nano_reference
+          - mime_type
+          value_type: string
+          variable: mime_type
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1776678188415'
+      height: 88
+      id: unpack_task
+      parentId: '1776678188415'
+      position:
+        x: 140
+        y: 160
+      positionAbsolute:
+        x: 2192
+        y: 160
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 直接调用 Nano Banana 2 Lite 插件编辑参考图。
+        isInIteration: true
+        isInLoop: false
+        is_team_authorization: true
+        iteration_id: '1776678188415'
+        paramSchemas:
+        - auto_generate: null
+          default: gemini-3.1-flash-lite-image
+          form: llm
+          human_description:
+            en_US: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano Banana 2）。
+            ja_JP: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano Banana 2）。
+            pt_BR: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano Banana 2）。
+            zh_Hans: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano Banana 2）。
+          input_schema: null
+          label:
+            en_US: model
+            ja_JP: model
+            pt_BR: model
+            zh_Hans: model
+          llm_description: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano Banana 2）。
+          max: null
+          min: null
+          multiple: false
+          name: model
+          options: []
+          placeholder:
+            en_US: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano Banana 2）。
+            ja_JP: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano Banana 2）。
+            pt_BR: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano Banana 2）。
+            zh_Hans: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano Banana 2）。
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过 6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg", "data": "这里填图片的Base64编码"}}]}]。'
+            ja_JP: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过 6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg", "data": "这里填图片的Base64编码"}}]}]。'
+            pt_BR: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过 6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg", "data": "这里填图片的Base64编码"}}]}]。'
+            zh_Hans: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过 6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg", "data": "这里填图片的Base64编码"}}]}]。'
+          input_schema: null
+          label:
+            en_US: contents
+            ja_JP: contents
+            pt_BR: contents
+            zh_Hans: contents
+          llm_description: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过 6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg", "data": "这里填图片的Base64编码"}}]}]。'
+          max: null
+          min: null
+          multiple: false
+          name: contents
+          options: []
+          placeholder:
+            en_US: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过 6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg", "data": "这里填图片的Base64编码"}}]}]。'
+            ja_JP: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过 6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg", "data": "这里填图片的Base64编码"}}]}]。'
+            pt_BR: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过 6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg", "data": "这里填图片的Base64编码"}}]}]。'
+            zh_Hans: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过 6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg", "data": "这里填图片的Base64编码"}}]}]。'
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: array
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize": "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            ja_JP: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize": "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            pt_BR: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize": "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            zh_Hans: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize": "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+          input_schema: null
+          label:
+            en_US: generationConfig
+            ja_JP: generationConfig
+            pt_BR: generationConfig
+            zh_Hans: generationConfig
+          llm_description: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize": "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+          max: null
+          min: null
+          multiple: false
+          name: generationConfig
+          options: []
+          placeholder:
+            en_US: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize": "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            ja_JP: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize": "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            pt_BR: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize": "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            zh_Hans: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize": "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        params:
+          contents: ''
+          generationConfig: ''
+          model: ''
+        plugin_id: null
+        plugin_unique_identifier: null
+        provider_icon:
+          background: '#FEF7C3'
+          content: 🕵️
+        provider_id: 2a3d8f3f-1e3d-40b5-a1a2-83efa3c29881
+        provider_name: Gemini Nano Banana 2 Lite 图片生成
+        provider_show_name: Gemini Nano Banana 2 Lite 图片生成
+        provider_type: api
+        selected: false
+        title: Gemini Nano Banana 2 Lite 图生图
+        tool_configurations: {}
+        tool_description: 【图生图】传入 1 张参考图和一段修改说明，基于原图生成一张新图片。适合换背景、改风格、换材质、局部修改、保留人物或商品不变只改环境等。当有 1 张原图需要修改时使用本工具。
+        tool_label: image_to_image
+        tool_name: image_to_image
+        tool_node_version: '2'
+        tool_parameters:
+          contents:
+            type: variable
+            value:
+            - unpack_task
+            - gemini_contents
+          generationConfig:
+            type: mixed
+            value: '{{#unpack_task.gemini_generation_config#}}'
+          model:
+            type: mixed
+            value: gemini-3.1-flash-lite-image
+        type: tool
+      height: 88
+      id: generate_translated_image
+      parentId: '1776678188415'
+      position:
+        x: 440
+        y: 160
+      positionAbsolute:
+        x: 2492
+        y: 160
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        selected: false
+        title: 解析 Nano Banana 2 Lite 结果
+        type: code
+        code: "import base64\nimport io\nimport json\nimport re\nimport ssl\nimport urllib.parse\nimport urllib.request\nimport uuid\n\n\nCHUNK_SIZE = 360000\nMAX_PARTS = 10\n\n\ndef _find_image_payload(value):\n    if isinstance(value, dict):\n        inline = value.get(\"inlineData\") or value.get(\"inline_data\") or {}\n        if isinstance(inline, dict):\n            inline_data = inline.get(\"data\")\n            inline_mime = inline.get(\"mimeType\") or inline.get(\"mime_type\") or \"\"\n            if isinstance(inline_data, str) and len(inline_data) > 100:\n                return inline_data, str(inline_mime or \"image/png\")\n        data = (\n            value.get(\"b64_json\")\n            or value.get(\"image_base64\")\n            or value.get(\"base64\")\n            or value.get(\"data\")\n        )\n        mime = value.get(\"mimeType\") or value.get(\"mime_type\") or \"\"\n        if isinstance(data, str) and len(data) > 100 and (\n            data.startswith(\"data:image/\") or str(mime).startswith(\"image/\") or \"b64_json\" in value\n        ):\n            return data, str(mime or \"image/png\")\n        for nested in value.values():\n            found = _find_image_payload(nested)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_image_payload(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith(\"data:image/\") and \",\" in text:\n            header, encoded = text.split(\",\", 1)\n            match = re.match(r\"data:([^;]+)\", header)\n            return encoded, (match.group(1) if match else \"image/png\")\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_image_payload(json.loads(text))\n            except Exception:\n                pass\n        match = re.search(r'\"data\"\\s*:\\s*\"([A-Za-z0-9+/=\\s]{200,})\"', text)\n        if match:\n            mime_match = re.search(r'\"mimeType\"\\s*:\\s*\"(image/[^\"]+)\"', text)\n            return match.group(1), (mime_match.group(1) if mime_match else \"image/png\")\n    return None\n\n\ndef _find_url(value):\n    if isinstance(value, dict):\n        for key in (\"url\", \"remote_url\", \"file_url\", \"image_url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"http://\", \"https://\")):\n                return item.strip()\n        for key, item in value.items():\n            if key in (\"error\", \"message\", \"detail\"):\n                continue\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")) and \" \" not in text:\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_url(json.loads(text))\n            except Exception:\n                pass\n    return \"\"\n\n\ndef _download_as_b64(url):\n    quoted = urllib.parse.quote(url, safe=\"\")\n    candidates = [\n        url,\n        f\"https://wsrv.nl/?url={quoted}&output=jpg&q=92\",\n    ]\n    errors = []\n    for candidate in candidates:\n        try:\n            request = urllib.request.Request(\n                candidate,\n                headers={\n                    \"User-Agent\": (\n                        \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) \"\n                        \"AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36\"\n                    ),\n                    \"Accept\": \"image/avif,image/webp,image/apng,image/*,*/*;q=0.8\",\n                },\n            )\n            with urllib.request.urlopen(\n                request,\n                context=ssl._create_unverified_context(),\n                timeout=90,\n            ) as response:\n                data = response.read()\n                content_type = str(response.headers.get(\"Content-Type\") or \"\").split(\";\", 1)[0].lower()\n            is_image = (\n                data.startswith(b\"\\x89PNG\\r\\n\\x1a\\n\")\n                or data.startswith(b\"\\xff\\xd8\\xff\")\n                or (data[:4] == b\"RIFF\" and data[8:12] == b\"WEBP\")\n            )\n            if data and is_image:\n                return base64.b64encode(data).decode(\"ascii\"), content_type or \"image/jpeg\"\n            errors.append(f\"{candidate}: non-image response\")\n        except Exception as exc:\n            errors.append(f\"{candidate}: {exc}\")\n    raise RuntimeError(\"Nano image URL download failed: \" + \" | \".join(errors))\n\n\ndef _detect_base64_mime(image_b64):\n    try:\n        header = base64.b64decode(image_b64[:256])\n    except Exception:\n        return \"\"\n    if header.startswith(b\"\\x89PNG\\r\\n\\x1a\\n\"):\n        return \"image/png\"\n    if header.startswith(b\"\\xff\\xd8\\xff\"):\n        return \"image/jpeg\"\n    if header[:4] == b\"RIFF\" and header[8:12] == b\"WEBP\":\n        return \"image/webp\"\n    return \"\"\n\n\ndef main(raw_json=None, raw_text=\"\", filename_base=\"nano_lite\"):\n    payload = _find_image_payload(raw_json) or _find_image_payload(raw_text)\n    source_url = \"\"\n    if payload:\n        image_b64, mime_type = payload\n    else:\n        source_url = _find_url(raw_json) or _find_url(raw_text)\n        if not source_url:\n            snippet = str(raw_text or raw_json or \"\")[:300]\n            raise RuntimeError(f\"Nano returned neither inlineData nor URL: {snippet}\")\n        image_b64, mime_type = _download_as_b64(source_url)\n\n    if image_b64.startswith(\"data:\") and \",\" in image_b64:\n        header, image_b64 = image_b64.split(\",\", 1)\n        match = re.match(r\"data:([^;]+)\", header)\n        if match:\n            mime_type = match.group(1)\n    image_b64 = re.sub(r\"\\s+\", \"\", image_b64)\n    if not image_b64:\n        raise RuntimeError(\"Nano returned empty image data\")\n    detected_mime = _detect_base64_mime(image_b64)\n    if detected_mime:\n        mime_type = detected_mime\n\n    mime_lower = str(mime_type or \"image/png\").lower()\n    if \"jpeg\" in mime_lower or \"jpg\" in mime_lower:\n        normalized_mime = \"image/jpeg\"\n        extension = \"jpg\"\n    else:\n        normalized_mime = \"image/png\"\n        extension = \"png\"\n\n    data_url = f\"data:{normalized_mime};base64,{image_b64}\"\n    if len(data_url) > CHUNK_SIZE * MAX_PARTS:\n        try:\n            from PIL import Image\n\n            image = Image.open(io.BytesIO(base64.b64decode(image_b64))).convert(\"RGB\")\n            buffer = io.BytesIO()\n            image.save(buffer, format=\"JPEG\", quality=88, optimize=True)\n            image_b64 = base64.b64encode(buffer.getvalue()).decode(\"ascii\")\n            normalized_mime = \"image/jpeg\"\n            extension = \"jpg\"\n            data_url = f\"data:{normalized_mime};base64,{image_b64}\"\n        except Exception:\n            pass\n    if len(data_url) > CHUNK_SIZE * MAX_PARTS:\n        raise RuntimeError(f\"Nano output is too large: {len(data_url)} chars\")\n\n    base = str(filename_base or \"nano_lite\").strip() or \"nano_lite\"\n    output = {\n        \"gen_error\": \"\",\n        \"image_url\": source_url,\n        \"suggested_filename\": f\"nano_lite_{uuid.uuid4().hex}.{extension}\",\n    }\n    for index in range(MAX_PARTS):\n        start = index * CHUNK_SIZE\n        end = start + CHUNK_SIZE\n        output[f\"part_{index + 1}\"] = data_url[start:end] if start < len(data_url) else \"\"\n    return output\n"
+        code_language: python3
+        desc: 解析 Nano 插件返回的 inlineData，并按 Dify 字符串上限分片。
+        outputs:
+          image_url:
+            children: null
+            type: string
+          suggested_filename:
+            children: null
+            type: string
+          part_1:
+            children: null
+            type: string
+          part_2:
+            children: null
+            type: string
+          part_3:
+            children: null
+            type: string
+          part_4:
+            children: null
+            type: string
+          part_5:
+            children: null
+            type: string
+          part_6:
+            children: null
+            type: string
+          part_7:
+            children: null
+            type: string
+          part_8:
+            children: null
+            type: string
+          part_9:
+            children: null
+            type: string
+          part_10:
+            children: null
+            type: string
+          gen_error:
+            children: null
+            type: string
+        variables:
+        - value_selector:
+          - generate_translated_image
+          - json
+          value_type: array[object]
+          variable: raw_json
+        - value_selector:
+          - generate_translated_image
+          - text
+          value_type: string
+          variable: raw_text
+        - value_selector:
+          - unpack_task
+          - filename_base
+          value_type: string
+          variable: filename_base
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1776678188415'
+      height: 88
+      id: parse_gen_result
+      parentId: '1776678188415'
+      position:
+        x: 740
+        y: 160
+      positionAbsolute:
+        x: 2792
+        y: 160
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        selected: false
+        title: Nano 2 Base64 转图片文件
+        type: tool
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            ja_JP: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            pt_BR: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            zh_Hans: Base64 编码的图片字符串，默认转为PNG格式，支持PNG格式（data:image/png;base64开头）及JPG格式（data:image/jpeg;base64开头）, 支持使用分隔符分割多个文件
+          input_schema: null
+          label:
+            en_US: Base64 encoded Text
+            ja_JP: Base64 encoded Text
+            pt_BR: Base64 encoded Text
+            zh_Hans: 已 Base64 编码的图片字符串
+          llm_description: A tool for decoding Base64-encoded text to image file
+          max: null
+          min: null
+          multiple: false
+          name: encoded_text
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Optional output filename(s), one per line.
+            ja_JP: Optional output filename(s), one per line.
+            pt_BR: Optional output filename(s), one per line.
+            zh_Hans: 每行一个，非必填。
+          input_schema: null
+          label:
+            en_US: Filename of the output file
+            ja_JP: Filename of the output file
+            pt_BR: Filename of the output file
+            zh_Hans: 输出文件名
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: output_filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: '
+
+
+            '
+          form: llm
+          human_description:
+            en_US: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple files sequentially
+            ja_JP: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple files sequentially
+            pt_BR: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple files sequentially
+            zh_Hans: 支持多段Base64编码文本，按分隔符拆分后依次解码为多个文件
+          input_schema: null
+          label:
+            en_US: Delimiter
+            ja_JP: Delimiter
+            pt_BR: Delimiter
+            zh_Hans: 分隔符
+          llm_description: A tool for decoding Base64-encoded text to file file
+          max: null
+          min: null
+          multiple: false
+          name: splitter_str
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        params:
+          encoded_text: ''
+          output_filename: ''
+          splitter_str: ''
+        plugin_id: bowenliang123/base64_codec
+        plugin_unique_identifier: bowenliang123/base64_codec:1.1.0@a55b4d8f09cbd85d2dd36631978f7fb0467170fa60eb6615ce58f850e0d35022
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=cebbda2083c25c484bb939ab05f656c605dfabd2f0ca9c42f767737052b4977a.png
+        provider_id: bowenliang123/base64_codec/base64_codec
+        provider_name: bowenliang123/base64_codec/base64_codec
+        provider_show_name: Base64 编码解码
+        provider_type: builtin
+        tool_configurations: {}
+        tool_description: 将 Base64 编码文本转为 图片文件
+        tool_label: Base64 ⮕ 图片文件
+        tool_name: base64_image_decoder
+        tool_node_version: '2'
+        tool_parameters:
+          encoded_text:
+            type: mixed
+            value: '{{#parse_gen_result.part_1#}}{{#parse_gen_result.part_2#}}{{#parse_gen_result.part_3#}}{{#parse_gen_result.part_4#}}{{#parse_gen_result.part_5#}}{{#parse_gen_result.part_6#}}{{#parse_gen_result.part_7#}}{{#parse_gen_result.part_8#}}{{#parse_gen_result.part_9#}}{{#parse_gen_result.part_10#}}'
+          output_filename:
+            type: mixed
+            value: '{{#parse_gen_result.suggested_filename#}}'
+          splitter_str:
+            type: constant
+            value: '
+
+
+              '
+        desc: 将 Nano Banana 2 Lite 返回的分片 Base64 还原为 Dify 文件。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1776678188415'
+      height: 88
+      id: nano_base64_to_file
+      parentId: '1776678188415'
+      position:
+        x: 1040
+        y: 50
+      positionAbsolute:
+        x: 3092
+        y: 50
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 取下载结果中的第一张图片文件。
+        extract_by:
+          enabled: true
+          serial: '1'
+        filter_by:
+          enabled: false
+        limit:
+          enabled: false
+          size: 10
+        order_by:
+          enabled: false
+        selected: false
+        title: 取 Nano 生成文件
+        type: list-operator
+        var_type: array[file]
+        variable:
+        - nano_base64_to_file
+        - files
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1776678188415'
+      height: 88
+      id: first_generated_file
+      parentId: '1776678188415'
+      position:
+        x: 1590
+        y: 50
+      positionAbsolute:
+        x: 3642
+        y: 50
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 180
+      zIndex: 1001
+    - data:
+        selected: false
+        type: tool
+        title: 按原图尺寸精确裁切
+        desc: 将生图结果按原图真实像素宽高裁切对齐（如 1200x628）。
+        provider_id: sawyer-shi/image_toolbox/image_toolbox
+        provider_name: sawyer-shi/image_toolbox/image_toolbox
+        provider_type: builtin
+        plugin_id: sawyer-shi/image_toolbox
+        plugin_unique_identifier: sawyer-shi/image_toolbox:0.0.1@06f0eec5ff2856570f35fa160014284c5b9cd7c4ebbfe3f6d8ae6dbade9023de
+        tool_node_version: '2'
+        tool_name: image_resize_crop
+        tool_label: 图片裁剪调整
+        tool_description: 使用裁剪策略将图片调整为指定宽高。
+        tool_configurations: {}
+        tool_parameters:
+          custom_height:
+            type: variable
+            value:
+            - unpack_task
+            - source_height
+          custom_width:
+            type: variable
+            value:
+            - unpack_task
+            - source_width
+          image_file:
+            type: variable
+            value:
+            - first_generated_file
+            - first_record
+          preset_size:
+            type: constant
+            value: none
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1776678188415'
+      height: 88
+      id: crop_to_source
+      parentId: '1776678188415'
+      position:
+        x: 1810
+        y: 50
+      positionAbsolute:
+        x: 3862
+        y: 50
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 取裁切结果中的第一张图片文件。
+        extract_by:
+          enabled: true
+          serial: '1'
+        filter_by:
+          enabled: false
+        limit:
+          enabled: false
+          size: 10
+        order_by:
+          enabled: false
+        selected: false
+        title: 取裁切首文件
+        type: list-operator
+        var_type: array[file]
+        variable:
+        - crop_to_source
+        - files
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1776678188415'
+      height: 88
+      id: first_cropped_file
+      parentId: '1776678188415'
+      position:
+        x: 2060
+        y: 50
+      positionAbsolute:
+        x: 4112
+        y: 50
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 180
+      zIndex: 1001
+    - data:
+        selected: false
+        is_team_authorization: true
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The file to upload
+            ja_JP: The file to upload
+            pt_BR: O arquivo a ser enviado
+            zh_Hans: 要上传的文件
+          input_schema: null
+          label:
+            en_US: File
+            ja_JP: File
+            pt_BR: Arquivo
+            zh_Hans: 文件
+          llm_description: The file to upload
+          max: null
+          min: null
+          multiple: false
+          name: file
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The first-level directory name under the bucket
+            ja_JP: The first-level directory name under the bucket
+            pt_BR: O diretório de primeiro nível sob o bucket
+            zh_Hans: Bucket下的一级目录名称
+          input_schema: null
+          label:
+            en_US: Directory
+            ja_JP: Directory
+            pt_BR: Diretório
+            zh_Hans: 一级目录（例如：test）
+          llm_description: The first-level directory name under the bucket
+          max: null
+          min: null
+          multiple: false
+          name: directory
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            ja_JP: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            pt_BR: O nome do arquivo a ser usado ao armazenar o arquivo no OSS (opcional, o padrão é o nome original do arquivo carregado)
+            zh_Hans: 在OSS中存储文件时使用的文件名（可选，默认为用户上传的原始文件名）
+          input_schema: null
+          label:
+            en_US: File Name
+            ja_JP: File Name
+            pt_BR: Nome do Arquivo
+            zh_Hans: 文件名
+          llm_description: The filename to use when storing the file in OSS, optional, default is the original filename of the uploaded file
+          max: null
+          min: null
+          multiple: false
+          name: filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: filename
+          form: llm
+          human_description:
+            en_US: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            ja_JP: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            pt_BR: 'A forma de compor o nome do arquivo armazenado no OSS. ''filename'': usar o nome original do arquivo; ''filename_timestamp'': usar o nome original do arquivo mais carimbo de data/hora'
+            zh_Hans: 存储在OSS上的文件名组成方式。'filename'：使用原始文件名；'filename_timestamp'：使用原始文件名加上时间戳
+          input_schema: null
+          label:
+            en_US: Filename Mode
+            ja_JP: Filename Mode
+            pt_BR: Modo de Nome do Arquivo
+            zh_Hans: 文件名组成
+          llm_description: The way to compose the filename stored in OSS
+          max: null
+          min: null
+          multiple: false
+          name: filename_mode
+          options:
+          - icon: ''
+            label:
+              en_US: Filename
+              ja_JP: Filename
+              pt_BR: Nome do Arquivo
+              zh_Hans: 纯文件名
+            value: filename
+          - icon: ''
+            label:
+              en_US: Filename + Timestamp
+              ja_JP: Filename + Timestamp
+              pt_BR: Nome do Arquivo + Carimbo de Data/Hora
+              zh_Hans: 文件名+时间戳数字
+            value: filename_timestamp
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: no_subdirectory
+          form: llm
+          human_description:
+            en_US: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            ja_JP: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            pt_BR: 'Modo de estrutura de diretório para armazenar arquivos. ''no_subdirectory'': armazenar diretamente no diretório especificado; ''yyyy_mm_dd_hierarchy'': armazenar em hierarquia de data (ano/mês/dia); ''yyyy_mm_dd_combined'': armazenar em diretório de data combinada (yyyymmdd)'
+            zh_Hans: 存储文件的目录结构模式。'no_subdirectory'：直接存储在指定目录；'yyyy_mm_dd_hierarchy'：按日期层级存储（年/月/日）；'yyyy_mm_dd_combined'：按合并日期目录存储（年月日）
+          input_schema: null
+          label:
+            en_US: Parent Directory Mode
+            ja_JP: Parent Directory Mode
+            pt_BR: Modo de Diretório Pai
+            zh_Hans: 文件上级目录结构
+          llm_description: Directory structure mode for storing files
+          max: null
+          min: null
+          multiple: false
+          name: directory_mode
+          options:
+          - icon: ''
+            label:
+              en_US: No Subdirectory
+              ja_JP: No Subdirectory
+              pt_BR: Sem Subdiretório
+              zh_Hans: 无子目录
+            value: no_subdirectory
+          - icon: ''
+            label:
+              en_US: Year/Month/Day Hierarchy
+              ja_JP: Year/Month/Day Hierarchy
+              pt_BR: Hierarquia Ano/Mês/Dia
+              zh_Hans: 年月日层级子目录
+            value: yyyy_mm_dd_hierarchy
+          - icon: ''
+            label:
+              en_US: Combined Date Directory
+              ja_JP: Combined Date Directory
+              pt_BR: Diretório de Data Combinada
+              zh_Hans: 年月日一体子目录
+            value: yyyy_mm_dd_combined
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Whether to sign the URL (public access) (optional, no signature by default)
+            ja_JP: Whether to sign the URL (public access) (optional, no signature by default)
+            pt_BR: Se deve assinar a URL (acesso público) (opcional, sem assinatura por padrão)
+            zh_Hans: 是否对URL进行签名（公开访问）（可选，默认为不签名）
+          input_schema: null
+          label:
+            en_US: signed
+            ja_JP: signed
+            pt_BR: assinatura
+            zh_Hans: 签名
+          llm_description: Whether to sign the URL, if sign then the file can be public access (optional, no signature by default)
+          max: null
+          min: null
+          multiple: false
+          name: signed
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            ja_JP: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            pt_BR: Período de validade da assinatura, unidade de segundos (opcional, o padrão é 3600 segundos)
+            zh_Hans: 签名有效期，单位秒（可选，默认为3600秒）
+          input_schema: null
+          label:
+            en_US: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            ja_JP: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            pt_BR: Validade da assinatura
+            zh_Hans: 签名有效期(私有-非公共访问-完全账号权限控制：满足这三个条件设置才有效，单位秒)
+          llm_description: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+          max: null
+          min: null
+          multiple: false
+          name: sign_expired
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        params:
+          directory: ''
+          directory_mode: ''
+          file: ''
+          filename: ''
+          filename_mode: ''
+          sign_expired: ''
+          signed: ''
+        plugin_id: sawyer-shi/aliyun_oss
+        plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=78e26e672247e140affa3a3cecde8908b721f8da33aac703bda47a176234c955.png
+        provider_icon_dark: null
+        provider_id: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_name: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_show_name: 阿里云OSS云存储
+        provider_type: builtin
+        title: 上传最终成品到OSS
+        tool_configurations: {}
+        tool_description: 上传本地文件到阿里云OSS并返回文件URL
+        tool_label: 上传文件到OSS
+        tool_name: upload_file
+        tool_node_version: '2'
+        tool_parameters:
+          directory:
+            type: constant
+            value: quiz/upload
+          directory_mode:
+            type: constant
+            value: no_subdirectory
+          file:
+            type: variable
+            value:
+            - first_cropped_file
+            - first_record
+          filename:
+            type: mixed
+            value: '{{#parse_gen_result.suggested_filename#}}'
+          filename_mode:
+            type: constant
+            value: filename
+          sign_expired:
+            type: constant
+            value: 3600
+          signed:
+            type: constant
+            value: false
+        type: tool
+        isInIteration: true
+        desc: 通过阿里云 OSS 插件上传裁切后的最终翻译成品图。
+        isInLoop: false
+        iteration_id: '1776678188415'
+      height: 88
+      id: upload_final_oss
+      parentId: '1776678188415'
+      position:
+        x: 2280
+        y: 50
+      positionAbsolute:
+        x: 4332
+        y: 50
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\n\n\ndef _find_url(value):\n    if isinstance(value, dict):\n        for key in (\"file_url\", \"image_url\", \"url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"http://\", \"https://\")):\n                return item.strip()\n        for item in value.values():\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")):\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_url(json.loads(text))\n            except Exception:\n                return \"\"\n    return \"\"\n\n\ndef main(oss_json=None, oss_text=\"\"):\n    return {\"final_url\": _find_url(oss_json) or _find_url(oss_text)}\n"
+        code_language: python3
+        desc: 提取最终 OSS 成品 URL。
+        outputs:
+          final_url:
+            children: null
+            type: string
+        selected: false
+        title: 提取裁切成品URL
+        type: code
+        variables:
+        - value_selector:
+          - upload_final_oss
+          - json
+          value_type: array[object]
+          variable: oss_json
+        - value_selector:
+          - upload_final_oss
+          - text
+          value_type: string
+          variable: oss_text
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1776678188415'
+      height: 88
+      id: parse_cropped_url
+      parentId: '1776678188415'
+      position:
+        x: 1810
+        y: 250
+      positionAbsolute:
+        x: 3862
+        y: 250
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 汇聚裁切上传后的成品 URL 与直出 URL。
+        output_type: string
+        selected: false
+        title: 合并最终图片URL
+        type: variable-aggregator
+        variables:
+        - - parse_cropped_url
+          - final_url
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1776678188415'
+      height: 88
+      id: merge_final_url
+      parentId: '1776678188415'
+      position:
+        x: 2150
+        y: 250
+      positionAbsolute:
+        x: 4202
+        y: 250
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import uuid\n\n\ndef main(input=None, final_url=\"\", generation_error=\"\"):\n    \"\"\"保持旧版返回字段结构，兼容直接出图模式。\"\"\"\n    task = input if isinstance(input, dict) else {}\n    valid_url = isinstance(final_url, str) and final_url.startswith((\"https://\", \"http://\"))\n    success = valid_url and not generation_error\n    return {\n        \"results\": {\n            \"lang\": task.get(\"lang\", \"\"),\n            \"final_image_url\": final_url if success else \"\",\n            \"error\": \"\" if success else (generation_error or \"GENERATION_FAILED\"),\n            \"trace_id\": str(uuid.uuid4()),\n            \"qa_status\": \"not_checked\" if success else \"error\",\n            \"attempts\": 1,\n            \"qa_report\": \"{}\",\n        }\n    }\n"
+        code_language: python3
+        desc: 保持与原工作流完全一致的输出契约。
+        outputs:
+          results:
+            children: null
+            type: object
+        selected: false
+        title: 图片生成参数标准化
+        type: code
+        variables:
+        - value_selector:
+          - merge_final_url
+          - output
+          value_type: string
+          variable: final_url
+        - value_selector:
+          - '1776678188415'
+          - item
+          value_type: object
+          variable: input
+        - value_selector:
+          - parse_gen_result
+          - gen_error
+          value_type: string
+          variable: generation_error
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1776678188415'
+      height: 88
+      id: '1776742041704'
+      parentId: '1776678188415'
+      position:
+        x: 2460
+        y: 250
+      positionAbsolute:
+        x: 4512
+        y: 250
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: ''
+        outputs:
+        - value_selector:
+          - '1776678188415'
+          - output
+          value_type: array[object]
+          variable: results
+        selected: false
+        title: 统一输出
+        type: end
+      height: 88
+      id: unified_end_1_17_1
+      position:
+        x: 4946
+        y: 230
+      positionAbsolute:
+        x: 4946
+        y: 230
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    viewport:
+      x: -130.67275943419781
+      y: 105.54833063115387
+      zoom: 0.7000000000000001
+  rag_pipeline_variables: []

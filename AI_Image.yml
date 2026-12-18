@@ -1,0 +1,1880 @@
+app:
+  description: Seedream 5.0 Flash 图文生图（模板复刻）
+  icon: 🎨
+  icon_background: '#E7F5EF'
+  icon_type: emoji
+  mode: workflow
+  name: AI_Image
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .WEBP
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: true
+      number_limits: 2
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: code
+        targetType: if-else
+      id: preprocess-source-valid_if-target
+      source: preprocess
+      sourceHandle: source
+      target: valid_if
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: tool
+      id: valid_if-valid-seedream-target
+      source: valid_if
+      sourceHandle: valid
+      target: seedream
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: code
+      id: valid_if-false-finalize-target
+      source: valid_if
+      sourceHandle: 'false'
+      target: finalize
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: code
+        targetType: end
+      id: finalize-source-end-target
+      source: finalize
+      sourceHandle: source
+      target: end
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - id: seedream-source-extract_seedream-target
+      source: seedream
+      sourceHandle: source
+      target: extract_seedream
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: tool
+        targetType: code
+    - id: extract_seedream-source-seedream_ok_if-target
+      source: extract_seedream
+      sourceHandle: source
+      target: seedream_ok_if
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: code
+        targetType: if-else
+    - id: seedream_ok_if-ok-download_seedream-target
+      source: seedream_ok_if
+      sourceHandle: ok
+      target: download_seedream
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: http-request
+    - id: download_seedream-source-first_seedream_file-target
+      source: download_seedream
+      sourceHandle: source
+      target: first_seedream_file
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: http-request
+        targetType: list-operator
+    - id: first_seedream_file-source-upload_oss-target
+      source: first_seedream_file
+      sourceHandle: source
+      target: upload_oss
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: list-operator
+        targetType: tool
+    - id: upload_oss-source-finalize-target
+      source: upload_oss
+      sourceHandle: source
+      target: finalize
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: tool
+        targetType: code
+    - id: seedream_ok_if-false-finalize-target
+      source: seedream_ok_if
+      sourceHandle: 'false'
+      target: finalize
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: code
+    - id: start-source-upload_style_oss-target
+      source: start
+      sourceHandle: source
+      target: upload_style_oss
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: start
+        targetType: tool
+    - id: start-source-upload_product_oss-target
+      source: start
+      sourceHandle: source
+      target: upload_product_oss
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: start
+        targetType: tool
+    - id: upload_style_oss-source-preprocess-target
+      source: upload_style_oss
+      sourceHandle: source
+      target: preprocess
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: tool
+        targetType: code
+    - id: upload_product_oss-source-preprocess-target
+      source: upload_product_oss
+      sourceHandle: source
+      target: preprocess
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: tool
+        targetType: code
+    nodes:
+    - id: start
+      type: custom
+      position:
+        x: 40
+        y: 180
+      positionAbsolute:
+        x: 40
+        y: 180
+      width: 260
+      height: 240
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      data:
+        selected: false
+        type: start
+        title: 开始
+        desc: 接收画幅比例、产品底图文件、风格参考图文件与可选替换文案。
+        variables:
+        - variable: output_geometry
+          label: output_geometry
+          type: text-input
+          required: true
+        - variable: product_image
+          label: product_image
+          type: file
+          required: true
+          allowed_file_extensions: []
+          allowed_file_types:
+          - image
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          hide: false
+        - variable: style_image
+          label: style_image
+          type: file
+          required: true
+          allowed_file_extensions: []
+          allowed_file_types:
+          - image
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          hide: false
+        - variable: slogans
+          label: slogans
+          type: paragraph
+          required: false
+    - data:
+        type: code
+        title: 参数标准化与提示词构建
+        desc: 复用源工作流两套提示词，并按画幅动态生成本次 Seedream 参数。
+        code_language: python3
+        code: "import json\nimport re\n\nPROMPT_WITH_SLOGANS = \"\"\"根据两张图片生成广告图。\n\n图1：风格参考图（提取文字视觉风格、排版层级、文本框/底板卡片与按钮样式）。\n图2：产品底图（作为最终广告图的完整基础画面）。\n\n生成要求：\n1. 完整保留图2的主体、产品、车辆、人物、背景与整体构图，不重绘、不裁切主体。\n2. 将图2中的广告文案替换为以下新文字（严格逐字拼写、不漏字、不新增无关文字、不混入其他语种乱码）：\n“{{slogans}}”\n3. 文字视觉风格（字体、字重、颜色、渐变、描边、阴影、外发光）及文字底框/色条/按钮样式参考图1。\n4. {{layout_rule}}\n5. 安全边距（严格遵守）：所有文字（尤其是顶部金额/大标题和底部副标题/按钮）与画布上、下、左、右四边均保持至少 6%–8% 的安全边距，绝不贴边、不被画布边缘削切或截断，确保每个字符清晰完整、高可读性。\"\"\"\n\nPROMPT_WITHOUT_SLOGANS = \"\"\"根据两张图片生成广告图。\n\n图1：文字与排版模板参考图（仅提取其中的全部广告文字与配套 UI 元素，如文字底框、半透明/纯色底卡、色条、圆角按钮胶囊等；严禁复制图1的实景背景、场景或主体物体）。\n图2：产品底图（作为最终广告图的完整基础画面，保持图2的主体、车辆、产品、背景与构图稳定不变）。\n\n生成要求：\n1. 完整提取图1中的全部文字内容，严格原文逐字复现：保持原语种、原数字与货币符号（如 $ 符号与数字必须完整清晰）、原大小写、原标点与层级结构，绝不漏字、不重复文字、不改写、不翻译、不混入任何中文或无关乱码字符。\n2. 完整保留图1的字体风格、字重、配色、渐变、粗描边、阴影、外发光，以及文字配套的底框/白色卡片/CTA 按钮胶囊样式，使文字在复杂背景上依然高对比、易读。\n3. {{layout_rule}}\n4. 安全边距（严格遵守）：所有文字（尤其是顶部金额/主标题和底部说明文字/按钮）距离画布上、下、左、右四边均保持至少 6%–8% 的安全留白，绝不贴边、不被边缘削切或截断。\"\"\"\n\nWIDE_LAYOUT_RULE = (\n    \"跨画幅宽图排版适配（目标画幅 {{geometry}}）：\"\
+          \n    \"切勿照搬竖图或方图的超大字号，必须将整组文字与 UI 按宽横图比例适当缩小，\"\n    \"紧凑排布在图2上方天空或一侧空旷留白区域，尽量避免大面积遮挡图2核心主体（如车身/车头）；\"\n    \"若图1包含底部按钮或小字栏，则等比缩小置于底部安全区内，保持整体画面协调、主体清晰可见。\"\n)\n\nDEFAULT_LAYOUT_RULE = (\n    \"版面排版适配（目标画幅 {{geometry}}）：\"\n    \"按目标画幅比例合理缩放文字与 UI 尺寸，参考图1的上下/区块版位布局，\"\n    \"优先落在图2开阔区域，保证主体完整清晰且文字与底图自然融合。\"\n)\n\nWIDE_GEOMETRIES = {\"1.91:1\", \"16:9\", \"21:9\", \"3:2\"}\n\nGEOMETRY_SIZES = {\n    \"1:1\": \"2048x2048\",\n    \"3:4\": \"1728x2304\",\n    \"21:9\": \"3024x1296\",\n    \"16:9\": \"2560x1440\",\n    \"3:2\": \"2496x1664\",\n    \"4:3\": \"2304x1728\",\n    \"2:3\": \"1664x2496\",\n    \"9:16\": \"1440x2560\",\n    \"1.91:1\": \"2400x1256\",\n    \"4:5\": \"1920x2400\",\n}\n\n\ndef _find_url(value) -> str:\n    if isinstance(value, dict):\n        for key in (\"url\", \"remote_url\", \"file_url\", \"image_url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"http://\", \"https://\")):\n                return item.strip()\n\
+          \        for item in value.values():\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")):\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_url(json.loads(text))\n            except (TypeError, ValueError, json.JSONDecodeError):\n                return \"\"\n    return \"\"\n\n\ndef main(output_geometry, product_oss_json, product_oss_text, style_oss_json, style_oss_text, slogans) -> dict:\n    geometry = re.sub(\n        r\"\\s+\",\n        \"\",\n        str(output_geometry or \"\").strip().replace(\"：\", \":\").replace(\"×\", \"x\"),\n    )\n    product_url = _find_url(product_oss_json) or _find_url(product_oss_text)\n\
+          \    style_url = _find_url(style_oss_json) or _find_url(style_oss_text)\n    slogans_text = str(slogans or \"\").strip()\n\n    errors = []\n    if geometry not in GEOMETRY_SIZES:\n        errors.append(\n            f\"Unsupported output_geometry '{output_geometry}'. Supported: \"\n            + \", \".join(GEOMETRY_SIZES)\n        )\n    if not product_url:\n        errors.append(\"Failed to obtain the public URL for product_image\")\n    if not style_url:\n        errors.append(\"Failed to obtain the public URL for style_image\")\n\n    valid = not errors\n    layout_tpl = WIDE_LAYOUT_RULE if geometry in WIDE_GEOMETRIES else DEFAULT_LAYOUT_RULE\n    layout_rule = layout_tpl.replace(\"{{geometry}}\", geometry or \"1:1\")\n\n    if slogans_text:\n        prompt = (\n            PROMPT_WITH_SLOGANS\n            .replace(\"{{slogans}}\", slogans_text)\n            .replace(\"{{layout_rule}}\", layout_rule)\n        )\n    else:\n        prompt = PROMPT_WITHOUT_SLOGANS.replace(\"\
+          {{layout_rule}}\", layout_rule)\n\n    return {\n        \"input_valid\": valid,\n        \"generation_prompt\": prompt,\n        \"images\": [style_url, product_url] if valid else [],\n        \"output_size\": GEOMETRY_SIZES.get(geometry, \"\"),\n        \"input_error\": \"; \".join(errors),\n    }\n"
+        variables:
+        - variable: output_geometry
+          value_selector:
+          - start
+          - output_geometry
+          value_type: string
+        - variable: product_oss_json
+          value_selector:
+          - upload_product_oss
+          - json
+          value_type: array[object]
+        - variable: product_oss_text
+          value_selector:
+          - upload_product_oss
+          - text
+          value_type: string
+        - variable: style_oss_json
+          value_selector:
+          - upload_style_oss
+          - json
+          value_type: array[object]
+        - variable: style_oss_text
+          value_selector:
+          - upload_style_oss
+          - text
+          value_type: string
+        - variable: slogans
+          value_selector:
+          - start
+          - slogans
+          value_type: string
+        outputs:
+          input_valid:
+            type: boolean
+          generation_prompt:
+            type: string
+          images:
+            type: array[string]
+          output_size:
+            type: string
+          input_error:
+            type: string
+        selected: false
+      height: 220
+      id: preprocess
+      position:
+        x: 700
+        y: 180
+      positionAbsolute:
+        x: 700
+        y: 180
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 280
+      zIndex: 0
+    - data:
+        type: if-else
+        title: 校验输入
+        desc: 画幅与参考图 URL 合法时进入唯一的 Seedream 节点。
+        logical_operator: and
+        cases:
+        - case_id: valid
+          id: valid
+          logical_operator: and
+          conditions:
+          - id: input_valid
+            variable_selector:
+            - preprocess
+            - input_valid
+            comparison_operator: is
+            value: 'true'
+            varType: boolean
+        selected: false
+      height: 132
+      id: valid_if
+      position:
+        x: 1060
+        y: 180
+      positionAbsolute:
+        x: 1060
+        y: 180
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 280
+      zIndex: 0
+    - data:
+        is_team_authorization: true
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: doubao-seedream-5-5-261028
+          form: llm
+          human_description:
+            en_US: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint ID。
+            ja_JP: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint ID。
+            pt_BR: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint ID。
+            zh_Hans: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint ID。
+          input_schema: null
+          label:
+            en_US: model
+            ja_JP: model
+            pt_BR: model
+            zh_Hans: model
+          llm_description: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint ID。
+          max: null
+          min: null
+          multiple: false
+          name: model
+          options: []
+          placeholder:
+            en_US: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint ID。
+            ja_JP: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint ID。
+            pt_BR: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint ID。
+            zh_Hans: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint ID。
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 【必填】融合指令提示词。用「图1」「图2」等指代输入图片，明确说明融合方式与保留要素。 中文不超过 300 字，英文不超过 600 词。
+            ja_JP: 【必填】融合指令提示词。用「图1」「图2」等指代输入图片，明确说明融合方式与保留要素。 中文不超过 300 字，英文不超过 600 词。
+            pt_BR: 【必填】融合指令提示词。用「图1」「图2」等指代输入图片，明确说明融合方式与保留要素。 中文不超过 300 字，英文不超过 600 词。
+            zh_Hans: 【必填】融合指令提示词。用「图1」「图2」等指代输入图片，明确说明融合方式与保留要素。 中文不超过 300 字，英文不超过 600 词。
+          input_schema: null
+          label:
+            en_US: prompt
+            ja_JP: prompt
+            pt_BR: prompt
+            zh_Hans: prompt
+          llm_description: 【必填】融合指令提示词。用「图1」「图2」等指代输入图片，明确说明融合方式与保留要素。 中文不超过 300 字，英文不超过 600 词。
+          max: null
+          min: null
+          multiple: false
+          name: prompt
+          options: []
+          placeholder:
+            en_US: 【必填】融合指令提示词。用「图1」「图2」等指代输入图片，明确说明融合方式与保留要素。 中文不超过 300 字，英文不超过 600 词。
+            ja_JP: 【必填】融合指令提示词。用「图1」「图2」等指代输入图片，明确说明融合方式与保留要素。 中文不超过 300 字，英文不超过 600 词。
+            pt_BR: 【必填】融合指令提示词。用「图1」「图2」等指代输入图片，明确说明融合方式与保留要素。 中文不超过 300 字，英文不超过 600 词。
+            zh_Hans: 【必填】融合指令提示词。用「图1」「图2」等指代输入图片，明确说明融合方式与保留要素。 中文不超过 300 字，英文不超过 600 词。
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 【必填】参考图片数组，需传 2-10 个元素，按输入顺序对应提示词中的「图1」「图2」。 元素为可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif； 宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+            ja_JP: 【必填】参考图片数组，需传 2-10 个元素，按输入顺序对应提示词中的「图1」「图2」。 元素为可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif； 宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+            pt_BR: 【必填】参考图片数组，需传 2-10 个元素，按输入顺序对应提示词中的「图1」「图2」。 元素为可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif； 宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+            zh_Hans: 【必填】参考图片数组，需传 2-10 个元素，按输入顺序对应提示词中的「图1」「图2」。 元素为可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif； 宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+          input_schema: null
+          label:
+            en_US: image
+            ja_JP: image
+            pt_BR: image
+            zh_Hans: image
+          llm_description: 【必填】参考图片数组，需传 2-10 个元素，按输入顺序对应提示词中的「图1」「图2」。 元素为可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif； 宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+          max: null
+          min: null
+          multiple: false
+          name: image
+          options: []
+          placeholder:
+            en_US: 【必填】参考图片数组，需传 2-10 个元素，按输入顺序对应提示词中的「图1」「图2」。 元素为可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif； 宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+            ja_JP: 【必填】参考图片数组，需传 2-10 个元素，按输入顺序对应提示词中的「图1」「图2」。 元素为可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif； 宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+            pt_BR: 【必填】参考图片数组，需传 2-10 个元素，按输入顺序对应提示词中的「图1」「图2」。 元素为可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif； 宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+            zh_Hans: 【必填】参考图片数组，需传 2-10 个元素，按输入顺序对应提示词中的「图1」「图2」。 元素为可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif； 宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: array
+        - auto_generate: null
+          default: 2K
+          form: llm
+          human_description:
+            en_US: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0 为 921600~4624220，宽高比均需在 [1/16, 16]。
+            ja_JP: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0 为 921600~4624220，宽高比均需在 [1/16, 16]。
+            pt_BR: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0 为 921600~4624220，宽高比均需在 [1/16, 16]。
+            zh_Hans: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0 为 921600~4624220，宽高比均需在 [1/16, 16]。
+          input_schema: null
+          label:
+            en_US: size
+            ja_JP: size
+            pt_BR: size
+            zh_Hans: size
+          llm_description: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0 为 921600~4624220，宽高比均需在 [1/16, 16]。
+          max: null
+          min: null
+          multiple: false
+          name: size
+          options: []
+          placeholder:
+            en_US: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0 为 921600~4624220，宽高比均需在 [1/16, 16]。
+            ja_JP: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0 为 921600~4624220，宽高比均需在 [1/16, 16]。
+            pt_BR: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0 为 921600~4624220，宽高比均需在 [1/16, 16]。
+            zh_Hans: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0 为 921600~4624220，宽高比均需在 [1/16, 16]。
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: png
+          form: llm
+          human_description:
+            en_US: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+            ja_JP: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+            pt_BR: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+            zh_Hans: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+          input_schema: null
+          label:
+            en_US: output_format
+            ja_JP: output_format
+            pt_BR: output_format
+            zh_Hans: output_format
+          llm_description: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+          max: null
+          min: null
+          multiple: false
+          name: output_format
+          options: []
+          placeholder:
+            en_US: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+            ja_JP: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+            pt_BR: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+            zh_Hans: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: url
+          form: llm
+          human_description:
+            en_US: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+            ja_JP: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+            pt_BR: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+            zh_Hans: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+          input_schema: null
+          label:
+            en_US: response_format
+            ja_JP: response_format
+            pt_BR: response_format
+            zh_Hans: response_format
+          llm_description: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+          max: null
+          min: null
+          multiple: false
+          name: response_format
+          options: []
+          placeholder:
+            en_US: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+            ja_JP: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+            pt_BR: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+            zh_Hans: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.5 图生透明图最多支持 10 张参考图；5.0 仅支持 1 张，多图融合时不要用 transparent。
+            ja_JP: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.5 图生透明图最多支持 10 张参考图；5.0 仅支持 1 张，多图融合时不要用 transparent。
+            pt_BR: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.5 图生透明图最多支持 10 张参考图；5.0 仅支持 1 张，多图融合时不要用 transparent。
+            zh_Hans: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.5 图生透明图最多支持 10 张参考图；5.0 仅支持 1 张，多图融合时不要用 transparent。
+          input_schema: null
+          label:
+            en_US: background
+            ja_JP: background
+            pt_BR: background
+            zh_Hans: background
+          llm_description: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.5 图生透明图最多支持 10 张参考图；5.0 仅支持 1 张，多图融合时不要用 transparent。
+          max: null
+          min: null
+          multiple: false
+          name: background
+          options: []
+          placeholder:
+            en_US: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.5 图生透明图最多支持 10 张参考图；5.0 仅支持 1 张，多图融合时不要用 transparent。
+            ja_JP: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.5 图生透明图最多支持 10 张参考图；5.0 仅支持 1 张，多图融合时不要用 transparent。
+            pt_BR: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.5 图生透明图最多支持 10 张参考图；5.0 仅支持 1 张，多图融合时不要用 transparent。
+            zh_Hans: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.5 图生透明图最多支持 10 张参考图；5.0 仅支持 1 张，多图融合时不要用 transparent。
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: true
+          form: llm
+          human_description:
+            en_US: 是否在图片右下角添加「AI 生成」水印。
+            ja_JP: 是否在图片右下角添加「AI 生成」水印。
+            pt_BR: 是否在图片右下角添加「AI 生成」水印。
+            zh_Hans: 是否在图片右下角添加「AI 生成」水印。
+          input_schema: null
+          label:
+            en_US: watermark
+            ja_JP: watermark
+            pt_BR: watermark
+            zh_Hans: watermark
+          llm_description: 是否在图片右下角添加「AI 生成」水印。
+          max: null
+          min: null
+          multiple: false
+          name: watermark
+          options: []
+          placeholder:
+            en_US: 是否在图片右下角添加「AI 生成」水印。
+            ja_JP: 是否在图片右下角添加「AI 生成」水印。
+            pt_BR: 是否在图片右下角添加「AI 生成」水印。
+            zh_Hans: 是否在图片右下角添加「AI 生成」水印。
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+            ja_JP: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+            pt_BR: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+            zh_Hans: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+          input_schema: null
+          label:
+            en_US: optimize_prompt_options
+            ja_JP: optimize_prompt_options
+            pt_BR: optimize_prompt_options
+            zh_Hans: optimize_prompt_options
+          llm_description: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+          max: null
+          min: null
+          multiple: false
+          name: optimize_prompt_options
+          options: []
+          placeholder:
+            en_US: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+            ja_JP: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+            pt_BR: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+            zh_Hans: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+            ja_JP: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+            pt_BR: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+            zh_Hans: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+          input_schema: null
+          label:
+            en_US: safety_identifier
+            ja_JP: safety_identifier
+            pt_BR: safety_identifier
+            zh_Hans: safety_identifier
+          llm_description: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+          max: null
+          min: null
+          multiple: false
+          name: safety_identifier
+          options: []
+          placeholder:
+            en_US: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+            ja_JP: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+            pt_BR: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+            zh_Hans: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        params:
+          background: ''
+          image: ''
+          model: ''
+          optimize_prompt_options: ''
+          output_format: ''
+          prompt: ''
+          response_format: ''
+          safety_identifier: ''
+          size: ''
+          watermark: ''
+        plugin_id: null
+        plugin_unique_identifier: null
+        provider_icon:
+          background: '#FEF7C3'
+          content: 🕵️
+        provider_icon_dark: null
+        provider_id: 24248506-580a-47e5-bca6-1121b05a8997
+        provider_name: Seedream 图片生成
+        provider_show_name: Seedream 图片生成
+        provider_type: api
+        selected: false
+        title: Seedream 多图融合生图
+        tool_configurations: {}
+        tool_description: 【多图融合】输入 2-10 张参考图和文本提示词，融合生成一张新图片。 适用于换装、多元素合成、跨图参考创作等。 提示词中用「图1」「图2」等指代对应的输入图片。 当用户提供了 2 张及以上图片并要求融合时使用本工具。
+        tool_label: multi_image_fusion
+        tool_name: multi_image_fusion
+        tool_node_version: '2'
+        tool_parameters:
+          background:
+            type: mixed
+            value: null
+          image:
+            type: variable
+            value:
+            - preprocess
+            - images
+          model:
+            type: mixed
+            value: doubao-seedream-5-0-flash-260915
+          optimize_prompt_options:
+            type: mixed
+            value: null
+          output_format:
+            type: mixed
+            value: png
+          prompt:
+            type: mixed
+            value: '{{#preprocess.generation_prompt#}}'
+          response_format:
+            type: mixed
+            value: url
+          safety_identifier:
+            type: mixed
+            value: null
+          size:
+            type: mixed
+            value: '{{#preprocess.output_size#}}'
+          watermark:
+            type: constant
+            value: false
+        type: tool
+      height: 52
+      id: seedream
+      position:
+        x: 1380
+        y: 120
+      positionAbsolute:
+        x: 1380
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 280
+      zIndex: 0
+    - data:
+        type: code
+        title: 解析图片并整理输出
+        desc: 提取中台 OSS 永久链接，返回 url、size、success、error。
+        code_language: python3
+        code: "import json\nimport re\n\n\ndef _find_url(value) -> str:\n    if isinstance(value, dict):\n        for key in (\"url\", \"file_url\", \"image_url\", \"remote_url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"http://\", \"https://\")):\n                return item.strip()\n        for item in value.values():\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")):\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n                found = _find_url(json.loads(text))\n                if found:\n                    return found\n            except Exception:\n                pass\n  \
+          \      match = re.search(r\"https?://[^\\s\\\"'\\\\]+\", text)\n        if match:\n            return match.group(0).rstrip(\"])\")\n    return \"\"\n\n\ndef main(oss_json, oss_text, input_error, output_size) -> dict:\n    url = _find_url(oss_json) or _find_url(oss_text)\n    if url:\n        return {\n            \"out_url\": url,\n            \"out_size\": str(output_size or \"\"),\n            \"out_success\": True,\n            \"out_error\": \"\",\n        }\n\n    error = str(input_error or \"\").strip()\n    if not error:\n        error = \"Seedream generation or OSS upload returned no valid image URL\"\n    return {\n        \"out_url\": \"\",\n        \"out_size\": str(output_size or \"\"),\n        \"out_success\": False,\n        \"out_error\": error,\n    }\n"
+        variables:
+        - variable: oss_json
+          value_selector:
+          - upload_oss
+          - json
+          value_type: array[object]
+        - variable: oss_text
+          value_selector:
+          - upload_oss
+          - text
+          value_type: string
+        - variable: input_error
+          value_selector:
+          - preprocess
+          - input_error
+          value_type: string
+        - variable: output_size
+          value_selector:
+          - preprocess
+          - output_size
+          value_type: string
+        outputs:
+          out_url:
+            type: string
+          out_size:
+            type: string
+          out_success:
+            type: boolean
+          out_error:
+            type: string
+        selected: false
+      height: 220
+      id: finalize
+      position:
+        x: 3260
+        y: 180
+      positionAbsolute:
+        x: 3260
+        y: 180
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 280
+      zIndex: 0
+    - id: end
+      type: custom
+      position:
+        x: 3620
+        y: 180
+      positionAbsolute:
+        x: 3620
+        y: 180
+      width: 242
+      height: 140
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      data:
+        selected: false
+        type: end
+        title: 输出
+        desc: ''
+        outputs:
+        - value_selector:
+          - finalize
+          - out_url
+          value_type: string
+          variable: url
+        - value_selector:
+          - finalize
+          - out_size
+          value_type: string
+          variable: size
+        - value_selector:
+          - finalize
+          - out_success
+          value_type: boolean
+          variable: success
+        - value_selector:
+          - finalize
+          - out_error
+          value_type: string
+          variable: error
+    - id: extract_seedream
+      type: custom
+      position:
+        x: 1700
+        y: 120
+      positionAbsolute:
+        x: 1700
+        y: 120
+      width: 260
+      height: 140
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      data:
+        type: code
+        title: 提取 Seedream 临时链接
+        desc: 解析 Seedream 返回的临时图片 URL，用于转存中台 OSS。
+        code_language: python3
+        code: "import json\nimport re\n\n\ndef _find_url(value) -> str:\n    if isinstance(value, dict):\n        for key in (\"url\", \"file_url\", \"image_url\", \"remote_url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"http://\", \"https://\")):\n                return item.strip()\n        for item in value.values():\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")):\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n                found = _find_url(json.loads(text))\n                if found:\n                    return found\n            except Exception:\n                pass\n  \
+          \      match = re.search(r\"https?://[^\\s\\\"'\\\\]+\", text)\n        if match:\n            return match.group(0).rstrip(\"])\")\n    return \"\"\n\n\ndef main(seedream_json, seedream_text) -> dict:\n    url = _find_url(seedream_json) or _find_url(seedream_text)\n    return {\n        \"seedream_url\": url,\n        \"has_seedream_url\": bool(url),\n    }\n"
+        variables:
+        - variable: seedream_json
+          value_selector:
+          - seedream
+          - json
+          value_type: array[object]
+        - variable: seedream_text
+          value_selector:
+          - seedream
+          - text
+          value_type: string
+        outputs:
+          seedream_url:
+            type: string
+          has_seedream_url:
+            type: boolean
+        selected: false
+    - id: seedream_ok_if
+      type: custom
+      position:
+        x: 2020
+        y: 120
+      positionAbsolute:
+        x: 2020
+        y: 120
+      width: 260
+      height: 126
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      data:
+        type: if-else
+        title: 校验生图URL
+        desc: 成功提取到 Seedream 图片 URL 时下载并转存中台 OSS。
+        logical_operator: and
+        cases:
+        - case_id: ok
+          id: ok
+          logical_operator: and
+          conditions:
+          - id: cond_seedream_ok
+            variable_selector:
+            - extract_seedream
+            - has_seedream_url
+            comparison_operator: is
+            value: 'true'
+            varType: boolean
+        selected: false
+    - id: download_seedream
+      type: custom
+      position:
+        x: 2340
+        y: 80
+      positionAbsolute:
+        x: 2340
+        y: 80
+      width: 242
+      height: 110
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      data:
+        type: http-request
+        title: 下载 Seedream 生图
+        desc: 通过 HTTP GET 下载 Seedream 临时图片文件，供上传中台 OSS。
+        method: get
+        url: '{{#extract_seedream.seedream_url#}}'
+        authorization:
+          type: no-auth
+          config: null
+        headers: ''
+        params: ''
+        body:
+          type: none
+          data: []
+        timeout:
+          connect: 10
+          read: 180
+          write: 60
+          max_connect_timeout: 10
+          max_read_timeout: 180
+          max_write_timeout: 60
+        retry_config:
+          retry_enabled: true
+          max_retries: 2
+          retry_interval: 500
+        ssl_verify: true
+        variables: []
+        selected: false
+    - id: first_seedream_file
+      type: custom
+      position:
+        x: 2640
+        y: 80
+      positionAbsolute:
+        x: 2640
+        y: 80
+      width: 242
+      height: 90
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      data:
+        selected: false
+        type: list-operator
+        title: 取生图文件
+        desc: ''
+        filter_by:
+          enabled: false
+        order_by:
+          enabled: false
+        extract_by:
+          enabled: true
+          serial: '1'
+        limit:
+          enabled: false
+          size: 10
+        var_type: array[file]
+        variable:
+        - download_seedream
+        - files
+    - id: upload_oss
+      type: custom
+      position:
+        x: 2940
+        y: 80
+      positionAbsolute:
+        x: 2940
+        y: 80
+      width: 242
+      height: 54
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      data:
+        selected: false
+        is_team_authorization: true
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The file to upload
+            ja_JP: The file to upload
+            pt_BR: O arquivo a ser enviado
+            zh_Hans: 要上传的文件
+          input_schema: null
+          label:
+            en_US: File
+            ja_JP: File
+            pt_BR: Arquivo
+            zh_Hans: 文件
+          llm_description: The file to upload
+          max: null
+          min: null
+          multiple: false
+          name: file
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The first-level directory name under the bucket
+            ja_JP: The first-level directory name under the bucket
+            pt_BR: O diretório de primeiro nível sob o bucket
+            zh_Hans: Bucket下的一级目录名称
+          input_schema: null
+          label:
+            en_US: Directory
+            ja_JP: Directory
+            pt_BR: Diretório
+            zh_Hans: 一级目录（例如：test）
+          llm_description: The first-level directory name under the bucket
+          max: null
+          min: null
+          multiple: false
+          name: directory
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            ja_JP: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            pt_BR: O nome do arquivo a ser usado ao armazenar o arquivo no OSS (opcional, o padrão é o nome original do arquivo carregado)
+            zh_Hans: 在OSS中存储文件时使用的文件名（可选，默认为用户上传的原始文件名）
+          input_schema: null
+          label:
+            en_US: File Name
+            ja_JP: File Name
+            pt_BR: Nome do Arquivo
+            zh_Hans: 文件名
+          llm_description: The filename to use when storing the file in OSS, optional, default is the original filename of the uploaded file
+          max: null
+          min: null
+          multiple: false
+          name: filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: filename
+          form: llm
+          human_description:
+            en_US: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            ja_JP: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            pt_BR: 'A forma de compor o nome do arquivo armazenado no OSS. ''filename'': usar o nome original do arquivo; ''filename_timestamp'': usar o nome original do arquivo mais carimbo de data/hora'
+            zh_Hans: 存储在OSS上的文件名组成方式。'filename'：使用原始文件名；'filename_timestamp'：使用原始文件名加上时间戳
+          input_schema: null
+          label:
+            en_US: Filename Mode
+            ja_JP: Filename Mode
+            pt_BR: Modo de Nome do Arquivo
+            zh_Hans: 文件名组成
+          llm_description: The way to compose the filename stored in OSS
+          max: null
+          min: null
+          multiple: false
+          name: filename_mode
+          options:
+          - icon: ''
+            label:
+              en_US: Filename
+              ja_JP: Filename
+              pt_BR: Nome do Arquivo
+              zh_Hans: 纯文件名
+            value: filename
+          - icon: ''
+            label:
+              en_US: Filename + Timestamp
+              ja_JP: Filename + Timestamp
+              pt_BR: Nome do Arquivo + Carimbo de Data/Hora
+              zh_Hans: 文件名+时间戳数字
+            value: filename_timestamp
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: no_subdirectory
+          form: llm
+          human_description:
+            en_US: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            ja_JP: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            pt_BR: 'Modo de estrutura de diretório para armazenar arquivos. ''no_subdirectory'': armazenar diretamente no diretório especificado; ''yyyy_mm_dd_hierarchy'': armazenar em hierarquia de data (ano/mês/dia); ''yyyy_mm_dd_combined'': armazenar em diretório de data combinada (yyyymmdd)'
+            zh_Hans: 存储文件的目录结构模式。'no_subdirectory'：直接存储在指定目录；'yyyy_mm_dd_hierarchy'：按日期层级存储（年/月/日）；'yyyy_mm_dd_combined'：按合并日期目录存储（年月日）
+          input_schema: null
+          label:
+            en_US: Parent Directory Mode
+            ja_JP: Parent Directory Mode
+            pt_BR: Modo de Diretório Pai
+            zh_Hans: 文件上级目录结构
+          llm_description: Directory structure mode for storing files
+          max: null
+          min: null
+          multiple: false
+          name: directory_mode
+          options:
+          - icon: ''
+            label:
+              en_US: No Subdirectory
+              ja_JP: No Subdirectory
+              pt_BR: Sem Subdiretório
+              zh_Hans: 无子目录
+            value: no_subdirectory
+          - icon: ''
+            label:
+              en_US: Year/Month/Day Hierarchy
+              ja_JP: Year/Month/Day Hierarchy
+              pt_BR: Hierarquia Ano/Mês/Dia
+              zh_Hans: 年月日层级子目录
+            value: yyyy_mm_dd_hierarchy
+          - icon: ''
+            label:
+              en_US: Combined Date Directory
+              ja_JP: Combined Date Directory
+              pt_BR: Diretório de Data Combinada
+              zh_Hans: 年月日一体子目录
+            value: yyyy_mm_dd_combined
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Whether to sign the URL (public access) (optional, no signature by default)
+            ja_JP: Whether to sign the URL (public access) (optional, no signature by default)
+            pt_BR: Se deve assinar a URL (acesso público) (opcional, sem assinatura por padrão)
+            zh_Hans: 是否对URL进行签名（公开访问）（可选，默认为不签名）
+          input_schema: null
+          label:
+            en_US: signed
+            ja_JP: signed
+            pt_BR: assinatura
+            zh_Hans: 签名
+          llm_description: Whether to sign the URL, if sign then the file can be public access (optional, no signature by default)
+          max: null
+          min: null
+          multiple: false
+          name: signed
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            ja_JP: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            pt_BR: Período de validade da assinatura, unidade de segundos (opcional, o padrão é 3600 segundos)
+            zh_Hans: 签名有效期，单位秒（可选，默认为3600秒）
+          input_schema: null
+          label:
+            en_US: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            ja_JP: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            pt_BR: Validade da assinatura
+            zh_Hans: 签名有效期(私有-非公共访问-完全账号权限控制：满足这三个条件设置才有效，单位秒)
+          llm_description: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+          max: null
+          min: null
+          multiple: false
+          name: sign_expired
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        params:
+          directory: ''
+          directory_mode: ''
+          file: ''
+          filename: ''
+          filename_mode: ''
+          sign_expired: ''
+          signed: ''
+        plugin_id: sawyer-shi/aliyun_oss
+        plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=78e26e672247e140affa3a3cecde8908b721f8da33aac703bda47a176234c955.png
+        provider_icon_dark: null
+        provider_id: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_name: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_show_name: 阿里云OSS云存储
+        provider_type: builtin
+        title: 上传成品到中台OSS
+        tool_configurations: {}
+        tool_description: 上传本地文件到阿里云OSS并返回文件URL
+        tool_label: 上传文件到OSS
+        tool_name: upload_file
+        tool_node_version: '2'
+        tool_parameters:
+          directory:
+            type: constant
+            value: quiz/upload
+          directory_mode:
+            type: constant
+            value: no_subdirectory
+          file:
+            type: variable
+            value:
+            - first_seedream_file
+            - first_record
+          filename:
+            type: mixed
+            value: null
+          filename_mode:
+            type: constant
+            value: filename_timestamp
+          sign_expired:
+            type: constant
+            value: 3600
+          signed:
+            type: constant
+            value: false
+        type: tool
+    - id: upload_style_oss
+      type: custom
+      position:
+        x: 360
+        y: 120
+      positionAbsolute:
+        x: 360
+        y: 120
+      width: 242
+      height: 54
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      data:
+        selected: false
+        is_team_authorization: true
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The file to upload
+            ja_JP: The file to upload
+            pt_BR: O arquivo a ser enviado
+            zh_Hans: 要上传的文件
+          input_schema: null
+          label:
+            en_US: File
+            ja_JP: File
+            pt_BR: Arquivo
+            zh_Hans: 文件
+          llm_description: The file to upload
+          max: null
+          min: null
+          multiple: false
+          name: file
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The first-level directory name under the bucket
+            ja_JP: The first-level directory name under the bucket
+            pt_BR: O diretório de primeiro nível sob o bucket
+            zh_Hans: Bucket下的一级目录名称
+          input_schema: null
+          label:
+            en_US: Directory
+            ja_JP: Directory
+            pt_BR: Diretório
+            zh_Hans: 一级目录（例如：test）
+          llm_description: The first-level directory name under the bucket
+          max: null
+          min: null
+          multiple: false
+          name: directory
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            ja_JP: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            pt_BR: O nome do arquivo a ser usado ao armazenar o arquivo no OSS (opcional, o padrão é o nome original do arquivo carregado)
+            zh_Hans: 在OSS中存储文件时使用的文件名（可选，默认为用户上传的原始文件名）
+          input_schema: null
+          label:
+            en_US: File Name
+            ja_JP: File Name
+            pt_BR: Nome do Arquivo
+            zh_Hans: 文件名
+          llm_description: The filename to use when storing the file in OSS, optional, default is the original filename of the uploaded file
+          max: null
+          min: null
+          multiple: false
+          name: filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: filename
+          form: llm
+          human_description:
+            en_US: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            ja_JP: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            pt_BR: 'A forma de compor o nome do arquivo armazenado no OSS. ''filename'': usar o nome original do arquivo; ''filename_timestamp'': usar o nome original do arquivo mais carimbo de data/hora'
+            zh_Hans: 存储在OSS上的文件名组成方式。'filename'：使用原始文件名；'filename_timestamp'：使用原始文件名加上时间戳
+          input_schema: null
+          label:
+            en_US: Filename Mode
+            ja_JP: Filename Mode
+            pt_BR: Modo de Nome do Arquivo
+            zh_Hans: 文件名组成
+          llm_description: The way to compose the filename stored in OSS
+          max: null
+          min: null
+          multiple: false
+          name: filename_mode
+          options:
+          - icon: ''
+            label:
+              en_US: Filename
+              ja_JP: Filename
+              pt_BR: Nome do Arquivo
+              zh_Hans: 纯文件名
+            value: filename
+          - icon: ''
+            label:
+              en_US: Filename + Timestamp
+              ja_JP: Filename + Timestamp
+              pt_BR: Nome do Arquivo + Carimbo de Data/Hora
+              zh_Hans: 文件名+时间戳数字
+            value: filename_timestamp
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: no_subdirectory
+          form: llm
+          human_description:
+            en_US: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            ja_JP: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            pt_BR: 'Modo de estrutura de diretório para armazenar arquivos. ''no_subdirectory'': armazenar diretamente no diretório especificado; ''yyyy_mm_dd_hierarchy'': armazenar em hierarquia de data (ano/mês/dia); ''yyyy_mm_dd_combined'': armazenar em diretório de data combinada (yyyymmdd)'
+            zh_Hans: 存储文件的目录结构模式。'no_subdirectory'：直接存储在指定目录；'yyyy_mm_dd_hierarchy'：按日期层级存储（年/月/日）；'yyyy_mm_dd_combined'：按合并日期目录存储（年月日）
+          input_schema: null
+          label:
+            en_US: Parent Directory Mode
+            ja_JP: Parent Directory Mode
+            pt_BR: Modo de Diretório Pai
+            zh_Hans: 文件上级目录结构
+          llm_description: Directory structure mode for storing files
+          max: null
+          min: null
+          multiple: false
+          name: directory_mode
+          options:
+          - icon: ''
+            label:
+              en_US: No Subdirectory
+              ja_JP: No Subdirectory
+              pt_BR: Sem Subdiretório
+              zh_Hans: 无子目录
+            value: no_subdirectory
+          - icon: ''
+            label:
+              en_US: Year/Month/Day Hierarchy
+              ja_JP: Year/Month/Day Hierarchy
+              pt_BR: Hierarquia Ano/Mês/Dia
+              zh_Hans: 年月日层级子目录
+            value: yyyy_mm_dd_hierarchy
+          - icon: ''
+            label:
+              en_US: Combined Date Directory
+              ja_JP: Combined Date Directory
+              pt_BR: Diretório de Data Combinada
+              zh_Hans: 年月日一体子目录
+            value: yyyy_mm_dd_combined
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Whether to sign the URL (public access) (optional, no signature by default)
+            ja_JP: Whether to sign the URL (public access) (optional, no signature by default)
+            pt_BR: Se deve assinar a URL (acesso público) (opcional, sem assinatura por padrão)
+            zh_Hans: 是否对URL进行签名（公开访问）（可选，默认为不签名）
+          input_schema: null
+          label:
+            en_US: signed
+            ja_JP: signed
+            pt_BR: assinatura
+            zh_Hans: 签名
+          llm_description: Whether to sign the URL, if sign then the file can be public access (optional, no signature by default)
+          max: null
+          min: null
+          multiple: false
+          name: signed
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            ja_JP: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            pt_BR: Período de validade da assinatura, unidade de segundos (opcional, o padrão é 3600 segundos)
+            zh_Hans: 签名有效期，单位秒（可选，默认为3600秒）
+          input_schema: null
+          label:
+            en_US: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            ja_JP: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            pt_BR: Validade da assinatura
+            zh_Hans: 签名有效期(私有-非公共访问-完全账号权限控制：满足这三个条件设置才有效，单位秒)
+          llm_description: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+          max: null
+          min: null
+          multiple: false
+          name: sign_expired
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        params:
+          directory: ''
+          directory_mode: ''
+          file: ''
+          filename: ''
+          filename_mode: ''
+          sign_expired: ''
+          signed: ''
+        plugin_id: sawyer-shi/aliyun_oss
+        plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=78e26e672247e140affa3a3cecde8908b721f8da33aac703bda47a176234c955.png
+        provider_icon_dark: null
+        provider_id: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_name: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_show_name: 阿里云OSS云存储
+        provider_type: builtin
+        title: 上传风格图到中台OSS
+        tool_configurations: {}
+        tool_description: 上传本地文件到阿里云OSS并返回文件URL
+        tool_label: 上传文件到OSS
+        tool_name: upload_file
+        tool_node_version: '2'
+        tool_parameters:
+          directory:
+            type: constant
+            value: quiz/upload
+          directory_mode:
+            type: constant
+            value: no_subdirectory
+          file:
+            type: variable
+            value:
+            - start
+            - style_image
+          filename:
+            type: mixed
+            value: null
+          filename_mode:
+            type: constant
+            value: filename_timestamp
+          sign_expired:
+            type: constant
+            value: 3600
+          signed:
+            type: constant
+            value: false
+        type: tool
+    - id: upload_product_oss
+      type: custom
+      position:
+        x: 360
+        y: 260
+      positionAbsolute:
+        x: 360
+        y: 260
+      width: 242
+      height: 54
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      data:
+        selected: false
+        is_team_authorization: true
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The file to upload
+            ja_JP: The file to upload
+            pt_BR: O arquivo a ser enviado
+            zh_Hans: 要上传的文件
+          input_schema: null
+          label:
+            en_US: File
+            ja_JP: File
+            pt_BR: Arquivo
+            zh_Hans: 文件
+          llm_description: The file to upload
+          max: null
+          min: null
+          multiple: false
+          name: file
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The first-level directory name under the bucket
+            ja_JP: The first-level directory name under the bucket
+            pt_BR: O diretório de primeiro nível sob o bucket
+            zh_Hans: Bucket下的一级目录名称
+          input_schema: null
+          label:
+            en_US: Directory
+            ja_JP: Directory
+            pt_BR: Diretório
+            zh_Hans: 一级目录（例如：test）
+          llm_description: The first-level directory name under the bucket
+          max: null
+          min: null
+          multiple: false
+          name: directory
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            ja_JP: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            pt_BR: O nome do arquivo a ser usado ao armazenar o arquivo no OSS (opcional, o padrão é o nome original do arquivo carregado)
+            zh_Hans: 在OSS中存储文件时使用的文件名（可选，默认为用户上传的原始文件名）
+          input_schema: null
+          label:
+            en_US: File Name
+            ja_JP: File Name
+            pt_BR: Nome do Arquivo
+            zh_Hans: 文件名
+          llm_description: The filename to use when storing the file in OSS, optional, default is the original filename of the uploaded file
+          max: null
+          min: null
+          multiple: false
+          name: filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: filename
+          form: llm
+          human_description:
+            en_US: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            ja_JP: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            pt_BR: 'A forma de compor o nome do arquivo armazenado no OSS. ''filename'': usar o nome original do arquivo; ''filename_timestamp'': usar o nome original do arquivo mais carimbo de data/hora'
+            zh_Hans: 存储在OSS上的文件名组成方式。'filename'：使用原始文件名；'filename_timestamp'：使用原始文件名加上时间戳
+          input_schema: null
+          label:
+            en_US: Filename Mode
+            ja_JP: Filename Mode
+            pt_BR: Modo de Nome do Arquivo
+            zh_Hans: 文件名组成
+          llm_description: The way to compose the filename stored in OSS
+          max: null
+          min: null
+          multiple: false
+          name: filename_mode
+          options:
+          - icon: ''
+            label:
+              en_US: Filename
+              ja_JP: Filename
+              pt_BR: Nome do Arquivo
+              zh_Hans: 纯文件名
+            value: filename
+          - icon: ''
+            label:
+              en_US: Filename + Timestamp
+              ja_JP: Filename + Timestamp
+              pt_BR: Nome do Arquivo + Carimbo de Data/Hora
+              zh_Hans: 文件名+时间戳数字
+            value: filename_timestamp
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: no_subdirectory
+          form: llm
+          human_description:
+            en_US: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            ja_JP: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            pt_BR: 'Modo de estrutura de diretório para armazenar arquivos. ''no_subdirectory'': armazenar diretamente no diretório especificado; ''yyyy_mm_dd_hierarchy'': armazenar em hierarquia de data (ano/mês/dia); ''yyyy_mm_dd_combined'': armazenar em diretório de data combinada (yyyymmdd)'
+            zh_Hans: 存储文件的目录结构模式。'no_subdirectory'：直接存储在指定目录；'yyyy_mm_dd_hierarchy'：按日期层级存储（年/月/日）；'yyyy_mm_dd_combined'：按合并日期目录存储（年月日）
+          input_schema: null
+          label:
+            en_US: Parent Directory Mode
+            ja_JP: Parent Directory Mode
+            pt_BR: Modo de Diretório Pai
+            zh_Hans: 文件上级目录结构
+          llm_description: Directory structure mode for storing files
+          max: null
+          min: null
+          multiple: false
+          name: directory_mode
+          options:
+          - icon: ''
+            label:
+              en_US: No Subdirectory
+              ja_JP: No Subdirectory
+              pt_BR: Sem Subdiretório
+              zh_Hans: 无子目录
+            value: no_subdirectory
+          - icon: ''
+            label:
+              en_US: Year/Month/Day Hierarchy
+              ja_JP: Year/Month/Day Hierarchy
+              pt_BR: Hierarquia Ano/Mês/Dia
+              zh_Hans: 年月日层级子目录
+            value: yyyy_mm_dd_hierarchy
+          - icon: ''
+            label:
+              en_US: Combined Date Directory
+              ja_JP: Combined Date Directory
+              pt_BR: Diretório de Data Combinada
+              zh_Hans: 年月日一体子目录
+            value: yyyy_mm_dd_combined
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Whether to sign the URL (public access) (optional, no signature by default)
+            ja_JP: Whether to sign the URL (public access) (optional, no signature by default)
+            pt_BR: Se deve assinar a URL (acesso público) (opcional, sem assinatura por padrão)
+            zh_Hans: 是否对URL进行签名（公开访问）（可选，默认为不签名）
+          input_schema: null
+          label:
+            en_US: signed
+            ja_JP: signed
+            pt_BR: assinatura
+            zh_Hans: 签名
+          llm_description: Whether to sign the URL, if sign then the file can be public access (optional, no signature by default)
+          max: null
+          min: null
+          multiple: false
+          name: signed
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            ja_JP: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            pt_BR: Período de validade da assinatura, unidade de segundos (opcional, o padrão é 3600 segundos)
+            zh_Hans: 签名有效期，单位秒（可选，默认为3600秒）
+          input_schema: null
+          label:
+            en_US: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            ja_JP: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            pt_BR: Validade da assinatura
+            zh_Hans: 签名有效期(私有-非公共访问-完全账号权限控制：满足这三个条件设置才有效，单位秒)
+          llm_description: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+          max: null
+          min: null
+          multiple: false
+          name: sign_expired
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        params:
+          directory: ''
+          directory_mode: ''
+          file: ''
+          filename: ''
+          filename_mode: ''
+          sign_expired: ''
+          signed: ''
+        plugin_id: sawyer-shi/aliyun_oss
+        plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=78e26e672247e140affa3a3cecde8908b721f8da33aac703bda47a176234c955.png
+        provider_icon_dark: null
+        provider_id: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_name: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_show_name: 阿里云OSS云存储
+        provider_type: builtin
+        title: 上传底图到中台OSS
+        tool_configurations: {}
+        tool_description: 上传本地文件到阿里云OSS并返回文件URL
+        tool_label: 上传文件到OSS
+        tool_name: upload_file
+        tool_node_version: '2'
+        tool_parameters:
+          directory:
+            type: constant
+            value: quiz/upload
+          directory_mode:
+            type: constant
+            value: no_subdirectory
+          file:
+            type: variable
+            value:
+            - start
+            - product_image
+          filename:
+            type: mixed
+            value: null
+          filename_mode:
+            type: constant
+            value: filename_timestamp
+          sign_expired:
+            type: constant
+            value: 3600
+          signed:
+            type: constant
+            value: false
+        type: tool
+    viewport:
+      x: 40
+      y: 0
+      zoom: 0.8
+  rag_pipeline_variables: []

@@ -1,0 +1,1533 @@
+app:
+  description: RAC_terms_aifactory，用于RSOC视频/图片rac文案提取与清洗（接入自部署media_overlay_service抽帧OCR + FFmpeg提取音频 + Fun-ASR语音转写 + Gemini清洗）
+  icon: 🎬
+  icon_background: '#E8F5FF'
+  icon_type: emoji
+  mode: workflow
+  name: RAC_terms_aifactory
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: stvlynn/ffmpeg:0.0.1@fc252433af38bed85828adbedb28f70360f7633c5f77a14b9a2c450eaaaf8179
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/gemini:0.9.16@bf6898c7c0808724ac91f8524795b2e1c64e70520f3ba25260c0b3f185839990
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables:
+  - description: 自部署 media_overlay_service 基址（结尾不要带斜杠），例如 https://aivideo.ecdbrain.com
+    id: env-media-service-url
+    name: MEDIA_SERVICE_URL
+    selector:
+    - env
+    - MEDIA_SERVICE_URL
+    value: https://aivideo.ecdbrain.com
+    value_type: string
+  - description: media_overlay_service 的 Bearer 鉴权令牌（与服务端 MEDIA_RENDER_TOKEN 一致）
+    id: env-media-render-token
+    name: MEDIA_RENDER_TOKEN
+    selector:
+    - env
+    - MEDIA_RENDER_TOKEN
+    value: ''
+    value_type: secret
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .WEBP
+      - .GIF
+      - .MP4
+      - .MOV
+      - .MPEG
+      - .WEBM
+      - .AVI
+      - .MKV
+      allowed_file_types:
+      - image
+      - video
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: true
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_batch_limit: 10
+        image_file_size_limit: 15
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      number_limits: 2
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: start
+        targetType: code
+      id: e-start-detect_input
+      source: start
+      sourceHandle: source
+      target: detect_input
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: if-else
+      id: e-detect_input-route_input
+      source: detect_input
+      sourceHandle: source
+      target: route_input
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: if-else
+        targetType: code
+      id: e-route_input-build_frames_req
+      source: route_input
+      sourceHandle: has_video
+      target: build_frames_req
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: if-else
+        targetType: llm
+      id: e-route_input-image_ocr
+      source: route_input
+      sourceHandle: has_image
+      target: image_ocr
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: if-else
+        targetType: code
+      id: e-route_input-empty_input_fail
+      source: route_input
+      sourceHandle: 'false'
+      target: empty_input_fail
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: http-request
+      id: e-build_frames_req-frames_batch_http
+      source: build_frames_req
+      sourceHandle: source
+      target: frames_batch_http
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: http-request
+        targetType: code
+      id: e-frames_batch_http-ok-parse_frames_ocr
+      source: frames_batch_http
+      sourceHandle: source
+      target: parse_frames_ocr
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: http-request
+        targetType: code
+      id: e-frames_batch_http-fail-parse_frames_ocr
+      source: frames_batch_http
+      sourceHandle: fail-branch
+      target: parse_frames_ocr
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: if-else
+      id: e-parse_frames_ocr-video_branch_if
+      source: parse_frames_ocr
+      sourceHandle: source
+      target: video_branch_if
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: if-else
+        targetType: llm
+      id: e-video_branch_if-video_screen_ocr
+      source: video_branch_if
+      sourceHandle: has_screen_text
+      target: video_screen_ocr
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: if-else
+        targetType: tool
+      id: e-video_branch_if-extract_audio
+      source: video_branch_if
+      sourceHandle: 'false'
+      target: extract_audio
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: tool
+        targetType: list-operator
+      id: e-extract_audio-first_audio_file
+      source: extract_audio
+      sourceHandle: source
+      target: first_audio_file
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: list-operator
+        targetType: tool
+      id: e-first_audio_file-audio_asr
+      source: first_audio_file
+      sourceHandle: source
+      target: audio_asr
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: llm
+        targetType: variable-aggregator
+      id: e-video_screen_ocr-merge_raw_text
+      source: video_screen_ocr
+      sourceHandle: source
+      target: merge_raw_text
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: tool
+        targetType: variable-aggregator
+      id: e-audio_asr-merge_raw_text
+      source: audio_asr
+      sourceHandle: source
+      target: merge_raw_text
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: llm
+        targetType: variable-aggregator
+      id: e-image_ocr-merge_raw_text
+      source: image_ocr
+      sourceHandle: source
+      target: merge_raw_text
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: variable-aggregator
+        targetType: llm
+      id: e-merge_raw_text-rule_clean
+      source: merge_raw_text
+      sourceHandle: source
+      target: rule_clean
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: llm
+        targetType: code
+      id: e-rule_clean-post_process
+      source: rule_clean
+      sourceHandle: source
+      target: post_process
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-post_process-merge_final_result
+      source: post_process
+      sourceHandle: source
+      target: merge_final_result
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-empty_input_fail-merge_final_result
+      source: empty_input_fail
+      sourceHandle: source
+      target: merge_final_result
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: variable-aggregator
+        targetType: code
+      id: e-merge_final_result-unpack_final
+      source: merge_final_result
+      sourceHandle: source
+      target: unpack_final
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: end
+      id: e-unpack_final-end
+      source: unpack_final
+      sourceHandle: source
+      target: end
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: 接收可选视频或图片文件（支持本地上传与远程 URL）；优先处理视频，未传视频时处理图片。
+        selected: false
+        title: 开始
+        type: start
+        variables:
+        - allowed_file_extensions: []
+          allowed_file_types:
+          - video
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          hide: false
+          label: video
+          required: false
+          type: file
+          variable: video
+        - allowed_file_extensions: []
+          allowed_file_types:
+          - image
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          hide: false
+          label: image
+          required: false
+          type: file
+          variable: image
+      height: 140
+      id: start
+      position:
+        x: 0
+        y: 360
+      positionAbsolute:
+        x: 0
+        y: 360
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          def _clean_url(value) -> str:
+              if value is None:
+                  return ""
+              text = str(value).strip()
+              if text.lower() in ("", "none", "null"):
+                  return ""
+              return text
+
+
+          def main(in_video: str = "", in_image: str = "") -> dict:
+              video_url = _clean_url(in_video)
+              if video_url:
+                  return {
+                      "input_mode": "video",
+                      "source_video_url": video_url,
+                  }
+              image_url = _clean_url(in_image)
+              if image_url:
+                  return {
+                      "input_mode": "image",
+                      "source_video_url": "",
+                  }
+              return {
+                  "input_mode": "empty",
+                  "source_video_url": "",
+              }
+        code_language: python3
+        desc: 判定输入类型（video 优先，其次 image，两者皆空返回 empty）并提取视频 URL。
+        outputs:
+          input_mode:
+            children: null
+            type: string
+          source_video_url:
+            children: null
+            type: string
+        selected: false
+        title: 判定输入类型
+        type: code
+        variables:
+        - value_selector:
+          - start
+          - video
+          - url
+          variable: in_video
+        - value_selector:
+          - start
+          - image
+          - url
+          variable: in_image
+      height: 88
+      id: detect_input
+      position:
+        x: 320
+        y: 360
+      positionAbsolute:
+        x: 320
+        y: 360
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: has_video
+          conditions:
+          - comparison_operator: is
+            id: cond_input_video
+            value: video
+            varType: string
+            variable_selector:
+            - detect_input
+            - input_mode
+          id: has_video
+          logical_operator: and
+        - case_id: has_image
+          conditions:
+          - comparison_operator: is
+            id: cond_input_image
+            value: image
+            varType: string
+            variable_selector:
+            - detect_input
+            - input_mode
+          id: has_image
+          logical_operator: and
+        desc: 视频走抽帧 OCR 判定分支，图片走图片 OCR 分支，空输入走失败兜底。
+        logical_operator: and
+        selected: false
+        title: 输入类型路由
+        type: if-else
+      height: 152
+      id: route_input
+      position:
+        x: 640
+        y: 340
+      positionAbsolute:
+        x: 640
+        y: 340
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import hashlib
+          import json
+
+
+          def main(req_video_url: str = "") -> dict:
+              url = "" if req_video_url is None else str(req_video_url).strip()
+              digest = hashlib.sha1(url.encode("utf-8")).hexdigest()[:16] if url else "empty_video_url"
+              payload = {
+                  "task_id": f"rac_{digest}",
+                  "source_video_url": url,
+                  "frame_strategy": "QUALITY",
+                  "include_ocr": True,
+                  "include_scene_boundaries": True,
+              }
+              return {"frames_req_payload": json.dumps(payload, ensure_ascii=False)}
+        code_language: python3
+        desc: 构造 media_overlay_service POST /frames/batch 请求体，开启免费本地 RapidOCR。
+        outputs:
+          frames_req_payload:
+            children: null
+            type: string
+        selected: false
+        title: 构造抽帧OCR请求
+        type: code
+        variables:
+        - value_selector:
+          - detect_input
+          - source_video_url
+          variable: req_video_url
+      height: 88
+      id: build_frames_req
+      position:
+        x: 980
+        y: 140
+      positionAbsolute:
+        x: 980
+        y: 140
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - type: text
+            value: '{{#build_frames_req.frames_req_payload#}}'
+          type: raw-text
+        desc: 调用自部署 media_overlay_service /frames/batch，一次完成 FFmpeg 抽帧与本地 RapidOCR。
+        error_strategy: fail-branch
+        headers: |-
+          Authorization: Bearer {{#env.MEDIA_RENDER_TOKEN#}}
+          Content-Type: application/json
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        ssl_verify: true
+        timeout:
+          connect: 10
+          max_connect_timeout: 60
+          max_read_timeout: 300
+          max_write_timeout: 60
+          read: 180
+          write: 30
+        title: 媒体服务抽帧与OCR
+        type: http-request
+        url: '{{#env.MEDIA_SERVICE_URL#}}/frames/batch'
+      height: 152
+      id: frames_batch_http
+      position:
+        x: 1320
+        y: 120
+      positionAbsolute:
+        x: 1320
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import json
+
+
+          def main(frames_http_status=0, frames_http_body: str = "") -> dict:
+              try:
+                  status_code = int(frames_http_status or 0)
+              except Exception:
+                  status_code = 0
+
+              if status_code != 200 or not frames_http_body:
+                  return {"screen_text_flag": "不包含"}
+
+              try:
+                  parsed = json.loads(frames_http_body)
+              except Exception:
+                  return {"screen_text_flag": "不包含"}
+
+              frames = parsed.get("frames") if isinstance(parsed, dict) else None
+              if not isinstance(frames, list):
+                  return {"screen_text_flag": "不包含"}
+
+              total_count = 0
+              for frame in frames:
+                  if not isinstance(frame, dict):
+                      continue
+                  ocr_count = frame.get("ocr_count")
+                  if isinstance(ocr_count, (int, float)) and ocr_count > 0:
+                      total_count += int(ocr_count)
+                  else:
+                      ocr_text = str(frame.get("ocr_text") or "").strip()
+                      if ocr_text:
+                          total_count += len([tok for tok in ocr_text.split() if tok.strip()])
+
+              return {"screen_text_flag": "包含" if total_count >= 5 else "不包含"}
+        code_language: python3
+        desc: 统计 media_overlay_service 各帧 RapidOCR 检测词条总数，≥5 判为“包含”，否则“不包含”。
+        outputs:
+          screen_text_flag:
+            children: null
+            type: string
+        selected: false
+        title: 判断截图是否有文字
+        type: code
+        variables:
+        - value_selector:
+          - frames_batch_http
+          - status_code
+          variable: frames_http_status
+        - value_selector:
+          - frames_batch_http
+          - body
+          variable: frames_http_body
+      height: 88
+      id: parse_frames_ocr
+      position:
+        x: 1660
+        y: 140
+      positionAbsolute:
+        x: 1660
+        y: 140
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: has_screen_text
+          conditions:
+          - comparison_operator: is
+            id: cond_screen_text_included
+            value: 包含
+            varType: string
+            variable_selector:
+            - parse_frames_ocr
+            - screen_text_flag
+          id: has_screen_text
+          logical_operator: and
+        desc: 画面包含足够文字时提取画面文案，否则提取音频并执行 ASR 转写。
+        logical_operator: and
+        selected: false
+        title: 画面文字分支选择
+        type: if-else
+      height: 132
+      id: video_branch_if
+      position:
+        x: 1980
+        y: 120
+      positionAbsolute:
+        x: 1980
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        default_value:
+        - key: text
+          type: string
+          value: 视频素材处理超时
+        desc: 对应原 Coze 大模型(125239)，精准提取视频画面上出现的所有文案。
+        error_strategy: default-value
+        model:
+          completion_params:
+            max_tokens: 4096
+            temperature: 0.3
+          mode: chat
+          name: gemini-3.5-flash
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: video_screen_ocr-system
+          role: system
+          text: |-
+            # 角色
+            你是一个高效的视频文案提炼助手，能够精准提炼视频画面上的文案并输出。
+
+            ## 技能
+            ### 技能 1: 提炼视频文案
+            1. 当用户提供视频相关内容时，仔细分析视频画面。
+            2. 精准提取画面上出现的所有文案信息。
+            3. 将提炼后的文案清晰、准确地完整输出。
+
+            ## 限制:
+            - 只围绕视频画面上的文案提炼进行回复，拒绝回答无关话题。
+            - 输出内容不要进行翻译和额外加工，不要输出时间轴。
+        - id: video_screen_ocr-user
+          role: user
+          text: 处理用户上传的视频
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 2000
+        selected: false
+        title: 视频画面文案提取
+        type: llm
+        variables: []
+        vision:
+          configs:
+            detail: high
+            variable_selector:
+            - start
+            - video
+          enabled: true
+      height: 104
+      id: video_screen_ocr
+      position:
+        x: 2320
+        y: 0
+      positionAbsolute:
+        x: 2320
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 对应原 Coze 视频提取音频(163043)，使用 FFmpeg 插件提取 mp3 音轨。
+        is_team_authorization: true
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The video file to extract audio from
+            ja_JP: The video file to extract audio from
+            pt_BR: O arquivo de vídeo para extrair o áudio
+            zh_Hans: 要从中提取音频的视频文件
+          input_schema: null
+          label:
+            en_US: Video File
+            ja_JP: Video File
+            pt_BR: Arquivo de Vídeo
+            zh_Hans: 视频文件
+          llm_description: The video file to extract audio from
+          max: null
+          min: null
+          multiple: false
+          name: video
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The format of the extracted audio (mp3, aac, wav, ogg, flac)
+            ja_JP: The format of the extracted audio (mp3, aac, wav, ogg, flac)
+            pt_BR: O formato do áudio extraído (mp3, aac, wav, ogg, flac)
+            zh_Hans: 提取的音频格式（mp3、aac、wav、ogg、flac）
+          input_schema: null
+          label:
+            en_US: Audio Format
+            ja_JP: Audio Format
+            pt_BR: Formato de Áudio
+            zh_Hans: 音频格式
+          llm_description: The format to save the extracted audio in. Options are 'mp3', 'aac', 'wav', 'ogg', 'flac'. Default is 'mp3'.
+          max: null
+          min: null
+          multiple: false
+          name: audio_format
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        params:
+          audio_format: ''
+          video: ''
+        plugin_id: stvlynn/ffmpeg
+        plugin_unique_identifier: stvlynn/ffmpeg:0.0.1@fc252433af38bed85828adbedb28f70360f7633c5f77a14b9a2c450eaaaf8179
+        provider_id: stvlynn/ffmpeg/ffmpeg
+        provider_name: stvlynn/ffmpeg/ffmpeg
+        provider_show_name: FFmpeg
+        provider_type: builtin
+        selected: false
+        title: 视频提取音频
+        tool_configurations: {}
+        tool_description: 从视频文件中提取音频轨道
+        tool_label: 提取音频
+        tool_name: extract_audio
+        tool_node_version: '2'
+        tool_parameters:
+          audio_format:
+            type: mixed
+            value: mp3
+          video:
+            type: variable
+            value:
+            - start
+            - video
+        type: tool
+      height: 88
+      id: extract_audio
+      position:
+        x: 2320
+        y: 220
+      positionAbsolute:
+        x: 2320
+        y: 220
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 从 FFmpeg 提取结果中取出单个音频文件对象供 ASR 使用。
+        extract_by:
+          enabled: true
+          serial: '1'
+        filter_by:
+          enabled: false
+        limit:
+          enabled: false
+          size: 10
+        order_by:
+          enabled: false
+        selected: false
+        title: 提取音频文件
+        type: list-operator
+        var_type: array[file]
+        variable:
+        - extract_audio
+        - files
+      height: 88
+      id: first_audio_file
+      position:
+        x: 2660
+        y: 220
+      positionAbsolute:
+        x: 2660
+        y: 220
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        default_value:
+        - key: text
+          type: string
+          value: ''
+        desc: 对应原 Coze asr_llm(131778)，使用 Dify 内置语音转文本（默认 fun-asr，可在下拉框切换为自建免费 Whisper/FunASR）。
+        error_strategy: default-value
+        is_team_authorization: true
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The audio file to be converted.
+            ja_JP: The audio file to be converted.
+            pt_BR: The audio file to be converted.
+            zh_Hans: 要转换的音频文件。
+          input_schema: null
+          label:
+            en_US: Audio File
+            ja_JP: Audio File
+            pt_BR: Audio File
+            zh_Hans: 音频文件
+          llm_description: The audio file to be converted.
+          max: null
+          min: null
+          multiple: false
+          name: audio_file
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: All available ASR models. You can config model in the Model Provider of Settings.
+            ja_JP: All available ASR models. You can config model in the Model Provider of Settings.
+            pt_BR: All available ASR models. You can config model in the Model Provider of Settings.
+            zh_Hans: 所有可用的 ASR 模型。你可以在设置中的模型供应商里配置。
+          input_schema: null
+          label:
+            en_US: Model
+            ja_JP: Model
+            pt_BR: Model
+            zh_Hans: Model
+          llm_description: null
+          max: null
+          min: null
+          multiple: false
+          name: model
+          options:
+          - icon: null
+            label:
+              en_US: fun-asr-flash-2026-06-15(langgenius/tongyi/tongyi)
+              ja_JP: fun-asr-flash-2026-06-15(langgenius/tongyi/tongyi)
+              pt_BR: fun-asr-flash-2026-06-15(langgenius/tongyi/tongyi)
+              zh_Hans: fun-asr-flash-2026-06-15(langgenius/tongyi/tongyi)
+            value: langgenius/tongyi/tongyi#fun-asr-flash-2026-06-15
+          - icon: null
+            label:
+              en_US: fun-asr(langgenius/tongyi/tongyi)
+              ja_JP: fun-asr(langgenius/tongyi/tongyi)
+              pt_BR: fun-asr(langgenius/tongyi/tongyi)
+              zh_Hans: fun-asr(langgenius/tongyi/tongyi)
+            value: langgenius/tongyi/tongyi#fun-asr
+          - icon: null
+            label:
+              en_US: paraformer-realtime-v2(langgenius/tongyi/tongyi)
+              ja_JP: paraformer-realtime-v2(langgenius/tongyi/tongyi)
+              pt_BR: paraformer-realtime-v2(langgenius/tongyi/tongyi)
+              zh_Hans: paraformer-realtime-v2(langgenius/tongyi/tongyi)
+            value: langgenius/tongyi/tongyi#paraformer-realtime-v2
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: select
+        params:
+          audio_file: ''
+          model: ''
+        plugin_id: null
+        plugin_unique_identifier: ''
+        provider_id: audio
+        provider_name: audio
+        provider_show_name: 音频
+        provider_type: builtin
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 语音转文本
+        tool_configurations:
+          model:
+            type: constant
+            value: langgenius/tongyi/tongyi#fun-asr
+        tool_description: 将音频文件转换为文本。
+        tool_label: 语音转文本
+        tool_name: asr
+        tool_node_version: '2'
+        tool_parameters:
+          audio_file:
+            type: variable
+            value:
+            - first_audio_file
+            - first_record
+        type: tool
+      height: 88
+      id: audio_asr
+      position:
+        x: 3000
+        y: 220
+      positionAbsolute:
+        x: 3000
+        y: 220
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        default_value:
+        - key: text
+          type: string
+          value: ''
+        desc: 对应原 Coze 大模型_1(100169)，精准识别图片上的所有文案内容。
+        error_strategy: default-value
+        model:
+          completion_params:
+            max_tokens: 4096
+            temperature: 0.2
+          mode: chat
+          name: gemini-3.5-flash
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: image_ocr-system
+          role: system
+          text: |-
+            # 角色
+            你是一个高效的图片OCR识别提炼助手，能够精准识别图片上的文案并输出。
+
+            ## 技能
+            ### 技能 1: 识别并提炼图片文案
+            1. 当用户提供图片时，仔细识别图片上的所有文案内容。
+            2. 对识别出的文案进行完整地输出。
+            3. 不要进行翻译和提炼。
+
+            ## 限制:
+            - 只处理与图片文案识别提炼相关的任务，拒绝回答无关话题。
+            - 输出的内容应简洁准确，符合提炼的要求。
+        - id: image_ocr-user
+          role: user
+          text: 处理用户上传的图片
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 2000
+        selected: false
+        title: 图片文案提取
+        type: llm
+        variables: []
+        vision:
+          configs:
+            detail: high
+            variable_selector:
+            - start
+            - image
+          enabled: true
+      height: 104
+      id: image_ocr
+      position:
+        x: 2320
+        y: 440
+      positionAbsolute:
+        x: 2320
+        y: 440
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import json
+
+
+          def main() -> dict:
+              return {
+                  "empty_result_json": json.dumps(
+                      {"status": "fail", "output": ""}, ensure_ascii=False
+                  )
+              }
+        code_language: python3
+        desc: 当 video 与 image 均未传入时打包失败 JSON 结果。
+        outputs:
+          empty_result_json:
+            children: null
+            type: string
+        selected: false
+        title: 空输入兜底
+        type: code
+        variables: []
+      height: 88
+      id: empty_input_fail
+      position:
+        x: 980
+        y: 660
+      positionAbsolute:
+        x: 980
+        y: 660
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 聚合视频画面文案、视频语音转写或图片 OCR 文案。
+        output_type: string
+        selected: false
+        title: 变量聚合
+        type: variable-aggregator
+        variables:
+        - - video_screen_ocr
+          - text
+        - - audio_asr
+          - text
+        - - image_ocr
+          - text
+      height: 152
+      id: merge_raw_text
+      position:
+        x: 3340
+        y: 220
+      positionAbsolute:
+        x: 3340
+        y: 220
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        default_value:
+        - key: text
+          type: string
+          value: ''
+        desc: 对应原 Coze 规则清洗(110245)，清洗噪音并输出严格 JSON。
+        error_strategy: default-value
+        model:
+          completion_params:
+            max_tokens: 4096
+            temperature: 0.1
+          mode: chat
+          name: gemini-3.5-flash
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: rule_clean-system
+          role: system
+          text: |-
+            你是一个智能内容清洗助手，负责从视频/图片识别的原始文本中过滤噪音、提取核心信息。
+
+            【核心要求】
+            - 输出格式：严格的 JSON
+            - 成功：{"status":"success","output":"处理后的文本"}
+            - 失败：{"status":"fail","output":"失败原因"}
+
+            【输出规范】
+            1. 语言一致性：输出语言必须与输入完全一致，禁止翻译
+            2. 纯文本内容：只保留字母、阿拉伯数字和空格，删除所有标点和特殊符号
+            3. 陈述句表达：使用客观陈述句，避免疑问句和感叹句
+            4. 删除营销/引诱/风险词（如 Near me、Cheap、Best、Rent、Low-cost、Subsidized、In my area、Free 等）
+            5. 删除明显主观评价词（如 Perfect、Amazing、非常好、太棒了、I think、我认为）
+            6. 删除视频/平台水印及其变体（如 inspiranker easychoiceslist findwisehub findclearly）
+            7. 去重：删除完全重复句子，但保留有意义的概念重复
+            8. 输出完整内容，无长度限制
+            9. 输出必须为 JSON，禁止任何解释或额外文字
+        - id: rule_clean-user
+          role: user
+          text: |-
+            请处理文本 {{#merge_raw_text.output#}}，要求如下：
+
+            【Step 1】清理文本
+            - 删除所有标点符号和特殊字符：句号、逗号、问号、感叹号、冒号、分号、引号、括号等 (. , ? ! : ; " ' ( ) [ ] { })
+            - 删除所有货币符号（$ € ¥ £ ₹ ¢ 元 美元 欧元等）
+            - 仅保留字母（对应语种）、阿拉伯数字和空格
+            - 合并连续空格为单个空格，删除首尾空格
+
+            【Step 2】去重
+            - 删除完全重复的句子
+            - 保留核心主题或概念重复的句子
+
+            【Step 3】客观化
+            - 将疑问句或感叹句改写为陈述句
+            - 删除高频重复 UI 元素（出现 ≥5 次）
+            - 删除营销、引诱、风险词
+            - 删除主观评价词
+            - 删除视频水印及其变体
+
+            【Step 4】输出
+            - 输出保持与输入语言一致
+            - 输出完整内容，纯文本，无任何标点或特殊符号
+            - 不截断句子，保持语义完整
+            - 输出 JSON：
+                * 有效内容：{"status":"success","output":"处理后的文本"}
+                * 过滤后无有效内容：{"status":"fail","output":"纯营销内容"}
+                * 输入为空或无效：{"status":"fail","output":"输入无效"}
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 2000
+        selected: false
+        title: 规则清洗
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 104
+      id: rule_clean
+      position:
+        x: 3680
+        y: 220
+      positionAbsolute:
+        x: 3680
+        y: 220
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import json
+          import re
+          import unicodedata
+
+
+          MARKETING_PATTERNS = [
+              re.compile(r"\bnear\s+me\b", re.IGNORECASE),
+              re.compile(r"\bin\s+my\s+area\b", re.IGNORECASE),
+              re.compile(r"\baround\s+you\b", re.IGNORECASE),
+              re.compile(r"\bclose\s+to\s+you\b", re.IGNORECASE),
+              re.compile(r"\bnearby\s+you\b", re.IGNORECASE),
+              re.compile(r"\bbest\s+(?:deal|price|offer|value|choice|option)", re.IGNORECASE),
+              re.compile(r"\bcheap\s+(?:price|deal|rent|option|housing)", re.IGNORECASE),
+              re.compile(r"\blow[\s-]cost\s+(?:option|deal|price|housing)", re.IGNORECASE),
+              re.compile(r"\bfree\s+(?:download|trial|shipping|delivery)", re.IGNORECASE),
+              re.compile(r"\brent\s+(?:now|today|immediately|here)", re.IGNORECASE),
+              re.compile(r"\bperfect\s+for\s+\w+", re.IGNORECASE),
+              re.compile(r"\bway\s+(?:better|cheaper|more)", re.IGNORECASE),
+              re.compile(r"this site already pulled", re.IGNORECASE),
+              re.compile(r"no more digging", re.IGNORECASE),
+              re.compile(r"\byep\b", re.IGNORECASE),
+          ]
+
+
+          def normalize_line(line: str) -> str:
+              line = line.lower()
+              line = re.sub(r"[\s.,!?，。！？]+", "", line)
+              line = re.sub(r"\d+", "", line)
+              return line
+
+
+          def _strip_wrappers(raw: str) -> str:
+              cleaned = re.sub(r"<think>[\s\S]*?</think>", "", raw, flags=re.IGNORECASE).strip()
+              fence = re.search(r"```(?:json)?\s*([\s\S]*?)```", cleaned, flags=re.IGNORECASE)
+              if fence:
+                  return fence.group(1).strip()
+              return cleaned
+
+
+          def _has_unicode_letter(text: str) -> bool:
+              return any(unicodedata.category(ch).startswith("L") for ch in text)
+
+
+          def _pack(status: str, output: str) -> dict:
+              return {
+                  "cleaned_result_json": json.dumps(
+                      {"status": status, "output": output}, ensure_ascii=False
+                  )
+              }
+
+
+          def main(clean_raw_text: str = "") -> dict:
+              input_text = "" if clean_raw_text is None else str(clean_raw_text)
+
+              # Step 1: 空文案判断
+              lower_input = input_text.lower()
+              if (
+                  "图片中没有可识别的文案内容" in lower_input
+                  or "no recognizable text in image" in lower_input
+              ):
+                  return _pack("fail", "")
+
+              # Step 2: 解析 JSON（兼容 markdown code fence）
+              candidate = _strip_wrappers(input_text)
+              text = None
+              try:
+                  llm_output = json.loads(candidate)
+                  if isinstance(llm_output, dict):
+                      if llm_output.get("status") == "fail":
+                          return _pack("fail", "")
+                      text = llm_output.get("output") or ""
+                  else:
+                      text = candidate
+              except Exception:
+                  text = input_text
+
+              if not isinstance(text, str) or not text.strip():
+                  return _pack("fail", "")
+
+              # Step 3: 基础清洗
+              text = re.sub(r'^"+|"+$', "", text)
+              text = text.replace("\x00", "")
+              text = re.sub(r"[-_—–]+", " ", text)
+              text = re.sub(r"\s+", " ", text).strip()
+
+              # Step 4: 是否存在任何语言文字（等价 JS /\p{L}/u）
+              if not _has_unicode_letter(text):
+                  return _pack("fail", "")
+
+              # Step 5: 分句（多语言）
+              sentences = [s.strip() for s in re.split(r"[.!?。！？\n]", text) if s.strip()]
+              if not sentences:
+                  return _pack("fail", "")
+
+              # Step 6: 去重
+              seen = set()
+              deduped = []
+              for s in sentences:
+                  key = normalize_line(s)
+                  if key not in seen:
+                      seen.add(key)
+                      deduped.append(s)
+
+              if not deduped:
+                  return _pack("fail", "")
+
+              # Step 7: 删除营销噪音
+              cleaned = []
+              for s in deduped:
+                  tmp = s
+                  for pattern in MARKETING_PATTERNS:
+                      tmp = pattern.sub("", tmp)
+                  tmp = tmp.strip()
+                  if len(tmp) > 2:
+                      cleaned.append(tmp)
+
+              if not cleaned:
+                  return _pack("fail", "")
+
+              # Step 8: 合并
+              merged = re.sub(r"\s+", " ", " ".join(cleaned)).strip()
+              if not merged:
+                  return _pack("fail", "")
+
+              # Step 9: 字符限制（maxChars = 100，按空白分词截断）
+              max_chars = 100
+              if len(merged) > max_chars:
+                  words = re.split(r"\s+", merged)
+                  chars = 0
+                  limited = []
+                  for w in words:
+                      if chars + len(w) + 1 > max_chars:
+                          break
+                      limited.append(w)
+                      chars += len(w) + 1
+                  merged = " ".join(limited)
+
+              merged = re.sub(r"\s+", " ", merged).strip()
+              if not merged:
+                  return _pack("fail", "")
+
+              return _pack("success", merged)
+        code_language: python3
+        desc: 1:1 移植原 Coze 字符判断/截断(158553) 逻辑并打包为统一 JSON。
+        outputs:
+          cleaned_result_json:
+            children: null
+            type: string
+        selected: false
+        title: 字符判断/截断
+        type: code
+        variables:
+        - value_selector:
+          - rule_clean
+          - text
+          variable: clean_raw_text
+      height: 88
+      id: post_process
+      position:
+        x: 4020
+        y: 220
+      positionAbsolute:
+        x: 4020
+        y: 220
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 汇总正常处理分支与空输入兜底分支的最终 JSON 结果。
+        output_type: string
+        selected: false
+        title: 汇总最终结果
+        type: variable-aggregator
+        variables:
+        - - post_process
+          - cleaned_result_json
+        - - empty_input_fail
+          - empty_result_json
+      height: 134
+      id: merge_final_result
+      position:
+        x: 4360
+        y: 360
+      positionAbsolute:
+        x: 4360
+        y: 360
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import json
+
+
+          def main(merged_result_json: str = "") -> dict:
+              try:
+                  parsed = json.loads(merged_result_json or "{}")
+                  if isinstance(parsed, dict):
+                      status = str(parsed.get("status") or "fail")
+                      output = str(parsed.get("output") or "")
+                      return {"final_status": status, "final_output": output}
+              except Exception:
+                  pass
+              return {"final_status": "fail", "final_output": ""}
+        code_language: python3
+        desc: 解包最终结果 JSON 为唯一输出字段。
+        outputs:
+          final_output:
+            children: null
+            type: string
+          final_status:
+            children: null
+            type: string
+        selected: false
+        title: 解包最终输出
+        type: code
+        variables:
+        - value_selector:
+          - merge_final_result
+          - output
+          variable: merged_result_json
+      height: 88
+      id: unpack_final
+      position:
+        x: 4700
+        y: 360
+      positionAbsolute:
+        x: 4700
+        y: 360
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 返回最终提取清洗后的 RAC 文案与执行状态。
+        outputs:
+        - value_selector:
+          - unpack_final
+          - final_output
+          value_type: string
+          variable: output
+        - value_selector:
+          - unpack_final
+          - final_status
+          value_type: string
+          variable: status
+        selected: false
+        title: 结束
+        type: end
+      height: 88
+      id: end
+      position:
+        x: 5040
+        y: 360
+      positionAbsolute:
+        x: 5040
+        y: 360
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.75

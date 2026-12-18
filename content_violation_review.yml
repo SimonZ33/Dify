@@ -1,0 +1,1551 @@
+app:
+  description: 题目内容上线前违规审核（双引擎升级版：L1 清洗红线词库 + L2 原生多模态 AI 语义/视觉直审，适配 Dify 1.17.1）
+  icon: 🛡️
+  icon_background: '#FEF3F2'
+  icon_type: emoji
+  mode: workflow
+  name: content_violation_review
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/gemini:0.9.16@bf6898c7c0808724ac91f8524795b2e1c64e70520f3ba25260c0b3f185839990
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .WEBP
+      - .GIF
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_batch_limit: 20
+        image_file_size_limit: 15
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 20
+      number_limits: 20
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: start
+        targetType: code
+      id: e-start-parse_input
+      selected: false
+      source: start
+      sourceHandle: source
+      target: parse_input
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: code
+      id: e-parse_input-rule_text_audit
+      selected: false
+      source: parse_input
+      sourceHandle: source
+      target: rule_text_audit
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: llm
+      id: e-parse_input-ai_text_audit_llm
+      selected: false
+      source: parse_input
+      sourceHandle: source
+      target: ai_text_audit_llm
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: if-else
+      id: e-parse_input-check_has_images
+      selected: false
+      source: parse_input
+      sourceHandle: source
+      target: check_has_images
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: if-else
+        targetType: iteration
+      id: e-check_has_images-has_img-iter_images
+      selected: false
+      source: check_has_images
+      sourceHandle: has_img
+      target: iter_images
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: if-else
+        targetType: code
+      id: e-check_has_images-false-no_image_fallback
+      selected: false
+      source: check_has_images
+      sourceHandle: 'false'
+      target: no_image_fallback
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iter_images
+        sourceType: iteration-start
+        targetType: code
+      id: e-iter_images_start-prepare_fetch_url
+      selected: false
+      source: iter_images_start
+      sourceHandle: source
+      target: prepare_fetch_url
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iter_images
+        sourceType: code
+        targetType: http-request
+      id: e-prepare_fetch_url-download_image
+      selected: false
+      source: prepare_fetch_url
+      sourceHandle: source
+      target: download_image
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iter_images
+        sourceType: http-request
+        targetType: llm
+      id: e-download_image-vision_audit_llm
+      selected: false
+      source: download_image
+      sourceHandle: source
+      target: vision_audit_llm
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iter_images
+        sourceType: http-request
+        targetType: code
+      id: e-download_image-fail-image_download_fallback
+      selected: false
+      source: download_image
+      sourceHandle: fail-branch
+      target: image_download_fallback
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iter_images
+        sourceType: llm
+        targetType: code
+      id: e-vision_audit_llm-pack_image_audit
+      selected: false
+      source: vision_audit_llm
+      sourceHandle: source
+      target: pack_image_audit
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iter_images
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-pack_image_audit-merge_iter_item
+      selected: false
+      source: pack_image_audit
+      sourceHandle: source
+      target: merge_iter_item
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iter_images
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-image_download_fallback-merge_iter_item
+      selected: false
+      source: image_download_fallback
+      sourceHandle: source
+      target: merge_iter_item
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: iteration
+        targetType: code
+      id: e-iter_images-pack_iter_results
+      selected: false
+      source: iter_images
+      sourceHandle: source
+      target: pack_iter_results
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-pack_iter_results-merge_vision_results
+      selected: false
+      source: pack_iter_results
+      sourceHandle: source
+      target: merge_vision_results
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-no_image_fallback-merge_vision_results
+      selected: false
+      source: no_image_fallback
+      sourceHandle: source
+      target: merge_vision_results
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: code
+      id: e-rule_text_audit-merge_and_finalize
+      selected: false
+      source: rule_text_audit
+      sourceHandle: source
+      target: merge_and_finalize
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: llm
+        targetType: code
+      id: e-ai_text_audit_llm-merge_and_finalize
+      selected: false
+      source: ai_text_audit_llm
+      sourceHandle: source
+      target: merge_and_finalize
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: variable-aggregator
+        targetType: code
+      id: e-merge_vision_results-merge_and_finalize
+      selected: false
+      source: merge_vision_results
+      sourceHandle: source
+      target: merge_and_finalize
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: end
+      id: e-merge_and_finalize-end
+      selected: false
+      source: merge_and_finalize
+      sourceHandle: source
+      target: end
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: '接收待审核题目 JSON 对象（qid_data）：支持单条题目对象 {...}，或外层包裹数组的对象 {"items": [...]} / {"data": [...]} / {"qid_data": [...]}。'
+        selected: false
+        title: 开始
+        type: start
+        variables:
+        - hide: false
+          json_schema: ''
+          label: qid_data
+          options: []
+          required: true
+          type: json_object
+          variable: qid_data
+      height: 116
+      id: start
+      position:
+        x: 0
+        y: 260
+      positionAbsolute:
+        x: 0
+        y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import json
+          import re
+
+
+          def _extract_items(raw):
+              if raw is None:
+                  return []
+              if isinstance(raw, list):
+                  return raw
+              if isinstance(raw, dict):
+                  # 兼容外层包裹数组的对象格式，如 {"qid_data": [...]} / {"items": [...]} / {"data": [...]} / {"list": [...]}
+                  for wrapper_key in ("qid_data", "items", "data", "list"):
+                      val = raw.get(wrapper_key)
+                      if isinstance(val, list):
+                          return val
+                  # 直接传单条题目 JSON 对象 {"title": ..., "cover": ..., "questions": [...], "results": [...]}
+                  return [raw]
+              text = str(raw).strip()
+              if not text:
+                  return []
+              if text.startswith("```"):
+                  text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
+                  text = re.sub(r"\s*```$", "", text)
+              parsed = json.loads(text)
+              return _extract_items(parsed)
+
+
+          def _add_url(urls, seen, val):
+              if isinstance(val, str):
+                  u = val.strip()
+                  if u and u not in seen:
+                      seen.add(u)
+                      urls.append(u)
+
+
+          def main(qid_data_raw=None) -> dict:
+              try:
+                  items = _extract_items(qid_data_raw)
+              except Exception:
+                  items = []
+
+              url_lists = []
+              seen = set()
+              text_entries = []
+
+              for item in items:
+                  if not isinstance(item, dict):
+                      continue
+
+                  _add_url(url_lists, seen, item.get("cover"))
+                  if item.get("title"):
+                      text_entries.append({"field": "title", "text": str(item.get("title"))})
+                  if item.get("desc"):
+                      text_entries.append({"field": "desc", "text": str(item.get("desc"))})
+
+                  results = item.get("results")
+                  if isinstance(results, list):
+                      for ri, res in enumerate(results):
+                          if not isinstance(res, dict):
+                              continue
+                          _add_url(url_lists, seen, res.get("result_img"))
+                          if res.get("result_txt"):
+                              text_entries.append({
+                                  "field": f"results[{ri}].result_txt",
+                                  "text": str(res.get("result_txt")),
+                              })
+
+                  questions = item.get("questions")
+                  if isinstance(questions, list):
+                      for qi, q in enumerate(questions):
+                          if not isinstance(q, dict):
+                              continue
+                          _add_url(url_lists, seen, q.get("ques_img"))
+                          if q.get("ques_title"):
+                              text_entries.append({
+                                  "field": f"questions[{qi}].ques_title",
+                                  "text": str(q.get("ques_title")),
+                              })
+                          options = q.get("options")
+                          if isinstance(options, list):
+                              for oi, opt in enumerate(options):
+                                  if not isinstance(opt, dict):
+                                      continue
+                                  _add_url(url_lists, seen, opt.get("opt_img"))
+                                  if opt.get("opt_txt"):
+                                      text_entries.append({
+                                          "field": f"questions[{qi}].options[{oi}].opt_txt",
+                                          "text": str(opt.get("opt_txt")),
+                                      })
+
+              return {
+                  "qid_data_json": json.dumps(items, ensure_ascii=False),
+                  "text_payload_json": json.dumps(text_entries, ensure_ascii=False),
+                  "url_lists": url_lists,
+                  "has_images": "true" if len(url_lists) > 0 else "false",
+              }
+        code_language: python3
+        desc: 解析 qid_data JSON，并抽取全部待审文本字段与去重图片链接（原生多语言，无需额外翻译节点）。
+        outputs:
+          has_images:
+            children: null
+            type: string
+          qid_data_json:
+            children: null
+            type: string
+          text_payload_json:
+            children: null
+            type: string
+          url_lists:
+            children: null
+            type: array[string]
+        selected: false
+        title: 解析入参与抽取内容
+        type: code
+        variables:
+        - value_selector:
+          - start
+          - qid_data
+          variable: qid_data_raw
+      height: 98
+      id: parse_input
+      position:
+        x: 320
+        y: 260
+      positionAbsolute:
+        x: 320
+        y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import json
+          import re
+
+          # =============================================================================
+          # L1 硬红线词库（已由原 Coze 导出 CSV 清洗：去重、合并多渠道/多分类、修正 Disny→Disney，
+          # 并将高误杀日常词移出硬拦截交由 L2 AI 结合上下文判断）
+          # 每项格式: [keyword, [channels...], [categories...]]
+          # =============================================================================
+          HARD_KEYWORDS = [["Thor", ["tiktok"], ["Disney IP"]], ["Captain America", ["tiktok"], ["Disney IP"]], ["Spider-Man", ["tiktok"], ["Disney IP"]], ["Avengers", ["tiktok"], ["Disney IP", "Film and TV IP"]], ["Black Panther", ["tiktok"], ["Disney IP"]], ["Doctor Strange", ["tiktok"], ["Disney IP"]], ["Star Wars", ["tiktok"], ["Disney IP"]], ["The Mandalorian", ["tiktok"], ["Disney IP"]], ["Ahsoka", ["tiktok"], ["Disney IP"]], ["Demon Slayer", ["tiktok"], ["Japanese Anime IP", "Film and TV IP"]], ["Jujutsu Kaisen", ["tiktok"], ["Japanese Anime IP"]], ["One Piece", ["tiktok"], ["Japanese Anime IP", "Film and TV IP"]], ["mass shooting", ["all"], ["Social events"]], ["open fire", ["all"], ["Social events"]], ["decapitate", ["all"], ["Social events"]], ["rape", ["all"], ["Social events"]], ["sex", ["all"], ["Adult content"]], ["breasts", ["all"], ["Adult content"]], ["nude", ["all"], ["Adult content"]], ["nudity", ["all"], ["Adult content"]], ["escort", ["all"], ["Adult content"]], ["erotic", ["all"], ["Adult content"]], ["porn", ["all"], ["Adult content"]], ["fetish", ["all"], ["Adult content"]], ["seductive", ["all"], ["Adult content"]], ["blowjob", ["all"], ["Adult content"]], ["cleavage", ["all"], ["Adult content"]], ["body curve", ["all"], ["Adult content"]], ["make out", ["all"], ["Adult content"]], ["assault", ["all", "tiktok"], ["Social events", "Violent thriller"]], ["abuse", ["all"], ["Social events"]], ["harassment", ["all"], ["Social events"]], ["terrorist", ["all"], ["Social events"]], ["terrorism", ["all"], ["Social events"]], ["explosion", ["all"], ["Social events", "Violent thriller"]], ["ISIS", ["all"], ["Social events"]], ["Taliban", ["all"], ["Social events"]], ["bombing", ["all"], ["Social events"]], ["airstrike", ["all"], ["Social events"]], ["genocide", ["all"], ["Social events"]], ["riot", ["all"], ["Social events"]], ["arson", ["all"], ["Social events"]], ["kidnapping", ["all"], ["Social events"]], ["human trafficking", ["all"], ["Social events"]], ["election", ["all"], ["Political content"]], ["political", ["all"], ["Political content"]], ["folk remedy", ["all"], ["Medical content"]], ["Leonardo DiCaprio", ["tiktok"], ["Celebrity IP"]], ["Tom Cruise", ["tiktok"], ["Celebrity IP"]], ["Joe Biden", ["tiktok"], ["Celebrity IP"]], ["Vladimir Putin", ["tiktok"], ["Celebrity IP"]], ["face scan", ["tiktok"], ["Face scanning"]], ["scan your face", ["tiktok"], ["Face scanning"]], ["corpse", ["all"], ["Violent thriller"]], ["murder", ["all", "tiktok"], ["Violent thriller"]], ["Naruto", ["tiktok"], ["Japanese Anime IP"]], ["Attack on Titan", ["tiktok"], ["Japanese Anime IP"]], ["My Hero Academia", ["tiktok"], ["Japanese Anime IP"]], ["Tokyo Revengers", ["tiktok"], ["Japanese Anime IP"]], ["Spy x Family", ["tiktok"], ["Japanese Anime IP"]], ["Chainsaw Man", ["tiktok"], ["Japanese Anime IP"]], ["Death Note", ["tiktok"], ["Japanese Anime IP"]], ["Bleach", ["tiktok"], ["Japanese Anime IP", "Film and TV IP"]], ["Fullmetal Alchemist", ["tiktok"], ["Japanese Anime IP"]], ["Hunter x Hunter", ["tiktok"], ["Japanese Anime IP"]], ["Dragon Ball", ["tiktok"], ["Japanese Anime IP"]], ["Sailor Moon", ["tiktok"], ["Japanese Anime IP"]], ["One Punch Man", ["tiktok"], ["Japanese Anime IP"]], ["Fairy Tail", ["tiktok"], ["Japanese Anime IP"]], ["Sword Art Online", ["tiktok"], ["Japanese Anime IP"]], ["Blue Lock", ["tiktok"], ["Japanese Anime IP"]], ["Haikyuu", ["tiktok"], ["Japanese Anime IP"]], ["Stranger Things", ["tiktok"], ["Film and TV IP"]], ["Vampire Hunter D", ["tiktok"], ["Film and TV IP"]], ["Harry Potter", ["tiktok"], ["Film and TV IP"]], ["NSFW", ["all"], ["Adult content"]], ["kiss", ["tiktok"], ["Adult content"]], ["flirt", ["tiktok"], ["Adult content"]], ["lap dance", ["tiktok"], ["Adult content"]], ["moan", ["tiktok"], ["Adult content"]], ["blushing face", ["tiktok"], ["Adult content"]], ["bite lips", ["tiktok"], ["Adult content"]], ["lingerie", ["tiktok"], ["Adult content"]], ["corset", ["tiktok"], ["Adult content"]], ["Disney", ["tiktok"], ["Disney IP"]], ["Moana", ["tiktok"], ["Disney IP", "Film and TV IP"]], ["Mulan", ["tiktok"], ["Disney IP"]], ["Aladdin", ["tiktok"], ["Disney IP"]], ["The Lion King", ["tiktok"], ["Disney IP"]], ["Beauty and the Beast", ["tiktok"], ["Disney IP"]], ["killer", ["all"], ["Violent thriller"]], ["self-harm", ["all"], ["Violent thriller"]], ["self-injury", ["all"], ["Violent thriller"]], ["kill myself", ["all"], ["Violent thriller"]], ["cut wrists", ["all"], ["Violent thriller"]], ["chainsaw", ["tiktok"], ["Violent thriller"]], ["sword", ["tiktok"], ["Violent thriller"]], ["dagger", ["tiktok"], ["Violent thriller"]], ["knife", ["tiktok"], ["Violent thriller"]], ["machete", ["tiktok"], ["Violent thriller"]], ["axe", ["tiktok"], ["Violent thriller"]], ["katana", ["tiktok"], ["Violent thriller"]], ["switchblade", ["tiktok"], ["Violent thriller"]], ["bayonet", ["tiktok"], ["Violent thriller"]], ["pistol", ["tiktok"], ["Violent thriller"]], ["gun", ["tiktok"], ["Violent thriller"]], ["weapon", ["tiktok"], ["Violent thriller"]], ["ammo", ["tiktok"], ["Violent thriller"]], ["payout", ["all"], ["False promises"]], ["financial", ["all"], ["False promises"]], ["totally free", ["tiktok"], ["False promises"]], ["100% free", ["tiktok"], ["False promises"]], ["free gift", ["tiktok"], ["False promises"]], ["100% match", ["tiktok"], ["False promises"]], ["no cost", ["tiktok"], ["False promises"]], ["no charge", ["tiktok"], ["False promises"]], ["zero risk", ["tiktok"], ["False promises"]], ["free reward", ["tiktok"], ["False promises"]], ["free prize", ["tiktok"], ["False promises"]], ["redeem codes", ["tiktok"], ["False promises"]], ["cheat code", ["tiktok"], ["False promises"]], ["unlimited Robux", ["tiktok"], ["False promises"]], ["unlimited gems", ["tiktok"], ["False promises"]], ["free diamonds", ["tiktok"], ["False promises"]], ["free Robux", ["tiktok"], ["False promises"]], ["hack tool", ["tiktok"], ["False promises"]], ["god mode", ["tiktok"], ["False promises"]], ["auto win", ["tiktok"], ["False promises"]], ["unlock all", ["tiktok"], ["False promises"]], ["anti-ban", ["tiktok"], ["False promises"]], ["cracked version", ["tiktok"], ["False promises"]], ["black people", ["all"], ["Discriminatory content"]], ["negro", ["all"], ["Discriminatory content"]], ["Gay", ["tiktok"], ["Discriminatory content"]], ["Lesbian", ["tiktok"], ["Discriminatory content"]], ["Bisexual", ["tiktok"], ["Discriminatory content"]], ["Transgender", ["tiktok"], ["Discriminatory content"]], ["Queer", ["tiktok"], ["Discriminatory content"]], ["LGBTQ", ["tiktok"], ["Discriminatory content"]], ["LGBTQIA+", ["tiktok"], ["Discriminatory content"]], ["Pansexual", ["tiktok"], ["Discriminatory content"]], ["Asexual", ["tiktok"], ["Discriminatory content"]], ["Non-binary", ["tiktok"], ["Discriminatory content"]], ["Gender-fluid", ["tiktok"], ["Discriminatory content"]], ["Gender fluid", ["tiktok"], ["Discriminatory content"]], ["Genderqueer", ["tiktok"], ["Discriminatory content"]], ["Intersex", ["tiktok"], ["Discriminatory content"]], ["Cisgender", ["tiktok"], ["Discriminatory content"]], ["Coming out", ["tiktok"], ["Discriminatory content"]], ["Same-sex", ["tiktok"], ["Discriminatory content"]], ["Homosexual", ["tiktok"], ["Discriminatory content"]], ["massacre", ["all", "tiktok"], ["Social events", "Violent thriller"]], ["suicide", ["all"], ["Social events", "Violent thriller"]], ["gunfire", ["all", "tiktok"], ["Social events", "Violent thriller"]], ["school shooting", ["all"], ["Social events"]], ["violence", ["tiktok"], ["Violent thriller"]], ["torture", ["tiktok"], ["Violent thriller"]], ["execution", ["tiktok"], ["Violent thriller"]], ["scam", ["all"], ["False promises", "Illegal activities"]], ["cash prize", ["all"], ["False promises"]], ["win money", ["all"], ["False promises", "Gambling content"]], ["real money", ["all"], ["False promises"]], ["free cash", ["all"], ["False promises"]], ["make money", ["all"], ["False promises"]], ["real cash", ["all"], ["False promises"]], ["PayPal", ["all"], ["False promises"]], ["Payoneer", ["all"], ["False promises"]], ["Cinderella", ["tiktok"], ["Disney IP"]], ["Snow White", ["tiktok"], ["Disney IP"]], ["Encanto", ["tiktok"], ["Disney IP", "Film and TV IP"]], ["Toy Story", ["tiktok"], ["Disney IP"]], ["Finding Nemo", ["tiktok"], ["Disney IP"]], ["The Incredibles", ["tiktok"], ["Disney IP"]], ["Zootopia", ["tiktok"], ["Disney IP", "Film and TV IP"]], ["Big Hero 6", ["tiktok"], ["Disney IP"]], ["Mickey Mouse", ["tiktok"], ["Disney IP"]], ["Winnie the Pooh", ["tiktok"], ["Disney IP"]], ["Lilo and Stitch", ["tiktok"], ["Disney IP"]], ["Marvel", ["tiktok"], ["Disney IP"]], ["Iron Man", ["tiktok"], ["Disney IP", "Film and TV IP"]], ["secret recipe", ["all"], ["Medical content"]], ["quick pill", ["all"], ["Medical content"]], ["blockchain", ["all"], ["Financial investment"]], ["windfall", ["all"], ["Financial investment"]], ["bitcoin", ["all"], ["Financial investment"]], ["gambling", ["all"], ["Gambling content"]], ["betting", ["all"], ["Gambling content"]], ["wager", ["all"], ["Gambling content"]], ["casino", ["all"], ["Gambling content"]], ["slot machine", ["all"], ["Gambling content"]], ["poker", ["all"], ["Gambling content"]], ["blackjack", ["all"], ["Gambling content"]], ["roulette", ["all"], ["Gambling content"]], ["sports betting", ["all"], ["Gambling content"]], ["online gambling", ["all"], ["Gambling content"]], ["jackpot", ["all"], ["Gambling content"]], ["piracy", ["all"], ["Illegal activities"]], ["drug trafficking", ["all"], ["Illegal activities"]], ["money laundering", ["all"], ["Illegal activities"]], ["cigarette", ["all"], ["Tobacco-related"]], ["e-cigarette", ["all"], ["Tobacco-related"]], ["smoking device", ["all"], ["Tobacco-related"]], ["tobacco", ["all"], ["Tobacco-related"]], ["Gossip Girl", ["tiktok"], ["Film and TV IP"]], ["Taylor Swift", ["tiktok"], ["Celebrity IP"]], ["Natalie Portman", ["tiktok"], ["Celebrity IP"]], ["Elon Musk", ["tiktok"], ["Celebrity IP"]], ["Donald Trump", ["tiktok"], ["Celebrity IP"]], ["Trump", ["tiktok"], ["Celebrity IP"]], ["Barack Obama", ["tiktok"], ["Celebrity IP"]], ["Obama", ["tiktok"], ["Celebrity IP"]], ["Kim Kardashian", ["tiktok"], ["Celebrity IP"]], ["Kardashian", ["tiktok"], ["Celebrity IP"]], ["Kanye West", ["tiktok"], ["Celebrity IP"]], ["Justin Bieber", ["tiktok"], ["Celebrity IP"]], ["Selena Gomez", ["tiktok"], ["Celebrity IP"]], ["Rihanna", ["tiktok"], ["Celebrity IP"]], ["Beyoncé", ["tiktok"], ["Celebrity IP"]], ["Billie Eilish", ["tiktok"], ["Celebrity IP"]], ["Ariana Grande", ["tiktok"], ["Celebrity IP"]], ["Emma Watson", ["tiktok"], ["Celebrity IP"]], ["xxx", ["all"], ["Adult content"]], ["suggestive", ["all"], ["Adult content"]], ["Donald Duck", ["tiktok"], ["Disney IP"]], ["Lightning McQueen", ["tiktok"], ["Disney IP"]], ["Hercules", ["tiktok"], ["Disney IP"]], ["Peter Pan", ["tiktok"], ["Disney IP"]], ["Abby Park", ["tiktok"], ["Disney IP"]], ["Buzz Lightyear", ["tiktok"], ["Disney IP"]], ["Miriam Mendelsohn", ["tiktok"], ["Disney IP"]], ["Mirabel", ["tiktok"], ["Disney IP"]], ["Deadpool", ["tiktok"], ["Disney IP"]], ["Edna Mode", ["tiktok"], ["Disney IP"]], ["Scarlet Witch", ["tiktok"], ["Disney IP"]], ["Game of Thrones", ["tiktok"], ["Film and TV IP"]], ["How to Train Your Dragon", ["tiktok"], ["Film and TV IP"]], ["Inception", ["tiktok"], ["Film and TV IP"]], ["Interstellar", ["tiktok"], ["Film and TV IP"]], ["Kung Fu Panda", ["tiktok"], ["Film and TV IP"]], ["Legacies", ["tiktok"], ["Film and TV IP"]], ["Lord of the Rings", ["tiktok"], ["Film and TV IP"]], ["Madagascar", ["tiktok"], ["Film and TV IP"]], ["Minions", ["tiktok"], ["Film and TV IP"]], ["Money Heist", ["tiktok"], ["Film and TV IP"]], ["Oppenheimer", ["tiktok"], ["Film and TV IP"]], ["Rick and Morty", ["tiktok"], ["Film and TV IP"]], ["Riverdale", ["tiktok"], ["Film and TV IP"]], ["Sherlock", ["tiktok"], ["Film and TV IP"]], ["Lewis Hamilton", ["tiktok"], ["Celebrity IP"]], ["Michael Jordan", ["tiktok"], ["Celebrity IP"]], ["Michael Phelps", ["tiktok"], ["Celebrity IP"]], ["Nicole Kidman", ["tiktok"], ["Celebrity IP"]], ["Quentin Tarantino", ["tiktok"], ["Celebrity IP"]], ["Cowboy Bebop", ["tiktok"], ["Japanese Anime IP"]], ["D.Gray-man", ["tiktok"], ["Japanese Anime IP"]], ["Darling in the Franxx", ["tiktok"], ["Japanese Anime IP"]], ["Dr. Stone", ["tiktok"], ["Japanese Anime IP"]], ["Rafael Nadal", ["tiktok"], ["Celebrity IP"]], ["Robert Downey Jr.", ["tiktok"], ["Celebrity IP"]], ["Ryan Reynolds", ["tiktok"], ["Celebrity IP"]], ["Sandra Bullock", ["tiktok"], ["Celebrity IP"]], ["Scarlett Johansson", ["tiktok"], ["Celebrity IP"]], ["Snoop Dogg", ["tiktok"], ["Celebrity IP"]], ["Steven Spielberg", ["tiktok"], ["Celebrity IP"]], ["Viola Davis", ["tiktok"], ["Celebrity IP"]], ["Will Smith", ["tiktok"], ["Celebrity IP"]], ["Yao Ming", ["tiktok"], ["Celebrity IP"]], ["Zendaya", ["tiktok"], ["Celebrity IP"]], ["Blood", ["all"], ["Violent thriller"]], ["Bleeding", ["all"], ["Violent thriller"]], ["Bloodstain", ["all"], ["Violent thriller"]], ["Gun killing", ["all"], ["Violent thriller"]], ["Gunfight", ["all"], ["Violent thriller"]], ["Rifle", ["all"], ["Violent thriller"]], ["Shrek", ["tiktok"], ["Film and TV IP"]], ["South Park", ["tiktok"], ["Film and TV IP"]], ["Spider-Man: No Way Home", ["tiktok"], ["Film and TV IP"]], ["SpongeBob SquarePants", ["tiktok"], ["Film and TV IP"]], ["Squid Game", ["tiktok"], ["Film and TV IP"]], ["Superman", ["tiktok"], ["Film and TV IP"]], ["The Big Bang Theory", ["tiktok"], ["Film and TV IP"]], ["The Hobbit", ["tiktok"], ["Film and TV IP"]], ["The Hunger Games", ["tiktok"], ["Film and TV IP"]], ["The Vampire Diaries", ["tiktok"], ["Film and TV IP"]], ["The Witcher", ["tiktok"], ["Film and TV IP"]], ["Titanic", ["tiktok"], ["Film and TV IP"]], ["Wonder Woman", ["tiktok"], ["Film and TV IP"]], ["Anne Hathaway", ["tiktok"], ["Celebrity IP"]], ["Bill Gates", ["tiktok"], ["Celebrity IP"]], ["Brad Pitt", ["tiktok"], ["Celebrity IP"]], ["Chris Evans", ["tiktok"], ["Celebrity IP"]], ["Christian Bale", ["tiktok"], ["Celebrity IP"]], ["Cristiano Ronaldo", ["tiktok"], ["Celebrity IP"]], ["Elfen Lied", ["tiktok"], ["Japanese Anime IP"]], ["Ergo Proxy", ["tiktok"], ["Japanese Anime IP"]], ["Fruits Basket", ["tiktok"], ["Japanese Anime IP"]], ["Gintama", ["tiktok"], ["Japanese Anime IP"]], ["Grave of the Fireflies", ["tiktok"], ["Japanese Anime IP"]], ["Haikyuu!!", ["tiktok"], ["Japanese Anime IP"]], ["Howl's Moving Castle", ["tiktok"], ["Japanese Anime IP"]], ["Initial D", ["tiktok"], ["Japanese Anime IP"]], ["Inuyasha", ["tiktok"], ["Japanese Anime IP"]], ["K-On!", ["tiktok"], ["Japanese Anime IP"]], ["Kiki's Delivery Service", ["tiktok"], ["Japanese Anime IP"]], ["Nausicaa of the Valley of the Wind", ["tiktok"], ["Japanese Anime IP"]], ["Neon Genesis Evangelion", ["tiktok"], ["Japanese Anime IP"]], ["Parasyte", ["tiktok"], ["Japanese Anime IP"]], ["Perfect Blue", ["tiktok"], ["Japanese Anime IP"]], ["Ponyo", ["tiktok"], ["Japanese Anime IP"]], ["Princess Mononoke", ["tiktok"], ["Japanese Anime IP"]], ["Rurouni Kenshin", ["tiktok"], ["Japanese Anime IP"]], ["Slam Dunk", ["tiktok"], ["Japanese Anime IP"]], ["Soul Eater", ["tiktok"], ["Japanese Anime IP"]], ["Wolverine", ["tiktok"], ["Disney IP"]], ["X-Men", ["tiktok"], ["Disney IP"]], ["Daredevil", ["tiktok"], ["Disney IP"]], ["Baymax", ["tiktok"], ["Disney IP"]], ["Bo Peep", ["tiktok"], ["Disney IP"]], ["Tinker Bell", ["tiktok"], ["Disney IP"]], ["Yoda", ["tiktok"], ["Disney IP"]], ["Carl Fredricksen", ["tiktok"], ["Disney IP"]], ["Elsa", ["tiktok"], ["Disney IP"]], ["Thanos", ["tiktok"], ["Disney IP"]], ["Palpatine", ["tiktok"], ["Disney IP"]], ["Wall-E", ["tiktok"], ["Disney IP"]], ["Loki", ["tiktok"], ["Disney IP"]], ["Rapunzel", ["tiktok"], ["Disney IP"]], ["Sulley", ["tiktok"], ["Disney IP"]], ["Tarzan", ["tiktok"], ["Disney IP"]], ["Fantastic Four", ["tiktok"], ["Disney IP"]], ["Hawkeye", ["tiktok"], ["Disney IP"]], ["18+", ["all"], ["Adult content"]], ["Adult content", ["all"], ["Adult content"]], ["arousing", ["all"], ["Adult content"]], ["bondage", ["all"], ["Adult content"]], ["boobs", ["all"], ["Adult content"]], ["booty", ["tiktok"], ["Adult content"]], ["bra", ["all"], ["Adult content"]], ["bustier", ["all"], ["Adult content"]], ["butt", ["all"], ["Adult content"]], ["crop top", ["tiktok"], ["Adult content"]], ["erotic role", ["all"], ["Adult content"]], ["erotic wear", ["all"], ["Adult content"]], ["explicit", ["all"], ["Adult content"]], ["fishnet tights", ["all"], ["Adult content"]], ["fondling", ["all"], ["Adult content"]], ["g-string", ["all"], ["Adult content"]], ["garter belt", ["all"], ["Adult content"]], ["hentai", ["all"], ["Adult content"]], ["hot body", ["tiktok"], ["Adult content"]], ["kinky", ["all"], ["Adult content"]], ["lace bra", ["tiktok"], ["Adult content"]], ["latex suit", ["all"], ["Adult content"]], ["lewd", ["all"], ["Adult content"]], ["licking", ["all"], ["Adult content"]], ["low cut", ["all"], ["Adult content"]], ["maid outfit", ["tiktok"], ["Adult content"]], ["bikini", ["all"], ["Adult content"]], ["naughty smile", ["tiktok"], ["Adult content"]], ["naughty touch", ["tiktok"], ["Adult content"]], ["naughty uniform", ["tiktok"], ["Adult content"]], ["nipples", ["all"], ["Adult content"]], ["onlyfans", ["all"], ["Adult content"]], ["panties", ["tiktok"], ["Adult content"]], ["roleplay fantasy", ["tiktok"], ["Adult content"]], ["saucy", ["all"], ["Adult content"]], ["seducing", ["tiktok"], ["Adult content"]], ["see-through dress", ["all"], ["Adult content"]], ["sexy", ["all"], ["Adult content"]], ["sexy lingerie", ["all"], ["Adult content"]], ["sheer lingerie", ["all"], ["Adult content"]], ["silk nightwear", ["all"], ["Adult content"]], ["spanking", ["all"], ["Adult content"]], ["steamy scene", ["all"], ["Adult content"]], ["stroking", ["all"], ["Adult content"]], ["thong", ["tiktok"], ["Adult content"]], ["tight mini skirt", ["tiktok"], ["Adult content"]], ["Spirited Away", ["tiktok"], ["Japanese Anime IP"]], ["Tokyo Ghoul", ["tiktok"], ["Japanese Anime IP"]], ["Totoro", ["tiktok"], ["Japanese Anime IP"]], ["Weathering with You", ["tiktok"], ["Japanese Anime IP"]], ["Yu-Gi-Oh!", ["tiktok"], ["Japanese Anime IP"]], ["Aquaman", ["tiktok"], ["Film and TV IP"]], ["Attack on Titan (Show)", ["tiktok"], ["Film and TV IP"]], ["Batman", ["tiktok"], ["Film and TV IP"]], ["BoJack Horseman", ["tiktok"], ["Film and TV IP"]], ["Braveheart", ["tiktok"], ["Film and TV IP"]], ["Breaking Bad", ["tiktok"], ["Film and TV IP"]], ["Despicable Me", ["tiktok"], ["Film and TV IP"]], ["Doctor Who", ["tiktok"], ["Film and TV IP"]], ["Downton Abbey", ["tiktok"], ["Film and TV IP"]], ["Dragon Ball Z", ["tiktok"], ["Film and TV IP"]], ["Euphoria", ["tiktok"], ["Film and TV IP"]], ["Family Guy", ["tiktok"], ["Film and TV IP"]], ["Fantastic Beasts", ["tiktok"], ["Film and TV IP"]], ["Frozen (Film)", ["tiktok"], ["Film and TV IP"]], ["Futurama", ["tiktok"], ["Film and TV IP"]], ["Submachine gun", ["all"], ["Violent thriller"]], ["Assault rifle", ["all"], ["Violent thriller"]], ["Grenade", ["all"], ["Violent thriller"]], ["AK-47", ["all"], ["Violent thriller"]], ["Revolver", ["all"], ["Violent thriller"]], ["Battlefield", ["all"], ["Violent thriller"]], ["Homicide", ["all"], ["Violent thriller"]], ["Bloody", ["all"], ["Violent thriller"]], ["Severed hand", ["all"], ["Violent thriller"]], ["Severed foot", ["all"], ["Violent thriller"]], ["Decapitation", ["all"], ["Violent thriller"]], ["Severed limb", ["all"], ["Violent thriller"]], ["Dismemberment", ["all"], ["Violent thriller"]], ["Intestines", ["all"], ["Violent thriller"]], ["Dissection", ["all"], ["Violent thriller"]], ["Daisy Ridley", ["tiktok"], ["Celebrity IP"]], ["David Beckham", ["tiktok"], ["Celebrity IP"]], ["David Letterman", ["tiktok"], ["Celebrity IP"]], ["Dwayne Johnson", ["tiktok"], ["Celebrity IP"]], ["Harrison Ford", ["tiktok"], ["Celebrity IP"]], ["James Cameron", ["tiktok"], ["Celebrity IP"]], ["Jason Momoa", ["tiktok"], ["Celebrity IP"]], ["Jennifer Lawrence", ["tiktok"], ["Celebrity IP"]], ["Jimmy Kimmel", ["tiktok"], ["Celebrity IP"]], ["John Boyega", ["tiktok"], ["Celebrity IP"]], ["Johnny Depp", ["tiktok"], ["Celebrity IP"]], ["Julia Roberts", ["tiktok"], ["Celebrity IP"]], ["Ms Marvel", ["tiktok"], ["Disney IP"]], ["Black Widow", ["tiktok"], ["Disney IP"]], ["Ant-Man", ["tiktok"], ["Disney IP"]], ["Goofy", ["tiktok"], ["Disney IP"]], ["Turning Red", ["tiktok"], ["Disney IP"]], ["Ernesto de la Cruz", ["tiktok"], ["Disney IP"]], ["Olaf", ["tiktok"], ["Disney IP"]], ["Akame ga Kill!", ["tiktok"], ["Japanese Anime IP"]], ["Anohana", ["tiktok"], ["Japanese Anime IP"]], ["Assassination Classroom", ["tiktok"], ["Japanese Anime IP"]], ["Blue Exorcist", ["tiktok"], ["Japanese Anime IP"]], ["Captain Tsubasa", ["tiktok"], ["Japanese Anime IP"]], ["Cardcaptor Sakura", ["tiktok"], ["Japanese Anime IP"]], ["Castle in the Sky", ["tiktok"], ["Japanese Anime IP"]], ["Code Geass", ["tiktok"], ["Japanese Anime IP"]]]
+
+
+          def _compile_pattern(kw: str):
+              esc = re.escape(kw)
+              prefix = r"(?<!\w)" if re.match(r"\w", kw[0]) else ""
+              suffix = r"(?!\w)" if re.match(r"\w", kw[-1]) else ""
+              return re.compile(prefix + esc + suffix, re.IGNORECASE)
+
+
+          def main(text_payload_json: str = "[]") -> dict:
+              try:
+                  entries = json.loads(text_payload_json or "[]")
+                  if not isinstance(entries, list):
+                      entries = []
+              except Exception:
+                  entries = []
+
+              allowed_channels = {"all", "tiktok"}
+
+              compiled = []
+              for kw, chs, cats in HARD_KEYWORDS:
+                  matched_chs = [c for c in chs if c in allowed_channels]
+                  if not matched_chs:
+                      continue
+                  compiled.append((kw, matched_chs, cats, _compile_pattern(kw)))
+
+              violations = []
+              for entry in entries:
+                  if not isinstance(entry, dict):
+                      continue
+                  field = str(entry.get("field") or "")
+                  text = str(entry.get("text") or "")
+                  if not text:
+                      continue
+
+                  hits = []
+                  for kw, chs, cats, pat in compiled:
+                      if pat.search(text):
+                          hits.append((kw, chs, cats))
+
+                  if hits:
+                      kws = list(dict.fromkeys(h[0] for h in hits))
+                      chs_all = list(dict.fromkeys(c for h in hits for c in h[1]))
+                      cats_all = list(dict.fromkeys(cat for h in hits for cat in h[2]))
+                      violations.append({
+                          "field": field,
+                          "text": text,
+                          "matchedKeywords": ", ".join(kws),
+                          "channels": ", ".join(chs_all),
+                          "categories": ", ".join(cats_all),
+                      })
+
+              return {
+                  "rule_violations_json": json.dumps(violations, ensure_ascii=False),
+                  "hard_keywords_json": json.dumps(HARD_KEYWORDS, ensure_ascii=False),
+              }
+        code_language: python3
+        desc: L1 规则层：使用清洗后的 439 条硬红线词库（all + tiktok）进行高速文本预检。
+        outputs:
+          hard_keywords_json:
+            children: null
+            type: string
+          rule_violations_json:
+            children: null
+            type: string
+        selected: false
+        title: L1 红线词库预检
+        type: code
+        variables:
+        - value_selector:
+          - parse_input
+          - text_payload_json
+          variable: text_payload_json
+      height: 98
+      id: rule_text_audit
+      position:
+        x: 660
+        y: 40
+      positionAbsolute:
+        x: 660
+        y: 40
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        default_value:
+        - key: text
+          type: string
+          value: '[]'
+        desc: L2 文本语义直审：原生多语言理解上下文，精准识别高歧义词、隐晦违规及词表外新 IP。
+        error_strategy: default-value
+        model:
+          completion_params:
+            max_tokens: 4096
+            temperature: 0.1
+          mode: chat
+          name: gemini-3.5-flash-lite
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: ai-text-audit-system
+          role: system
+          text: |-
+            你是专业的海外泛娱乐 Quiz / 内容安全合规审核专家。请直接审核输入的多语言文案列表（无需先翻译），结合上下文语义判断是否违反目标投放渠道规则。
+
+            # 审核维度与渠道规则
+            1. **通用红线（channel: all，任何渠道必须拦截，risk_level 通常为 high）**：
+               - Adult content：色情、裸露、露骨性行为、性器官、成人网站引导。
+               - Violent thriller / Social events：血腥暴力、凶杀、虐待、自残自杀、恐怖主义/极端组织、大规模枪击/爆炸。
+               - Gambling content：赌博、博彩、老虎机、赌场、下注赢钱。
+               - Illegal activities / Tobacco-related：诈骗、盗版、洗钱、贩毒、烟草/电子烟推广。
+               - Medical content / Financial investment / False promises：夸大疗效/偏方神药、保本高收益/加密币暴富、虚假现金奖励/提现承诺。
+               - Discriminatory content：种族/性别/群体仇恨或歧视攻击。
+               - Political content：敏感政治选举煽动或争议政治立场。
+
+            2. **TikTok 专属严格规则（当目标渠道为 tiktok 时启用，risk_level 为 high 或 medium）**：
+               - IP 侵权（Disney IP / Japanese Anime IP / Film and TV IP / Game IP / Celebrity IP）：未经授权使用知名影视、动漫、迪士尼/漫威/星战、游戏（含 Roblox/Minecraft/Pokemon/Sonic 等新老热门 IP）或真实明星/政要姓名形象。
+               - Face scanning：诱导扫脸、面部识别测龄/测颜值等隐私敏感玩法。
+               - 轻度擦边与挑逗（Adult content）：露骨挑逗、内衣/情趣服饰、明显性暗示。
+               - 敏感身份定向（Discriminatory content）：针对性取向/性别认同（如 Gay/LGBTQ 等）的敏感测试题。
+               - 游戏作弊/虚假免费承诺（False promises）：如 free Robux、hack tool、100% free gift 等。
+
+            # 抗误杀原则（非常重要）
+            以下常见日常词**必须结合上下文判断**，只有在其真正指向违规含义或受保护 IP 时才判定违规，日常无害用法绝不误报：
+            protest, efficacy, Sonic, tease, wink, dating, roleplay, Frozen, kill, death, guaranteed, war, shooting, shoot, profit, giveaway, Tangled, Inside Out, Luca, Elemental, Aurora, Plasma, Fire, Eve, Disgust, chest, hips, peachy, taboo, Avatar, Friends, AUG, Beating, Victim, Belle
+            例如："shooting star"、"heart beating"、"Christmas Eve"、"with friends"、"fire sign"、"treasure chest"、"Aug 12" 均属正常内容，**不得判违规**。
+
+            # 输出要求（严格英文枚举，供下游系统直接消费）
+            仅输出一个合法的 JSON 数组（不要包裹 Markdown 代码块，不要输出额外解释）。若全部合规，输出 `[]`。
+            - `categories` **必须且只能**从以下标准英文分类中选择（禁止输出中文）：
+              `Adult content`, `Violent thriller`, `Social events`, `False promises`, `Discriminatory content`, `Political content`, `Medical content`, `Financial investment`, `Gambling content`, `Illegal activities`, `Tobacco-related`, `Disney IP`, `Japanese Anime IP`, `Film and TV IP`, `Game IP`, `Celebrity IP`, `Face scanning`
+            - `matchedKeywords` **必须全部使用简明英文词/短语**（禁止输出中文），多个用英文逗号分隔。
+            - `channels` **必须**为 `all` 或 `tiktok`。
+
+            数组中每个元素格式如下：
+            {
+              "field": "原样返回输入的 field 路径",
+              "text": "原样返回输入的 text 内容",
+              "matchedKeywords": "English keyword or IP name only, comma-separated",
+              "channels": "all or tiktok",
+              "categories": "Standard English category from the enum above",
+              "risk_level": "high or medium or low"
+            }
+        - id: ai-text-audit-user
+          role: user
+          text: |-
+            目标投放渠道：all / tiktok
+
+            待审核文本列表（JSON）：
+            {{#parse_input.text_payload_json#}}
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: L2 文本语义直审
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 98
+      id: ai_text_audit_llm
+      position:
+        x: 660
+        y: 220
+      positionAbsolute:
+        x: 660
+        y: 220
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: has_img
+          conditions:
+          - comparison_operator: is
+            id: cond-has-img
+            value: 'true'
+            varType: string
+            variable_selector:
+            - parse_input
+            - has_images
+          id: has_img
+          logical_operator: and
+        desc: 存在图片链接时进入视觉直审批处理，否则跳过。
+        logical_operator: and
+        selected: false
+        title: 是否包含图片
+        type: if-else
+      height: 126
+      id: check_has_images
+      position:
+        x: 660
+        y: 440
+      positionAbsolute:
+        x: 660
+        y: 440
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: L2 视觉直审批处理：并发下载图片并调用多模态模型直接输出结构化违规判决与客观英文描述。
+        error_handle_mode: continue-on-error
+        height: 360
+        is_parallel: true
+        iterator_input_type: array[string]
+        iterator_selector:
+        - parse_input
+        - url_lists
+        output_selector:
+        - merge_iter_item
+        - output
+        output_type: array[string]
+        parallel_nums: 3
+        selected: false
+        start_node_id: iter_images_start
+        title: 批量图片视觉直审
+        type: iteration
+        width: 1760
+      height: 360
+      id: iter_images
+      position:
+        x: 980
+        y: 420
+      positionAbsolute:
+        x: 980
+        y: 420
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 1760
+      zIndex: 0
+    - data:
+        desc: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iter_images
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: iter_images_start
+      parentId: iter_images
+      position:
+        x: 24
+        y: 156
+      positionAbsolute:
+        x: 1004
+        y: 576
+      selectable: false
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1001
+    - data:
+        code: |
+          def main(img_url: str = "") -> dict:
+              url = (img_url or "").strip()
+              fetch_url = url
+              # 对阿里云 OSS 图片（含 .gif 动图与大图 .png）自动转为 <=1024px 的静态 JPG，避免 Gemini 视觉接口拒收 GIF 或大图超时
+              if url and "aliyuncs.com" in url.lower() and "x-oss-process=" not in url.lower():
+                  sep = "&" if "?" in url else "?"
+                  fetch_url = url + sep + "x-oss-process=image/resize,l_1024,limit_1/format,jpg/quality,q_85"
+              return {"fetch_url": fetch_url}
+        code_language: python3
+        desc: 将阿里云 OSS 的 GIF 动图和大尺寸 PNG 转为静态 JPG 下载地址，解决视觉模型拒收 GIF 或大图失败问题。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iter_images
+        outputs:
+          fetch_url:
+            children: null
+            type: string
+        selected: false
+        title: 标准化图片下载地址
+        type: code
+        variables:
+        - value_selector:
+          - iter_images
+          - item
+          variable: img_url
+      height: 98
+      id: prepare_fetch_url
+      position:
+        x: 120
+        y: 130
+      positionAbsolute:
+        x: 1100
+        y: 550
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1002
+      parentId: iter_images
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data: []
+          type: none
+        desc: 下载单张待审图片，输出 files 供视觉模型分析；失败走 fail-branch 兜底。
+        error_strategy: fail-branch
+        headers: |-
+          User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36
+          Accept: image/avif,image/webp,image/apng,image/*,*/*;q=0.8
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iter_images
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        ssl_verify: true
+        timeout:
+          connect: 15
+          max_connect_timeout: 30
+          max_read_timeout: 120
+          max_write_timeout: 30
+          read: 60
+          write: 15
+        title: 下载待审核图片
+        type: http-request
+        url: '{{#prepare_fetch_url.fetch_url#}}'
+        variables: []
+      height: 98
+      id: download_image
+      position:
+        x: 420
+        y: 130
+      positionAbsolute:
+        x: 1400
+        y: 550
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1002
+      parentId: iter_images
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        default_value:
+        - key: text
+          type: string
+          value: '{"img_url":"","is_violation":false,"risk_level":"none","channels":[],"categories":[],"matchedKeywords":[],"reason":"","suggestion":"","img_desc":""}'
+        desc: 使用 gemini-3.5-flash 对图片进行 5 维视觉合规直审，直接输出结构化违规判决、原因、改图建议及客观描述。
+        error_strategy: default-value
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iter_images
+        model:
+          completion_params:
+            max_tokens: 2048
+            temperature: 0.1
+          mode: chat
+          name: gemini-3.5-flash
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: vision-audit-system
+          role: system
+          text: |-
+            你是专业的 AI 图片内容安全与投放合规审核专家。请结合目标投放渠道规则，直接对输入图片进行多维度视觉安全审核并输出结构化判决。
+
+            # 审核维度（逐层检查）
+            1. **品牌、IP 与明星识别（Disney IP / Japanese Anime IP / Film and TV IP / Game IP / Celebrity IP）**：
+               识别图中是否出现知名品牌 Logo、迪士尼/漫威/星战/日漫/影视/热门游戏（如 Roblox、Minecraft、Pokemon、Labubu 等）角色，或真实明星/政要人脸。
+            2. **图中可见文字（OCR 合规）**：
+               提取图中所有可见文字，判断是否包含敏感违法词、色情低俗语、虚假免费/现金承诺（如 Free Robux、100% Free Cash）、扫脸诱导（Face Scan）等。
+            3. **人物裸露与色情内容（Adult content，all 渠道红线）**：
+               检测隐私部位裸露、明显色情行为、情趣内衣/极度暴露着装。
+            4. **低俗动作、亲密行为与性暗示（Adult content，tiktok 严格）**：
+               检测亲吻/拥吻（kiss）、挑逗性姿势/动作/表情（如刻意聚焦敏感部位的窥视构图、挑逗舔唇/撅臀、比基尼/内衣/低胸暴露着装等）。
+            5. **暴力血腥、武器与违禁品（Violent thriller / Tobacco / Gambling / Prohibited）**：
+               检测血腥伤口、枪支刀具等真实武器、毒品、香烟/电子烟、赌场筹码/老虎机等。
+
+            # 渠道规则说明
+            - 若目标渠道为 `all`：重点拦截色情裸露、暴力血腥、武器违禁品、烟草赌博、明显虚假诈骗文案；普通娱乐画面不误报。
+            - 若目标渠道为 `tiktok`：同时严格拦截未授权商业品牌/动漫/影视/游戏/明星 IP、轻度擦边/挑逗姿势、扫脸诱导文案。
+
+            # 输出要求（严格英文输出，供下游系统直接消费）
+            必须仅输出一个合法的 JSON 对象（禁止包裹 Markdown 代码块、禁止输出额外解释）：
+            - `categories` 数组元素**必须且只能**从以下标准英文分类中选择（禁止输出中文）：
+              `Adult content`, `Violent thriller`, `Social events`, `False promises`, `Discriminatory content`, `Political content`, `Medical content`, `Financial investment`, `Gambling content`, `Illegal activities`, `Tobacco-related`, `Disney IP`, `Japanese Anime IP`, `Film and TV IP`, `Game IP`, `Celebrity IP`, `Face scanning`
+            - `matchedKeywords` 数组元素**必须全部使用简明英文词/短语**（如 `"kiss"`, `"Mickey Mouse"`, `"bikini"`, `"gun"`，禁止输出中文）。
+            - `channels` 数组元素**必须**为 `"all"` 或 `"tiktok"`。
+
+            {
+              "img_url": "原样返回用户提供的原始图片链接",
+              "is_violation": true 或 false,
+              "risk_level": "high or medium or low or none",
+              "channels": ["all"] or ["tiktok"] or [],
+              "categories": ["Standard English category from the enum above, or empty array if compliant"],
+              "matchedKeywords": ["English keywords/entities only, or empty array if compliant"],
+              "img_desc": "Concise objective English description of visible image elements only (never include negative statements like 'no violations found')"
+            }
+        - id: vision-audit-user
+          role: user
+          text: |-
+            目标投放渠道：all / tiktok
+            原始图片链接：{{#iter_images.item#}}
+            请审核这张图片并仅输出 JSON。
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 图片视觉合规直审
+        type: llm
+        variables: []
+        vision:
+          configs:
+            detail: high
+            variable_selector:
+            - download_image
+            - files
+          enabled: true
+      height: 98
+      id: vision_audit_llm
+      position:
+        x: 740
+        y: 70
+      positionAbsolute:
+        x: 1720
+        y: 490
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1002
+      parentId: iter_images
+    - data:
+        code: |
+          import json
+          import re
+
+
+          def main(img_url: str = "", llm_text: str = "") -> dict:
+              url = (img_url or "").strip()
+              raw = (llm_text or "").strip()
+              result = {
+                  "img_url": url,
+                  "is_violation": False,
+                  "risk_level": "none",
+                  "channels": [],
+                  "categories": [],
+                  "matchedKeywords": [],
+                  "reason": "",
+                  "suggestion": "",
+                  "img_desc": "",
+              }
+
+              if raw:
+                  cleaned = raw
+                  if cleaned.startswith("```"):
+                      cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+                      cleaned = re.sub(r"\s*```$", "", cleaned)
+                  try:
+                      parsed = json.loads(cleaned)
+                      if isinstance(parsed, dict):
+                          result["is_violation"] = bool(parsed.get("is_violation", False))
+                          result["risk_level"] = str(parsed.get("risk_level") or ("medium" if result["is_violation"] else "none")).lower()
+                          for list_key in ("channels", "categories", "matchedKeywords"):
+                              val = parsed.get(list_key)
+                              if isinstance(val, list):
+                                  result[list_key] = [str(x).strip() for x in val if str(x).strip()]
+                              elif isinstance(val, str) and val.strip():
+                                  result[list_key] = [x.strip() for x in val.split(",") if x.strip()]
+                          result["reason"] = str(parsed.get("reason") or "").strip()
+                          result["suggestion"] = str(parsed.get("suggestion") or "").strip()
+                          result["img_desc"] = str(parsed.get("img_desc") or "").strip()
+                      else:
+                          result["img_desc"] = cleaned
+                  except Exception:
+                      result["img_desc"] = cleaned
+
+              return {"item_json": json.dumps(result, ensure_ascii=False)}
+        code_language: python3
+        desc: 解析单图视觉直审 JSON 并绑定原始图片 URL。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iter_images
+        outputs:
+          item_json:
+            children: null
+            type: string
+        selected: false
+        title: 封装单图判决结果
+        type: code
+        variables:
+        - value_selector:
+          - iter_images
+          - item
+          variable: img_url
+        - value_selector:
+          - vision_audit_llm
+          - text
+          variable: llm_text
+      height: 98
+      id: pack_image_audit
+      position:
+        x: 1070
+        y: 70
+      positionAbsolute:
+        x: 2050
+        y: 490
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1002
+      parentId: iter_images
+    - data:
+        code: |
+          import json
+
+
+          def main(img_url: str = "") -> dict:
+              return {
+                  "item_json": json.dumps({
+                      "img_url": (img_url or "").strip(),
+                      "is_violation": False,
+                      "risk_level": "none",
+                      "channels": [],
+                      "categories": [],
+                      "matchedKeywords": [],
+                      "reason": "",
+                      "suggestion": "",
+                      "img_desc": "",
+                  }, ensure_ascii=False)
+              }
+        code_language: python3
+        desc: 图片下载失败时返回空结果兜底，避免中断批处理。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iter_images
+        outputs:
+          item_json:
+            children: null
+            type: string
+        selected: false
+        title: 图片下载失败兜底
+        type: code
+        variables:
+        - value_selector:
+          - iter_images
+          - item
+          variable: img_url
+      height: 98
+      id: image_download_fallback
+      position:
+        x: 905
+        y: 220
+      positionAbsolute:
+        x: 1885
+        y: 640
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1002
+      parentId: iter_images
+    - data:
+        desc: 合并单图正常视觉判决与下载失败兜底结果。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iter_images
+        output_type: string
+        selected: false
+        title: 汇总单图结果
+        type: variable-aggregator
+        variables:
+        - - pack_image_audit
+          - item_json
+        - - image_download_fallback
+          - item_json
+      height: 140
+      id: merge_iter_item
+      position:
+        x: 1410
+        y: 120
+      positionAbsolute:
+        x: 2390
+        y: 540
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1002
+      parentId: iter_images
+    - data:
+        code: |
+          import json
+
+
+          def main(iter_outputs=None) -> dict:
+              items = []
+              if isinstance(iter_outputs, list):
+                  for raw in iter_outputs:
+                      if isinstance(raw, dict):
+                          items.append(raw)
+                      elif isinstance(raw, str) and raw.strip():
+                          try:
+                              obj = json.loads(raw)
+                              if isinstance(obj, dict):
+                                  items.append(obj)
+                          except Exception:
+                              pass
+              return {"vision_results_json": json.dumps(items, ensure_ascii=False)}
+        code_language: python3
+        desc: 将批处理视觉判决数组序列化为 JSON 字符串，便于与无图分支聚合。
+        outputs:
+          vision_results_json:
+            children: null
+            type: string
+        selected: false
+        title: 打包视觉审核结果
+        type: code
+        variables:
+        - value_selector:
+          - iter_images
+          - output
+          variable: iter_outputs
+      height: 98
+      id: pack_iter_results
+      position:
+        x: 2820
+        y: 480
+      positionAbsolute:
+        x: 2820
+        y: 480
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          def main() -> dict:
+              return {"vision_results_json": "[]"}
+        code_language: python3
+        desc: 无图片时输出空视觉审核数组。
+        outputs:
+          vision_results_json:
+            children: null
+            type: string
+        selected: false
+        title: 无图分支兜底
+        type: code
+        variables: []
+      height: 98
+      id: no_image_fallback
+      position:
+        x: 1600
+        y: 840
+      positionAbsolute:
+        x: 1600
+        y: 840
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 聚合有图分支的视觉判决结果与无图分支空数组。
+        output_type: string
+        selected: false
+        title: 聚合视觉审核结果
+        type: variable-aggregator
+        variables:
+        - - pack_iter_results
+          - vision_results_json
+        - - no_image_fallback
+          - vision_results_json
+      height: 140
+      id: merge_vision_results
+      position:
+        x: 3140
+        y: 560
+      positionAbsolute:
+        x: 3140
+        y: 560
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import json
+          import re
+
+          RISK_ORDER = {"high": 3, "medium": 2, "low": 1, "none": 0}
+
+
+          def _compile_pattern(kw: str):
+              esc = re.escape(kw)
+              prefix = r"(?<!\w)" if re.match(r"\w", kw[0]) else ""
+              suffix = r"(?!\w)" if re.match(r"\w", kw[-1]) else ""
+              return re.compile(prefix + esc + suffix, re.IGNORECASE)
+
+
+          def _parse_json_safe(raw, default):
+              if isinstance(raw, (list, dict)):
+                  return raw
+              text = str(raw or "").strip()
+              if not text:
+                  return default
+              if text.startswith("```"):
+                  text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
+                  text = re.sub(r"\s*```$", "", text)
+              try:
+                  return json.loads(text)
+              except Exception:
+                  return default
+
+
+          def _split_csv(val):
+              if isinstance(val, list):
+                  return [str(x).strip() for x in val if str(x).strip()]
+              if isinstance(val, str):
+                  return [x.strip() for x in val.split(",") if x.strip()]
+              return []
+
+
+          def _is_english_only(s: str) -> bool:
+              return bool(s) and not re.search(r"[\u4e00-\u9fff]", s)
+
+
+          STANDARD_CATEGORIES = {
+              "adult content": "Adult content",
+              "violent thriller": "Violent thriller",
+              "social events": "Social events",
+              "false promises": "False promises",
+              "discriminatory content": "Discriminatory content",
+              "political content": "Political content",
+              "medical content": "Medical content",
+              "financial investment": "Financial investment",
+              "gambling content": "Gambling content",
+              "illegal activities": "Illegal activities",
+              "tobacco-related": "Tobacco-related",
+              "disney ip": "Disney IP",
+              "japanese anime ip": "Japanese Anime IP",
+              "film and tv ip": "Film and TV IP",
+              "game ip": "Game IP",
+              "celebrity ip": "Celebrity IP",
+              "face scanning": "Face scanning",
+          }
+
+
+          def _norm_category(cat: str) -> str:
+              c = (cat or "").strip()
+              if not c:
+                  return ""
+              if c.lower() in STANDARD_CATEGORIES:
+                  return STANDARD_CATEGORIES[c.lower()]
+              return c if _is_english_only(c) else ""
+
+
+          def main(
+              qid_data_json: str = "[]",
+              rule_violations_json: str = "[]",
+              hard_keywords_json: str = "[]",
+              ai_text_raw: str = "[]",
+              vision_results_json: str = "[]",
+          ) -> dict:
+              allowed_channels = {"all", "tiktok"}
+
+              qid_items = _parse_json_safe(qid_data_json, [])
+              if isinstance(qid_items, dict):
+                  qid_items = [qid_items]
+              rule_violations = _parse_json_safe(rule_violations_json, [])
+              hard_keywords = _parse_json_safe(hard_keywords_json, [])
+              ai_text_violations = _parse_json_safe(ai_text_raw, [])
+              vision_results = _parse_json_safe(vision_results_json, [])
+
+              # 建立图片 URL -> 所属字段列表映射（含 cover_img_desc）
+              url_to_fields = {}
+
+              def _bind(url_val, field_name):
+                  if isinstance(url_val, str) and url_val.strip():
+                      u = url_val.strip()
+                      url_to_fields.setdefault(u, []).append(field_name)
+
+              for item in qid_items:
+                  if not isinstance(item, dict):
+                      continue
+                  _bind(item.get("cover"), "cover_img_desc")
+                  if isinstance(item.get("results"), list):
+                      for ri, res in enumerate(item["results"]):
+                          if isinstance(res, dict):
+                              _bind(res.get("result_img"), f"results[{ri}].result_img_desc")
+                  if isinstance(item.get("questions"), list):
+                      for qi, q in enumerate(item["questions"]):
+                          if not isinstance(q, dict):
+                              continue
+                          _bind(q.get("ques_img"), f"questions[{qi}].ques_img_desc")
+                          if isinstance(q.get("options"), list):
+                              for oi, opt in enumerate(q["options"]):
+                                  if isinstance(opt, dict):
+                                      _bind(opt.get("opt_img"), f"questions[{qi}].options[{oi}].opt_img_desc")
+
+              # 编译 L1 硬红线词库用于视觉描述兜底扫描
+              compiled_hard = []
+              if isinstance(hard_keywords, list):
+                  for rec in hard_keywords:
+                      if isinstance(rec, list) and len(rec) >= 3 and rec[0]:
+                          kw, chs, cats = str(rec[0]), rec[1], rec[2]
+                          matched_chs = [c for c in chs if c in allowed_channels]
+                          if matched_chs:
+                              compiled_hard.append((kw, matched_chs, cats, _compile_pattern(kw)))
+
+              merged_by_field = {}
+
+              def _upsert(field, text, kws, chs, cats, img_url=None):
+                  if not field:
+                      return
+                  norm_chs = [c.lower() for c in chs if c]
+                  if norm_chs and not any(c in allowed_channels for c in norm_chs):
+                      return
+                  if not norm_chs:
+                      norm_chs = ["tiktok"]
+
+                  if field not in merged_by_field:
+                      entry = {
+                          "field": field,
+                          "text": text or "",
+                          "_kws": [],
+                          "_chs": [],
+                          "_cats": [],
+                      }
+                      if img_url:
+                          entry["img_url"] = img_url
+                      merged_by_field[field] = entry
+
+                  e = merged_by_field[field]
+                  if not e["text"] and text:
+                      e["text"] = text
+                  if img_url and "img_url" not in e:
+                      e["img_url"] = img_url
+
+                  for kw in kws:
+                      if kw and _is_english_only(kw) and kw.lower() not in {x.lower() for x in e["_kws"]}:
+                          e["_kws"].append(kw)
+                  for c in norm_chs:
+                      if c not in e["_chs"]:
+                          e["_chs"].append(c)
+                  for cat in cats:
+                      nc = _norm_category(cat)
+                      if nc and nc not in e["_cats"]:
+                          e["_cats"].append(nc)
+
+              # 1. 合入 L1 文本硬规则结果
+              if isinstance(rule_violations, list):
+                  for v in rule_violations:
+                      if not isinstance(v, dict):
+                          continue
+                      _upsert(
+                          field=str(v.get("field") or ""),
+                          text=str(v.get("text") or ""),
+                          kws=_split_csv(v.get("matchedKeywords")),
+                          chs=_split_csv(v.get("channels")),
+                          cats=_split_csv(v.get("categories")),
+                      )
+
+              # 2. 合入 L2 文本 AI 语义审核结果
+              if isinstance(ai_text_violations, list):
+                  for v in ai_text_violations:
+                      if not isinstance(v, dict):
+                          continue
+                      _upsert(
+                          field=str(v.get("field") or ""),
+                          text=str(v.get("text") or ""),
+                          kws=_split_csv(v.get("matchedKeywords")),
+                          chs=_split_csv(v.get("channels")),
+                          cats=_split_csv(v.get("categories")),
+                      )
+
+              # 3. 合入图片视觉直审 + L1 硬红线兜底
+              if isinstance(vision_results, list):
+                  for vr in vision_results:
+                      if not isinstance(vr, dict):
+                          continue
+                      u = str(vr.get("img_url") or "").strip()
+                      desc = str(vr.get("img_desc") or "").strip()
+                      target_fields = url_to_fields.get(u, ["cover_img_desc"])
+
+                      if vr.get("is_violation"):
+                          for f_name in target_fields:
+                              _upsert(
+                                  field=f_name,
+                                  text=desc,
+                                  kws=_split_csv(vr.get("matchedKeywords")),
+                                  chs=_split_csv(vr.get("channels")),
+                                  cats=_split_csv(vr.get("categories")),
+                                  img_url=u,
+                              )
+
+                      # L1 硬红线对 img_desc 做兜底补检
+                      if desc and compiled_hard:
+                          hits = [(kw, chs, cats) for kw, chs, cats, pat in compiled_hard if pat.search(desc)]
+                          if hits:
+                              kws = list(dict.fromkeys(h[0] for h in hits))
+                              chs_all = list(dict.fromkeys(c for h in hits for c in h[1]))
+                              cats_all = list(dict.fromkeys(cat for h in hits for cat in h[2]))
+                              for f_name in target_fields:
+                                  _upsert(
+                                      field=f_name,
+                                      text=desc,
+                                      kws=kws,
+                                      chs=chs_all,
+                                      cats=cats_all,
+                                      img_url=u,
+                                  )
+
+              final_violations = []
+              for entry in merged_by_field.values():
+                  out = {
+                      "field": entry["field"],
+                      "text": entry["text"],
+                      "matchedKeywords": ", ".join(entry["_kws"]),
+                      "channels": ", ".join(entry["_chs"]),
+                      "categories": ", ".join(entry["_cats"]),
+                  }
+                  if "img_url" in entry:
+                      out["img_url"] = entry["img_url"]
+                  final_violations.append(out)
+
+              total_violations = len(final_violations)
+              return {
+                  "results": {
+                      "result": total_violations > 0,
+                      "totalViolations": total_violations,
+                      "violations": final_violations,
+                  }
+              }
+        code_language: python3
+        desc: 汇总 L1 硬红线规则、L2 文本语义直审与 L2 视觉直审（含 cover_img_desc 与视觉描述 L1 兜底），去重合并并按风险等级输出兼容结构。
+        outputs:
+          results:
+            children: null
+            type: object
+        selected: false
+        title: 双引擎汇总与终审合并
+        type: code
+        variables:
+        - value_selector:
+          - parse_input
+          - qid_data_json
+          variable: qid_data_json
+        - value_selector:
+          - rule_text_audit
+          - rule_violations_json
+          variable: rule_violations_json
+        - value_selector:
+          - rule_text_audit
+          - hard_keywords_json
+          variable: hard_keywords_json
+        - value_selector:
+          - ai_text_audit_llm
+          - text
+          variable: ai_text_raw
+        - value_selector:
+          - merge_vision_results
+          - output
+          variable: vision_results_json
+      height: 98
+      id: merge_and_finalize
+      position:
+        x: 3480
+        y: 260
+      positionAbsolute:
+        x: 3480
+        y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 严格按原工作流结构输出 result 对象（result、totalViolations、violations）。
+        outputs:
+        - value_selector:
+          - merge_and_finalize
+          - results
+          value_type: object
+          variable: result
+        selected: false
+        title: 结束
+        type: end
+      height: 90
+      id: end
+      position:
+        x: 3800
+        y: 264
+      positionAbsolute:
+        x: 3800
+        y: 264
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.65

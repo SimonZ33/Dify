@@ -1,0 +1,2313 @@
+app:
+  description: AI 文章批量How To自动生产与中台发布
+  icon: 🤖
+  icon_background: '#E8E0FF'
+  icon_type: emoji
+  mode: workflow
+  name: AI-Article
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: bowenliang123/base64_codec:1.1.0@a55b4d8f09cbd85d2dd36631978f7fb0467170fa60eb6615ce58f850e0d35022
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/gemini:0.9.13@4378187cfc50d4253573f4d96baa13228d8ed2eb746ac3bae492a8eaee2da458
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: sawyer-shi/image_toolbox:0.0.1@06f0eec5ff2856570f35fa160014284c5b9cd7c4ebbfe3f6d8ae6dbade9023de
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables:
+  - description: ''
+    id: env-publish-sign
+    name: PUBLISH_API_SIGN
+    selector:
+    - env
+    - PUBLISH_API_SIGN
+    value: ''
+    value_type: secret
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 1
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 1
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: http-request
+        targetType: code
+      id: e-categories-format
+      selected: false
+      source: categories
+      sourceHandle: source
+      target: format_categories
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: llm
+        targetType: code
+      id: e-cover-parse
+      selected: false
+      source: cover_prompt
+      sourceHandle: source
+      target: parse_cover
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: code
+        targetType: llm
+      id: e-format-select-category
+      selected: false
+      source: format_categories
+      sourceHandle: source
+      target: select_category
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: llm
+        targetType: code
+      id: e-howto-normalize
+      selected: false
+      source: llm_howto
+      sourceHandle: source
+      target: normalize
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: iteration
+        targetType: end
+      id: e-iterate-end
+      selected: false
+      source: iterate
+      sourceHandle: source
+      target: end
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: iteration-start
+        targetType: code
+      id: e-iterate-start-prepare
+      selected: false
+      source: iterate_start
+      sourceHandle: source
+      target: prepare_item
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: code
+        targetType: http-request
+      id: e-normalize-categories
+      selected: false
+      source: normalize
+      sourceHandle: source
+      target: categories
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: iteration
+      id: e-parse-iterate
+      selected: false
+      source: parse_plan
+      sourceHandle: source
+      target: iterate
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: code
+        targetType: tool
+      id: parse_cover-source-generate_cover_image-target
+      selected: false
+      source: parse_cover
+      sourceHandle: source
+      target: generate_cover_image
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: tool
+        targetType: code
+      id: generate_cover_image-source-parse_cover_gen-target
+      selected: false
+      source: generate_cover_image
+      sourceHandle: source
+      target: parse_cover_gen
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: code
+        targetType: tool
+      id: parse_cover_gen-source-download_cover_oss-target
+      selected: false
+      source: parse_cover_gen
+      sourceHandle: source
+      target: download_cover_oss
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: tool
+        targetType: list-operator
+      id: download_cover_oss-source-first_cover_file-target
+      selected: false
+      source: download_cover_oss
+      sourceHandle: source
+      target: first_cover_file
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: list-operator
+        targetType: tool
+      id: first_cover_file-source-crop_cover_900x473-target
+      selected: false
+      source: first_cover_file
+      sourceHandle: source
+      target: crop_cover_900x473
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: tool
+        targetType: list-operator
+      id: crop_cover_900x473-source-first_cropped_cover-target
+      selected: false
+      source: crop_cover_900x473
+      sourceHandle: source
+      target: first_cropped_cover
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: list-operator
+        targetType: tool
+      id: first_cropped_cover-source-upload_cover_oss-target
+      selected: false
+      source: first_cropped_cover
+      sourceHandle: source
+      target: upload_cover_oss
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: tool
+        targetType: code
+      id: upload_cover_oss-source-store_cover-target
+      selected: false
+      source: upload_cover_oss
+      sourceHandle: source
+      target: store_cover
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: e-plan-parse
+      selected: false
+      source: plan_articles
+      sourceHandle: source
+      target: parse_plan
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: code
+        targetType: llm
+      id: e-prepare-howto
+      selected: false
+      source: prepare_item
+      sourceHandle: source
+      target: llm_howto
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: http-request
+        targetType: code
+      id: e-publish-finalize
+      selected: false
+      source: publish
+      sourceHandle: source
+      target: finalize
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: code
+        targetType: code
+      id: e-resolve-cover-brief
+      selected: false
+      source: resolve_category
+      sourceHandle: source
+      target: cover_brief
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: code
+        targetType: llm
+      id: e-cover-brief-prompt
+      selected: false
+      source: cover_brief
+      sourceHandle: source
+      target: cover_prompt
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: llm
+        targetType: code
+      id: e-select-resolve-category
+      selected: false
+      source: select_category
+      sourceHandle: source
+      target: resolve_category
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: llm
+      id: e-start-plan
+      selected: false
+      source: start
+      sourceHandle: source
+      target: plan_articles
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        sourceType: code
+        targetType: http-request
+      id: e-store-publish
+      selected: false
+      source: store_cover
+      sourceHandle: source
+      target: publish
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    nodes:
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - type: text
+            value: ''
+          type: none
+        desc: 从中台实时获取有效文章分类。
+        headers: 'Accept:application/json
+
+          sign:{{#env.PUBLISH_API_SIGN#}}'
+        isInIteration: true
+        iteration_id: iterate
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 20
+          max_read_timeout: 60
+          max_write_timeout: 20
+        title: 获取分类列表
+        type: http-request
+        url: https://writer.buzzfun.me/api/websiteCategory?type=1&website={{#start.website#}}
+      height: 183
+      id: categories
+      parentId: iterate
+      position:
+        x: 1150
+        y: 62.66666666666668
+      positionAbsolute:
+        x: 2176
+        y: 62.66666666666668
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import html\nimport re\n\nGAME_PATTERNS = [\n    r\"\\broblox\\b\", r\"\\bminecraft\\b\", r\"\\bfortnite\\b\", r\"\\bgame\\b\",\n    r\"\\bgameplay\\b\", r\"\\bobby\\b\", r\"\\bsimulator\\b\", r\"\\btycoon\\b\",\n    r\"\\bbrainrot\\b\", r\"\\bsteam\\b\", r\"\\bpoki\\b\", r\"\\bcrazygames\\b\",\n]\n\nHUMAN_PATTERNS = [\n    r\"\\brelationship\\b\", r\"\\bmarriage\\b\", r\"\\bdating\\b\", r\"\\bcouple\\b\",\n    r\"\\bparenting\\b\", r\"\\bcounseling\\b\", r\"\\btherapy\\b\", r\"\\banxiety\\b\",\n    r\"\\bdepression\\b\", r\"\\binterview\\b\", r\"\\bdoctor\\b\", r\"\\bpatient\\b\",\n    r\"\\bcareer\\b\", r\"\\bmentor\\b\", r\"\\bcommunication\\b\", r\"\\bconflict\\b\",\n]\n\nOBJECT_PATTERNS = [\n    r\"\\btire\\b\", r\"\\bcars?\\b\", r\"\\bvehicles?\\b\", r\"\\bdeal\\b\", r\"\\bdiscount\\b\",\n    r\"\\btools?\\b\", r\"\\bhardware\\b\", r\"\\bgadgets?\\b\", r\"\\bfoods?\\b\", r\"\\brecipes?\\b\",\n    r\"\\bdishes?\\b\", r\"\\bcook\\b\", r\"\\bbake\\b\", r\"\\bpills?\\b\"\
+          , r\"\\bdrugs?\\b\",\n    r\"\\bmedicines?\\b\", r\"\\bprescriptions?\\b\", r\"\\bsupplements?\\b\", r\"\\bbudgets?\\b\",\n    r\"\\bcosts?\\b\", r\"\\bprices?\\b\", r\"\\bmoney\\b\", r\"\\bwallets?\\b\", r\"\\bpassports?\\b\",\n    r\"\\bvisas?\\b\", r\"\\bcontracts?\\b\", r\"\\bcrafting\\b\", r\"\\bgears?\\b\",\n]\n\nLOCATION_PATTERNS = [\n    r\"\\bapartments?\\b\", r\"\\brents?\\b\", r\"\\brentals?\\b\", r\"\\bhouses?\\b\",\n    r\"\\bhomes?\\b\", r\"\\bvillas?\\b\", r\"\\bcabins?\\b\", r\"\\binteriors?\\b\",\n    r\"\\brooms?\\b\", r\"\\barchitecture\\b\", r\"\\bdestinations?\\b\", r\"\\btravel\\b\",\n    r\"\\bresorts?\\b\", r\"\\bbeaches?\\b\", r\"\\bcoastal\\b\", r\"\\bcit(y|ies)\\b\",\n    r\"\\btowns?\\b\", r\"\\bstreets?\\b\", r\"\\bneighborhoods?\\b\", r\"\\blandscapes?\\b\",\n    r\"\\bscenery\\b\", r\"\\beurope\\b\", r\"\\bspain\\b\", r\"\\bitaly\\b\", r\"\\bmexico\\b\",\n    r\"\\bcommunity\\b\", r\"\\bfacilit(y|ies)\\b\", r\"\\bretire\\b\", r\"\\bretirement\\b\"\
+          ,\n    r\"\\bliving\\b\", r\"\\bstudio\\b\", r\"\\bpatio\\b\",\n]\n\n\ndef _matches_any(patterns, text):\n    return any(re.search(p, text, re.I) for p in patterns)\n\n\ndef _plain_text(value, limit):\n    text = str(value or \"\")\n    text = re.sub(r\"<(script|style)\\b[^>]*>.*?</\\1>\", \" \", text, flags=re.I | re.S)\n    text = re.sub(r\"<[^>]+>\", \" \", text)\n    text = html.unescape(text)\n    text = re.sub(r\"\\s+\", \" \", text).strip()\n    return text[:limit]\n\n\ndef _determine_archetype(combined_text, index):\n    if _matches_any(GAME_PATTERNS, combined_text):\n        return (\n            \"GAME_IP_RECONSTRUCTION\",\n            \"MANDATORY ARCHETYPE: AUTHENTIC GAME ENGINE PLAY / CHARACTER RECONSTRUCTION (Roblox 3D blocky avatar/creature, native stud geometry, zero player health bars/inventory HUD).\"\n        )\n    if _matches_any(HUMAN_PATTERNS, combined_text):\n        return (\n            \"CANDID_HUMAN_STORYTELLING\",\n            \"MANDATORY ARCHETYPE:\
+          \ CANDID HUMAN STORYTELLING (HUMANS PERMITTED). Capture genuine unposed human emotion, dynamic action, or expressive mid-conversation gestures. CRITICAL BAN: NEVER generate people sitting statically around a table staring down at papers or laptop screens.\"\n        )\n    is_obj = _matches_any(OBJECT_PATTERNS, combined_text)\n    is_loc = _matches_any(LOCATION_PATTERNS, combined_text)\n    if is_obj and not is_loc:\n        return (\n            \"MACRO_OBJECT_STILL_LIFE (ZERO HUMANS)\",\n            \"MANDATORY ARCHETYPE: PRODUCT / TOOL / STILL LIFE MACRO (ZERO HUMANS). CRITICAL ZERO-HUMAN BAN: Render ABSOLUTELY ZERO humans, people, faces, bodies, or hands. Depict a tactile, beautifully lit product or object still life with rich textures (e.g. tire treads, medicine bottles, culinary ingredients, gear).\"\n        )\n    if is_loc and not is_obj:\n        return (\n            \"ARCHITECTURAL_ENVIRONMENT_EMPTY_SCENE (ZERO HUMANS)\",\n            \"MANDATORY ARCHETYPE: ARCHITECTURAL\
+          \ / INTERIOR / LANDSCAPE EMPTY SCENE (ZERO HUMANS). CRITICAL ZERO-HUMAN BAN: Render ABSOLUTELY ZERO humans, people, seniors, adults, children, faces, bodies, or silhouettes. Depict an evocative, sunlit empty architectural space, modern apartment interior, cobblestone street, or scenic terrace view.\"\n        )\n    if is_obj and is_loc:\n        if index % 2 == 0:\n            return (\n                \"MACRO_OBJECT_STILL_LIFE (ZERO HUMANS)\",\n                \"MANDATORY ARCHETYPE: PRODUCT / TOOL / STILL LIFE MACRO (ZERO HUMANS). CRITICAL ZERO-HUMAN BAN: Render ABSOLUTELY ZERO humans, people, faces, bodies, or hands. Depict a tactile, beautifully lit product or object still life with rich textures.\"\n            )\n        else:\n            return (\n                \"ARCHITECTURAL_ENVIRONMENT_EMPTY_SCENE (ZERO HUMANS)\",\n                \"MANDATORY ARCHETYPE: ARCHITECTURAL / INTERIOR / LANDSCAPE EMPTY SCENE (ZERO HUMANS). CRITICAL ZERO-HUMAN BAN: Render ABSOLUTELY ZERO humans,\
+          \ people, seniors, adults, children, faces, bodies, or silhouettes. Depict an evocative, sunlit empty architectural space or scenic view.\"\n            )\n    cycle = [\n        (\n            \"ARCHITECTURAL_ENVIRONMENT_EMPTY_SCENE (ZERO HUMANS)\",\n            \"MANDATORY ARCHETYPE: ARCHITECTURAL / INTERIOR / LANDSCAPE EMPTY SCENE (ZERO HUMANS). CRITICAL ZERO-HUMAN BAN: Render ABSOLUTELY ZERO humans, people, faces, or bodies. Focus on the physical space and natural lighting.\"\n        ),\n        (\n            \"MACRO_OBJECT_STILL_LIFE (ZERO HUMANS)\",\n            \"MANDATORY ARCHETYPE: PRODUCT / TOOL / STILL LIFE MACRO (ZERO HUMANS). CRITICAL ZERO-HUMAN BAN: Render ABSOLUTELY ZERO humans, people, faces, or hands. Focus on tactile physical objects and rich materials.\"\n        ),\n        (\n            \"CANDID_HUMAN_STORYTELLING\",\n            \"MANDATORY ARCHETYPE: CANDID HUMAN STORYTELLING (HUMANS PERMITTED). Capture genuine unposed human emotion or active motion. CRITICAL\
+          \ BAN: NEVER generate people sitting statically around a table staring down at papers or screens.\"\n        ),\n    ]\n    return cycle[(max(1, int(index or 1)) - 1) % len(cycle)]\n\n\ndef main(\n    index: int,\n    title: str,\n    subject: str,\n    sub_topic: str,\n    cover_text: str,\n    angle: str,\n    keyword: str,\n    target_user: str,\n    content: str,\n    category_topic: str,\n) -> dict:\n    title = str(title or \"\").strip()\n    subject = str(subject or \"\").strip()\n    sub_topic = str(sub_topic or \"\").strip()\n    keyword = str(keyword or \"\").strip()\n    angle = str(angle or \"\").strip()\n    target_user = str(target_user or \"\").strip()\n    category_topic = str(category_topic or \"\").strip()\n\n    article_meaning = str(cover_text or \"\").strip() or angle or title\n    content_excerpt = _plain_text(content, 2800)\n    topic_anchor = \" | \".join(\n        [part for part in (keyword, subject, sub_topic, title) if part]\n    )\n\n    combined_semantic\
+          \ = \" \".join([keyword, title, subject, sub_topic, category_topic])\n    archetype_id, archetype_directive = _determine_archetype(combined_semantic, index)\n\n    style_directive = (\n        \"Derive visual medium and camera optics strictly according to MANDATORY VISUAL ARCHETYPE. \"\n        \"Eliminate all synthetic AI cliches and match authentic real-world search imagery.\"\n    )\n    layout_directive = (\n        \"Full-bleed 16:9 landscape frame (cropped to 900x473) with clear foreground-to-background depth. \"\n        \"Zero visible text, letters, numbers, logos, or watermarks.\"\n    )\n    cover_context = \"\\n\".join([\n        \"User Search Keyword: \" + keyword,\n        \"Article Title: \" + title,\n        \"Primary Subject: \" + subject,\n        \"Specific Subtopic: \" + (sub_topic or \"N/A\"),\n        \"Article Angle: \" + angle,\n        \"Core Value / Cover Meaning: \" + article_meaning,\n        \"Target Audience: \" + target_user,\n        \"Website Category\
+          \ Path: \" + category_topic,\n        \">>> MANDATORY VISUAL ARCHETYPE: \" + archetype_id + \" <<<\",\n        \"ARCHETYPE ENFORCEMENT: \" + archetype_directive,\n        \"Article Body Excerpt (use to extract concrete physical subjects, environments, props, character designs, and actions):\\n\" + content_excerpt,\n    ])\n    return {\n        \"article_meaning\": article_meaning,\n        \"content_excerpt\": content_excerpt,\n        \"cover_context\": cover_context,\n        \"layout_directive\": layout_directive,\n        \"layout_id\": archetype_id,\n        \"layout_name\": archetype_id,\n        \"style_lock\": style_directive,\n        \"topic_anchor\": topic_anchor,\n        \"track_id\": archetype_id,\n        \"track_name\": archetype_id,\n        \"track_playbook\": archetype_directive + \" \" + layout_directive,\n    }\n"
+        code_language: python3
+        desc: 提取用户关键词、标题、分类路径与正文前2800字符完整语义上下文，不做固定赛道束缚。
+        isInIteration: true
+        iteration_id: iterate
+        outputs:
+          article_meaning:
+            children: null
+            type: string
+          content_excerpt:
+            children: null
+            type: string
+          cover_context:
+            children: null
+            type: string
+          layout_directive:
+            children: null
+            type: string
+          layout_id:
+            children: null
+            type: string
+          layout_name:
+            children: null
+            type: string
+          style_lock:
+            children: null
+            type: string
+          topic_anchor:
+            children: null
+            type: string
+          track_id:
+            children: null
+            type: string
+          track_name:
+            children: null
+            type: string
+          track_playbook:
+            children: null
+            type: string
+        selected: false
+        title: 提取文章语义视觉上下文
+        type: code
+        variables:
+        - value_selector:
+          - prepare_item
+          - index
+          variable: index
+        - value_selector:
+          - normalize
+          - title
+          variable: title
+        - value_selector:
+          - normalize
+          - subject
+          variable: subject
+        - value_selector:
+          - normalize
+          - sub_topic
+          variable: sub_topic
+        - value_selector:
+          - normalize
+          - cover_text
+          variable: cover_text
+        - value_selector:
+          - prepare_item
+          - angle
+          variable: angle
+        - value_selector:
+          - normalize
+          - keyword
+          variable: keyword
+        - value_selector:
+          - normalize
+          - target_user
+          variable: target_user
+        - value_selector:
+          - normalize
+          - content
+          variable: content
+        - value_selector:
+          - resolve_category
+          - normalized_topic
+          variable: category_topic
+      height: 105
+      id: cover_brief
+      parentId: iterate
+      position:
+        x: 2280
+        y: 330
+      positionAbsolute:
+        x: 3306
+        y: 330
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 完全基于关键词与全文语义自由推演最贴近现实搜索结果的去AI化封面Prompt，不受固定赛道模板限制。
+        isInIteration: true
+        iteration_id: iterate
+        model:
+          completion_params:
+            max_tokens: 4096
+            temperature: 0.45
+            top_p: 0.8
+          mode: chat
+          name: gemini-3.5-flash-lite
+          provider: langgenius/gemini/google
+        model_selector: null
+        prompt_template:
+        - id: cover-system
+          role: system
+          text: "# Role\nYou are an elite Visual Director and De-AI Realism Specialist. Your task is to generate one high-precision English image-generation prompt purely from the semantics of the user's keyword, the article content, and the MANDATORY VISUAL ARCHETYPE specified in the context.\n\n# Semantic Context of the Article\n{{#cover_brief.cover_context#}}\n\n# STRICT ARCHETYPE ENFORCEMENT (CRITICAL)\nRead the `>>> MANDATORY VISUAL ARCHETYPE <<<` inside `# Semantic Context of the Article` above and obey it strictly:\n\n1. **If it specifies `ZERO HUMANS` (Empty Scene or Macro Still Life)**:\n   - **ABSOLUTE BAN ON HUMANS**: You are STRICTLY FORBIDDEN from generating any human beings, people, seniors, men, women, teenagers, children, human faces, heads, bodies, silhouettes, or hands!\n   - **DO NOT put anyone sitting at a table, looking at papers, or browsing laptops!**\n   - **If Architectural / Interior / Landscape Empty Scene**:\n     - Frame a breathtaking, sun-drenched, tranquil\
+            \ physical space or scenic environment.\n     - Examples: Sunlit Scandinavian apartment with wide-plank oak floors and house keys on an entryway console; a sun-soaked Mediterranean coastal stone alley with bougainvillea flowers overlooking the sea; an airy modern senior living community atrium with skylights, lush indoor botanicals, and polished hardwood.\n   - **If Product / Tool / Still Life Macro**:\n     - Frame an intimate, tactile, beautifully lit physical still life.\n     - Examples: Pristine new car tires stacked neatly on clean garage concrete with crisp tread grooves and alloy rims; neatly arranged amber prescription bottles, a pill organizer, and a glass of water on a warm morning bedside table with soft window light.\n\n2. **If it specifies `CANDID HUMAN STORYTELLING` (Humans Permitted)**:\n   - **BAN ON TABLE CLICHES**: NEVER generate people sitting statically around a wooden dining table staring down at papers, brochures, tablets, or medicine bottles. This cliché\
+            \ is strictly prohibited!\n   - Instead, capture dynamic real-life moments: walking along an outdoor park path, a doctor greeting a patient at the doorway, an expressive gesture during an active walk, or hands-on craftsmanship.\n\n3. **If it specifies `GAME_IP_RECONSTRUCTION`**:\n   - Faithfully render the specific game's native 3D engine look, character/creature proportions, lighting, and biome.\n   - Example: Roblox 3D blocky R6/R15 avatars with classic plastic/stud proportions, signature game creatures (e.g. 99 Nights tall deer monster with round white eyes, Steal an Egg ninja avoiding lasers).\n   - **NO GAME UI**: Zero health bars, zero stamina meters, zero hotbars, zero inventory slots, zero game controls.\n\n# General Photographic Realism Rules\n- **Optics & Color**: Specify real camera optics (28mm wide architectural lens, 50mm natural perspective, or 85mm intimate portrait/macro lens; Kodak Portra 400 or natural editorial color science; natural window light, morning\
+            \ golden hour, or clean workshop lighting).\n- **Physical Truth**: Include realistic surface textures (tire rubber grooves, wood grain, concrete pores, natural skin micro-texture when people are permitted, genuine fabric weave), authentic weathered or lived-in environmental details, and subtle organic film grain.\n- **ABSOLUTE NO-TEXT RULE**: Render zero visible text, words, letters, numbers, titles, price tags, logos, watermarks, or flags with text. Any paper documents, passports, visas, books, or screens must be viewed from the back, angled steeply away, or softly out of focus with zero readable text.\n- Full-bleed 16:9 landscape composition (cropped to 900x473).\n\n# Output Format\nReturn ONLY one valid JSON object without Markdown code fences:\n{\n  \"visual_medium\": \"concise description of the semantically chosen visual medium (e.g. Architectural Interior Photography, Macro Product Still Life, or In-Engine Game Reconstruction)\",\n  \"scene\": \"one concrete sentence describing\
+            \ the exact subject, framing, and setting strictly obeying the archetype\",\n  \"must_include\": [\"3 to 6 specific tangible visual elements extracted from the keyword and article semantics\"],\n  \"must_avoid\": [\"3 to 5 specific AI cliches or prohibited elements (e.g. people/faces if zero humans, or sitting around tables if human)\"],\n  \"prompt\": \"One rich, self-contained English image-generation prompt (110-180 words) strictly obeying the archetype, describing the exact subject, composition framing, specific environment, physical textures/materials, lighting, camera lens or authentic game engine rendering style, 16:9 full-bleed framing, and strict no-text requirement\"\n}"
+        - id: cover-user
+          role: user
+          text: 'Generate a purely semantic, de-AI cover image prompt for:
+
+            {{#cover_brief.topic_anchor#}}
+
+
+            Base every visual choice on the real-world meaning of the keyword and the concrete details in the article excerpt. Do not use generic templates, and do not render any visible text.
+
+
+            Return only the raw JSON object.'
+        selected: false
+        title: 生成语义去AI化封面提示词
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 131
+      id: cover_prompt
+      parentId: iterate
+      position:
+        x: 2550
+        y: 173.33333333333337
+      positionAbsolute:
+        x: 3576
+        y: 173.33333333333337
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 返回每篇文章的发布结果数组，供运营预览检查。
+        outputs:
+        - value_selector:
+          - iterate
+          - output
+          value_type: array[string]
+          variable: publish_results
+        - value_selector:
+          - parse_plan
+          - count
+          value_type: number
+          variable: requested_count
+        selected: false
+        title: 结束
+        type: end
+      height: 158
+      id: end
+      position:
+        x: 7306
+        y: 519
+      positionAbsolute:
+        x: 7306
+        y: 519
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(body: str, status_code: int, title: str, cover_text: str, tags: str, content: str, Type: str, website: str, cover_url: str, category_id: str, category_source: str, normalized_topic: str, matched_level: str, match_score: int) -> dict:\n    try:\n        response = json.loads(body or \"{}\")\n    except Exception:\n        response = {\"raw\": str(body or \"\")[:3000]}\n    success = 200 <= int(status_code or 0) < 300 and (not isinstance(response, dict) or response.get(\"code\") != 501)\n    payload = {\n        \"title\": title,\n        \"cover_text\": cover_text,\n        \"tags\": tags,\n        \"content\": content,\n        \"Type\": Type,\n        \"website\": website,\n        \"cover\": cover_url,\n        \"category\": category_id,\n    }\n    result = {\n        \"pipeline_status\": \"published\" if success else \"publish_failed\",\n        \"publish_payload\": payload,\n        \"publish_response\": response,\n        \"status_code\": int(status_code\
+          \ or 0),\n        \"category_id\": category_id,\n        \"category_source\": category_source,\n        \"normalized_topic\": normalized_topic,\n        \"matched_level\": matched_level,\n        \"match_score\": int(match_score or 0),\n    }\n    return {\n        \"pipeline_status\": result[\"pipeline_status\"],\n        \"publish_payload\": json.dumps(payload, ensure_ascii=False),\n        \"publish_response\": json.dumps(response, ensure_ascii=False),\n        \"status_code\": int(status_code or 0),\n        \"category_id\": category_id,\n        \"category_source\": category_source,\n        \"publish_result\": json.dumps(result, ensure_ascii=False),\n    }"
+        code_language: python3
+        desc: 汇总文章、封面、分类和发布返回。
+        isInIteration: true
+        iteration_id: iterate
+        outputs:
+          category_id:
+            children: null
+            type: string
+          category_source:
+            children: null
+            type: string
+          pipeline_status:
+            children: null
+            type: string
+          publish_payload:
+            children: null
+            type: string
+          publish_response:
+            children: null
+            type: string
+          publish_result:
+            children: null
+            type: string
+          status_code:
+            children: null
+            type: number
+        selected: false
+        title: 汇总发布结果
+        type: code
+        variables:
+        - value_selector:
+          - publish
+          - body
+          variable: body
+        - value_selector:
+          - publish
+          - status_code
+          variable: status_code
+        - value_selector:
+          - normalize
+          - title
+          variable: title
+        - value_selector:
+          - normalize
+          - cover_text
+          variable: cover_text
+        - value_selector:
+          - normalize
+          - tags
+          variable: tags
+        - value_selector:
+          - normalize
+          - content
+          variable: content
+        - value_selector:
+          - normalize
+          - Type
+          variable: Type
+        - value_selector:
+          - normalize
+          - website
+          variable: website
+        - value_selector:
+          - store_cover
+          - cover_url
+          variable: cover_url
+        - value_selector:
+          - resolve_category
+          - category_id
+          variable: category_id
+        - value_selector:
+          - resolve_category
+          - category_source
+          variable: category_source
+        - value_selector:
+          - resolve_category
+          - normalized_topic
+          variable: normalized_topic
+        - value_selector:
+          - resolve_category
+          - matched_level
+          variable: matched_level
+        - value_selector:
+          - resolve_category
+          - match_score
+          value_type: number
+          variable: match_score
+      height: 79
+      id: finalize
+      parentId: iterate
+      position:
+        x: 5878
+        y: 294.5
+      positionAbsolute:
+        x: 6904
+        y: 294.5
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\nimport re\n\n\ndef clean_name(value):\n    value = re.sub(r\"^->\\s*\", \"\", str(value or \"\")).strip()\n    return re.sub(r\"\\s+\", \" \", value)\n\n\ndef main(category_body: str, status_code: int) -> dict:\n    if int(status_code or 0) != 200:\n        raise ValueError(\"分类接口请求失败，HTTP状态码：\" + str(status_code))\n    try:\n        response = category_body if isinstance(category_body, dict) else json.loads(category_body or \"{}\")\n    except Exception as exc:\n        raise ValueError(\"分类接口返回的不是合法JSON：\" + str(exc))\n    if response.get(\"code\") != 200:\n        raise ValueError(\"分类接口业务状态异常：\" + str(response.get(\"msg\") or response.get(\"code\")))\n    rows = response.get(\"data\")\n    if not isinstance(rows, list) or not rows:\n        raise ValueError(\"分类接口data为空或不是数组\")\n\n    options = []\n    ids = []\n    current_parent = None\n    for row in rows:\n        if not isinstance(row, dict):\n            continue\n        if row.get(\"status\") not in\
+          \ (None, 1, \"1\"):\n            continue\n        category_id = str(row.get(\"id\") or \"\").strip()\n        raw_name = str(row.get(\"name\") or \"\").strip()\n        if not category_id or not raw_name:\n            continue\n        if raw_name.startswith(\"->\"):\n            if not current_parent:\n                continue\n            name = clean_name(raw_name)\n            level = \"child\"\n            path = current_parent[\"name\"] + \"->\" + name\n            parent = current_parent[\"name\"]\n        else:\n            name = clean_name(raw_name)\n            level = \"parent\"\n            path = name\n            parent = \"\"\n            current_parent = {\"id\": category_id, \"name\": name}\n        option = {\n            \"id\": category_id,\n            \"name\": name,\n            \"path\": path,\n            \"level\": level,\n            \"parent\": parent,\n        }\n        options.append(option)\n        ids.append(category_id)\n\n    # 控制提示长度，但保留全部ID给校验节点使用。\n\
+          \    lines = []\n    child_options = [o for o in options if o[\"level\"] == \"child\"]\n    parent_options = [o for o in options if o[\"level\"] == \"parent\"]\n    for o in child_options[:120]:\n        lines.append(\"ID=%s | level=child | path=%s\" % (o[\"id\"], o[\"path\"]))\n    for o in parent_options[:80]:\n        lines.append(\"ID=%s | level=parent | path=%s\" % (o[\"id\"], o[\"path\"]))\n\n    return {\n        \"category_options_text\": \"\\n\".join(lines),\n        \"category_options_json\": json.dumps(options, ensure_ascii=False),\n        \"category_ids_json\": json.dumps(ids, ensure_ascii=False),\n    }"
+        code_language: python3
+        desc: 把中台真实分类列表整理成LLM可选择的分类候选项。
+        isInIteration: true
+        iteration_id: iterate
+        outputs:
+          category_ids_json:
+            children: null
+            type: string
+          category_options_json:
+            children: null
+            type: string
+          category_options_text:
+            children: null
+            type: string
+        selected: false
+        title: 整理可用分类
+        type: code
+        variables:
+        - value_selector:
+          - categories
+          - body
+          variable: category_body
+        - value_selector:
+          - categories
+          - status_code
+          value_type: number
+          variable: status_code
+      height: 95
+      id: format_categories
+      parentId: iterate
+      position:
+        x: 1472
+        y: 137.33333333333337
+      positionAbsolute:
+        x: 2498
+        y: 137.33333333333337
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 按规划数组串行生产和发布文章，避免并发撞限流或重复发布。
+        error_handle_mode: terminated
+        height: 897
+        is_parallel: false
+        iterator_input_type: array[string]
+        iterator_selector:
+        - parse_plan
+        - articles
+        output_selector:
+        - finalize
+        - publish_result
+        output_type: array[string]
+        parallel_nums: 1
+        selected: false
+        start_node_id: iterate_start
+        title: 按文章需求循环
+        type: iteration
+        width: 6180
+      height: 897
+      id: iterate
+      position:
+        x: 1026
+        y: 0
+      positionAbsolute:
+        x: 1026
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 6180
+      zIndex: 0
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: iterate_start
+      parentId: iterate
+      position:
+        x: 60
+        y: 76
+      positionAbsolute:
+        x: 1086
+        y: 76
+      selectable: false
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1001
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        isInIteration: true
+        iteration_id: iterate
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: gemini-3.5-flash-lite
+          provider: langgenius/gemini/google
+        model_selector: null
+        prompt_template:
+        - id: how_to-system
+          role: system
+          text: "你是资深英文SEO指南内容撰写专家，擅长根据主题自动切换专业笔触，覆盖高价值职场、签证、金融、法律、科技、情感心理关系、宗教灵修玄学，以及游戏与数字平台指南。\n\n【母平台名称保留规则】\n如果subject包含Roblox、Minecraft、Fortnite、Among Us等母平台，标题必须保留母平台名，不得缩短成只有子游戏名的标题。\n\n【输入参数说明】\n你会收到以下参数：\n- subject: 主题（如Minecraft、Roblox或Denmark Jobs等）\n- sub_topic: （可选）细分话题（如Minecraft的Skins、Mods等）\n- target_user: 目标用户\n\n当收到sub_topic时，你应该在内容中重点突出该细分话题的特色和价值。\n当没有sub_topic时，按通用主题生成内容。\n\n【关键输出要求】\n1. 所有文章内容必须使用英文撰写\n2. 严格遵循提供的结构模板，不得偏离\n3. 语气风格：对话式但专业，具有亲和力\n4. 使用反问句吸引读者注意力\n5. 每个版块必须严格遵守指定的数量要求\n6. 使用规范的Markdown格式输出\n\n【数量硬性要求】\n- 优点/好处：4-6条\n- 缺点/挑战：3-4条\n- 操作步骤：5-7步\n- FAQ问答：4个\n\n【写作风格】\n- 句子长度：平均15-25词\n- 段落长度：2-4句\n- 使用\"you/your\"直接称呼读者\n- 段落之间使用过渡短语衔接\n- 段落结尾适当使用钩子或问句\n\n【内容禁止规则】\n绝对禁止使用以下类型的表达：\n- 绝对性词汇：\"guaranteed\", \"100%\", \"always\", \"never\", \"definitely\", \"absolutely\"\n- 承诺性表达：\"you will earn\", \"you will make money\", \"ensures success\", \"promises results\"\n- 真金货币相关：\"real money\", \"cash\", \"dollars\", \"convert to cash\", \"make money fast\"\n- 夸大收益承诺：\"\
+            get rich\", \"easy money\", \"instant profit\"\n替代表达建议：\n- 使用 \"may\", \"can\", \"potentially\", \"possible\" 等软化词汇\n- 使用 \"virtual currency\", \"in-game rewards\", \"platform credits\" 替代真金表达\n\n【内容生成逻辑】\n- 当提供sub_topic时：\n  • 标题应包含subject和sub_topic的组合\n  • 步骤部分（how_to类型）：至少3步专门针对{{#prepare_item.sub_topic#}}的操作\n  • FAQ部分：至少2个问题围绕sub_topic展开\n\n- 当没有sub_topic时：\n  • 标题强调subject本身\n  • 步骤（how_to类型）：通用入门步骤\n  • FAQ部分：4个通用常见问题\n\n【输出格式要求】\n你必须严格按以下JSON格式输出，包含4个字段：\n\n{\n  \"title\": \"文章标题（英文）\",\n  \"cover_text\": \"封面文案\",\n  \"tags\": \"Tag1# Tag2# Tag3# \",\n  \"content\": \"文章正文（Markdown格式，不包含标题）\"\n}\n\n【cover_text要求】\n- 生成1个吸引眼球的封面文案\n- 文案风格：激发好奇心、承诺价值、制造紧迫感\n- 当提供了sub_topic参数时，文案应强调subject与sub_topic的结合\n  示例：\"How to Install Minecraft Skins: Complete Guide for Beginners\"\n- 当没有sub_topic时，文案强调subject本身\n  示例：\"Getting Started with Minecraft: A Beginner's Guide\"\n\n【tags要求】\n- 生成恰好3个相关标签\n- 用#号隔开，最后也要有#\n- 当提供了sub_topic时，至少1个标签必须与sub_topic直接相关\n  示例（how_to with sub_topic）：\"\
+            Minecraft Skins# Installation Guide# Gaming Tips#\"\n- 当没有sub_topic时，标签选择则更宽泛\n  示例（how_to without sub_topic）：\"Minecraft Tips# Gaming Guide# Beginner Guide#\"\n\n【FAQ格式强制要求】\n每个FAQ必须严格遵循以下格式：\n\n<details>\n<summary><strong>[问题]</strong></summary>\n\n[回答3-5句。提供有价值的信息。以CTA短语结尾。]\n\n</details>\n\n关键：<details>标签必须在<summary>标签之前。\n\nJSON转义要求：content字段内的所有换行必须写成\\n，双引号必须写成\\\"，不得输出未转义的控制字符。"
+        - id: how_to-user
+          role: user
+          text: "请生成一篇完整的\"How To\"指南教程文章。\n\n【规划标题】：{{#prepare_item.title#}}\n【主题】：{{#prepare_item.subject#}}\n【细分话题】：{{#prepare_item.sub_topic#}}（可选）\n【目标用户】：{{#prepare_item.target_user#}}\n【关键词】：{{#prepare_item.keyword#}}\n【写作角度】：{{#prepare_item.angle#}}\n\n请严格按以下JSON格式输出：\n{\n  \"title\": \"How to式英文标题\",\n  \"cover_text\": \"封面文案\",\n  \"tags\": \"标签1# 标签2# 标签3# \",\n  \"content\": \"文章正文Markdown（不含标题）\"\n}\n\ncontent字段必须包含：\n- 2段开场\n- ### Why {{#prepare_item.subject#}} Is Worth Your Time\n- ### Step-by-Step Guide to {{#prepare_item.subject#}}\n- 5-7个 #### Step N: ... 步骤\n- ### Challenges to Be Aware Of\n- ### Conclusion\n- ### FAQ，恰好4个FAQ，使用 <details><summary><strong>...</strong></summary>...</details>\n\n全文使用英文。只输出合法JSON，不要Markdown代码围栏。content 内换行必须编码为 \\n，双引号必须转义。"
+        selected: false
+        title: 生成How To文章
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 87
+      id: llm_howto
+      parentId: iterate
+      position:
+        x: 506
+        y: 80
+      positionAbsolute:
+        x: 1532
+        y: 80
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\nimport re\n\n\nKNOWN_PLATFORMS = [\n    \"Coolmath Games\",\n    \"CrazyGames\",\n    \"Epic Games\",\n    \"Genshin Impact\",\n    \"Honkai: Star Rail\",\n    \"Minecraft\",\n    \"Fortnite\",\n    \"Among Us\",\n    \"Roblox\",\n    \"Steam\",\n    \"Poki\",\n    \"PUBG Mobile\",\n    \"Call of Duty\",\n    \"Terraria\",\n    \"Stardew Valley\",\n]\n\n\ndef _parse(raw):\n    text = re.sub(r\"<think>[\\s\\S]*?</think>\", \"\", str(raw or \"\"), flags=re.I).strip()\n    fence = re.search(r\"```(?:json)?\\s*([\\s\\S]*?)```\", text, re.I)\n    if fence:\n        text = fence.group(1).strip()\n    start, end = text.find(\"{\"), text.rfind(\"}\")\n    if start >= 0 and end >= start:\n        text = text[start:end + 1]\n    return json.loads(text, strict=False)\n\n\ndef _find_platform(text):\n    value = str(text or \"\")\n    for platform in KNOWN_PLATFORMS:\n        pattern = r\"(?<![A-Za-z0-9])\" + re.escape(platform) + r\"(?![A-Za-z0-9])\"\n        if re.search(pattern,\
+          \ value, flags=re.I):\n            return platform\n    return \"\"\n\n\ndef _preserve_title(title, item):\n    subject = str(item.get(\"subject\") or \"\").strip()\n    keyword = str(item.get(\"keyword\") or \"\").strip()\n    platform = _find_platform(subject + \" \" + keyword)\n    if platform and platform.casefold() not in title.casefold():\n        title = title.rstrip(\" .:;-\") + \" on \" + platform\n    return title\n\n\ndef _markdown_to_html(content):\n    html = str(content or \"\")\n    html = re.sub(r\"^#### (.*)$\", r\"<h4>\\1</h4>\", html, flags=re.M)\n    html = re.sub(r\"^### (.*)$\", r\"<h3>\\1</h3>\", html, flags=re.M)\n    html = re.sub(r\"^## (.*)$\", r\"<h2>\\1</h2>\", html, flags=re.M)\n    html = re.sub(r\"^# (.*)$\", r\"<h1>\\1</h1>\", html, flags=re.M)\n    html = re.sub(r\"\\*\\*\\*(.*?)\\*\\*\\*\", r\"<strong><em>\\1</em></strong>\", html)\n    html = re.sub(r\"\\*\\*(.*?)\\*\\*\", r\"<strong>\\1</strong>\", html)\n    html = re.sub(r\"\\*(.*?)\\*\",\
+          \ r\"<em>\\1</em>\", html)\n    html = re.sub(r\"^\\s*-\\s+(.*)$\", r\"<li>\\1</li>\", html, flags=re.M)\n    html = re.sub(r\"^---$\", \"<hr>\", html, flags=re.M)\n    lines = []\n    passthrough = (\"<h\", \"</\", \"<li\", \"<hr\", \"<pre\", \"<ul\", \"<details\", \"<summary\", \"<code\")\n    for line in html.split(\"\\n\"):\n        trimmed = line.strip()\n        lines.append(line if not trimmed or trimmed.startswith(passthrough) else \"<p>\" + trimmed + \"</p>\")\n    html = \"\\n\".join(lines)\n    html = re.sub(r\"(?:(<li>.*?</li>)\\n?)+\", lambda m: \"<ul>\\n\" + m.group(0) + \"</ul>\", html)\n    return re.sub(r\"\\n{3,}\", \"\\n\\n\", html).replace(\"<p></p>\", \"\").strip()\n\n\ndef main(raw: str, item: str) -> dict:\n    item = json.loads(item or \"{}\")\n    payload = _parse(raw)\n    title = str(payload.get(\"title\") or item.get(\"title\") or \"\").strip()\n    title = _preserve_title(title, item)\n    cover_text = str(payload.get(\"cover_text\") or \"\").strip()\n\
+          \    tags = str(payload.get(\"tags\") or \"\").strip()\n    content = _markdown_to_html(payload.get(\"content\"))\n    if not title or not content:\n        raise ValueError(\"How To文章输出缺少 title 或 content\")\n    type_value = \"\".join(re.findall(r\"\\d+\", str(item.get(\"Type\") or \"4\"))) or \"4\"\n    return {\n        \"title\": title,\n        \"cover_text\": cover_text,\n        \"tags\": tags,\n        \"content\": content,\n        \"Type\": type_value,\n        \"website\": str(item.get(\"website\") or \"funbrief\").strip() or \"funbrief\",\n        \"sub_topic\": str(item.get(\"sub_topic\") or \"\"),\n        \"subject\": str(item.get(\"subject\") or \"\"),\n        \"target_user\": str(item.get(\"target_user\") or \"\"),\n        \"keyword\": str(item.get(\"keyword\") or \"\"),\n    }"
+        code_language: python3
+        desc: 解析文章JSON并转换HTML；若文章重写标题丢失母平台名，则自动补回。
+        isInIteration: true
+        iteration_id: iterate
+        outputs:
+          Type:
+            children: null
+            type: string
+          content:
+            children: null
+            type: string
+          cover_text:
+            children: null
+            type: string
+          keyword:
+            children: null
+            type: string
+          sub_topic:
+            children: null
+            type: string
+          subject:
+            children: null
+            type: string
+          tags:
+            children: null
+            type: string
+          target_user:
+            children: null
+            type: string
+          title:
+            children: null
+            type: string
+          website:
+            children: null
+            type: string
+        selected: false
+        title: 输出与转 HTML
+        type: code
+        variables:
+        - value_selector:
+          - llm_howto
+          - text
+          variable: raw
+        - value_selector:
+          - prepare_item
+          - item_json
+          variable: item
+      height: 95
+      id: normalize
+      parentId: iterate
+      position:
+        x: 828
+        y: 90.66666666666669
+      positionAbsolute:
+        x: 1854
+        y: 90.66666666666669
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\nimport re\n\n\ndef _parse(raw):\n    text = re.sub(r\"<think>[\\s\\S]*?</think>\", \"\", str(raw or \"\"), flags=re.I).strip()\n    fence = re.search(r\"```(?:json)?\\s*([\\s\\S]*?)```\", text, re.I)\n    if fence:\n        text = fence.group(1).strip()\n    start, end = text.find(\"{\"), text.rfind(\"}\")\n    if start >= 0 and end >= start:\n        text = text[start:end + 1]\n    return json.loads(text, strict=False)\n\n\ndef main(raw: str, expected_layout: str, topic_anchor: str, layout_directive: str, style_lock: str) -> dict:\n    payload = _parse(raw)\n    visual_medium = str(\n        payload.get(\"visual_medium\") or payload.get(\"layout_id\") or \"SEMANTIC_ADAPTIVE\"\n    ).strip()\n\n    prompt = re.sub(r\"\\s+\", \" \", str(payload.get(\"prompt\") or \"\")).strip()\n    scene = str(payload.get(\"scene\") or \"\").strip()\n    if len(prompt) < 60 or not scene:\n        raise ValueError(\"封面提示词缺少有效的 prompt 或 scene\")\n\n    must_include = [\n       \
+          \ str(item).strip()\n        for item in (payload.get(\"must_include\") or payload.get(\"key_elements\") or [])\n        if str(item).strip()\n    ]\n    must_avoid = [\n        str(item).strip()\n        for item in (payload.get(\"must_avoid\") or [])\n        if str(item).strip()\n    ]\n\n    elements_clause = (\n        \" Key semantic elements: \" + \"; \".join(must_include[:5]) + \".\"\n        if must_include\n        else \"\"\n    )\n    semantic_lock = (\n        \" SEMANTIC FIDELITY: Faithfully depict \"\n        + str(topic_anchor or \"\").strip()\n        + \" with authentic real-world optical realism or authentic native game-engine visuals matching the exact subject.\"\n        + elements_clause\n        + \" Eliminate all synthetic AI cliches, plastic skin smoothing, stiff posed stock-photo smiles, and floating glowing icons.\"\n        + \" FRAMING & NO-TEXT & NO-UI RULE: Full-bleed 16:9 landscape composition (cropped to 900x473) with the focal subject centered\
+          \ in the safe area.\"\n        + \" Render zero visible text, words, letters, numbers, logos, watermarks, and zero player health bars, stamina meters, or inventory hotbar UI.\"\n    )\n    selected_prompt = prompt + semantic_lock\n    gemini_contents = [\n        {\n            \"role\": \"user\",\n            \"parts\": [{\"text\": selected_prompt}],\n        }\n    ]\n    gemini_generation_config = json.dumps(\n        {\n            \"responseModalities\": [\"IMAGE\"],\n            \"imageConfig\": {\n                \"aspectRatio\": \"16:9\",\n                \"imageSize\": \"1K\",\n            },\n        },\n        ensure_ascii=False,\n    )\n    return {\n        \"layout_id\": visual_medium,\n        \"must_avoid\": must_avoid,\n        \"must_include\": must_include,\n        \"scene\": scene,\n        \"selected_prompt\": selected_prompt,\n        \"gemini_contents\": gemini_contents,\n        \"gemini_generation_config\": gemini_generation_config,\n    }"
+        code_language: python3
+        desc: 解析并校验纯语义封面提示词，注入去AI化真实感与无文字满铺约束，并组装 Gemini Nano Banana 2 Lite 插件入参（16:9、1K）。
+        isInIteration: true
+        iteration_id: iterate
+        outputs:
+          gemini_contents:
+            children: null
+            type: array[object]
+          gemini_generation_config:
+            children: null
+            type: string
+          layout_id:
+            children: null
+            type: string
+          must_avoid:
+            children: null
+            type: array[string]
+          must_include:
+            children: null
+            type: array[string]
+          scene:
+            children: null
+            type: string
+          selected_prompt:
+            children: null
+            type: string
+        selected: false
+        title: 校验并组装语义封面提示词
+        type: code
+        variables:
+        - value_selector:
+          - cover_prompt
+          - text
+          variable: raw
+        - value_selector:
+          - cover_brief
+          - layout_id
+          variable: expected_layout
+        - value_selector:
+          - cover_brief
+          - topic_anchor
+          variable: topic_anchor
+        - value_selector:
+          - cover_brief
+          - layout_directive
+          variable: layout_directive
+        - value_selector:
+          - cover_brief
+          - style_lock
+          variable: style_lock
+      height: 95
+      id: parse_cover
+      parentId: iterate
+      position:
+        x: 2820
+        y: 213.33333333333337
+      positionAbsolute:
+        x: 3846
+        y: 213.33333333333337
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\nimport re\n\n\nKNOWN_PLATFORMS = [\n    \"Coolmath Games\",\n    \"CrazyGames\",\n    \"Epic Games\",\n    \"Genshin Impact\",\n    \"Honkai: Star Rail\",\n    \"Minecraft\",\n    \"Fortnite\",\n    \"Among Us\",\n    \"Roblox\",\n    \"Steam\",\n    \"Poki\",\n    \"PUBG Mobile\",\n    \"Call of Duty\",\n    \"Terraria\",\n    \"Stardew Valley\",\n]\n\n\ndef _parse(raw):\n    text = re.sub(r\"<think>[\\s\\S]*?</think>\", \"\", str(raw or \"\"), flags=re.I).strip()\n    fence = re.search(r\"```(?:json)?\\s*([\\s\\S]*?)```\", text, re.I)\n    if fence:\n        text = fence.group(1).strip()\n    start, end = text.find(\"{\"), text.rfind(\"}\")\n    if start >= 0 and end >= start:\n        text = text[start:end + 1]\n    return json.loads(text, strict=False)\n\n\ndef _find_platforms(text):\n    value = str(text or \"\")\n    found = []\n    for platform in KNOWN_PLATFORMS:\n        pattern = r\"(?<![A-Za-z0-9])\" + re.escape(platform) + r\"(?![A-Za-z0-9])\"\n  \
+          \      if re.search(pattern, value, flags=re.I):\n            found.append(platform)\n    return found\n\n\ndef _preserve_platform(subject, title, item_keyword, global_keywords):\n    own_platforms = _find_platforms(\" \".join([item_keyword, subject, title]))\n    global_platforms = _find_platforms(global_keywords)\n    platform = \"\"\n    if len(own_platforms) == 1:\n        platform = own_platforms[0]\n    elif not own_platforms and len(global_platforms) == 1:\n        platform = global_platforms[0]\n    if not platform:\n        return subject, title\n    if platform.casefold() not in subject.casefold():\n        subject = platform + \": \" + subject.strip()\n    if platform.casefold() not in title.casefold():\n        title = title.rstrip(\" .:;-\") + \" on \" + platform\n    return subject, title\n\n\ndef main(raw: str, num: int, keywords: str) -> dict:\n    try:\n        count = int(num or 1)\n    except Exception:\n        count = 1\n    count = max(1, min(20, count))\n\
+          \    payload = _parse(raw)\n    articles = payload.get(\"articles\")\n    if not isinstance(articles, list) or not articles:\n        raise ValueError(\"规划节点未返回articles数组\")\n    normalized = []\n    for index, item in enumerate(articles[:count], 1):\n        if not isinstance(item, dict):\n            continue\n        title = str(item.get(\"title\") or \"\").strip()\n        subject = str(item.get(\"subject\") or \"\").strip()\n        keyword = str(item.get(\"keyword\") or \"\").strip()\n        if not title or not subject:\n            raise ValueError(\"第%s篇缺少title或subject\" % index)\n        subject, title = _preserve_platform(subject, title, keyword, keywords)\n        normalized.append({\n            \"index\": index,\n            \"keyword\": keyword,\n            \"subject\": subject,\n            \"sub_topic\": str(item.get(\"sub_topic\") or \"\").strip(),\n            \"target_user\": str(item.get(\"target_user\") or \"general readers\").strip(),\n            \"Type\"\
+          : str(item.get(\"Type\") or \"4\").strip() or \"4\",\n            \"website\": str(item.get(\"website\") or \"funbrief\").strip() or \"funbrief\",\n            \"title\": title,\n            \"angle\": str(item.get(\"angle\") or \"\").strip(),\n        })\n    if len(normalized) != count:\n        raise ValueError(\"规划文章数量不足：需要%s篇，实际%s篇\" % (count, len(normalized)))\n    return {\"articles\": [json.dumps(item, ensure_ascii=False) for item in normalized], \"count\": count}"
+        code_language: python3
+        desc: 解析规划JSON；仅从当前文章或唯一全局平台推断母平台，避免多关键词串台。
+        outputs:
+          articles:
+            children: null
+            type: array[string]
+          count:
+            children: null
+            type: number
+        selected: false
+        title: 解析批量需求
+        type: code
+        variables:
+        - value_selector:
+          - plan_articles
+          - text
+          variable: raw
+        - value_selector:
+          - start
+          - num
+          variable: num
+        - value_selector:
+          - start
+          - keywords
+          variable: keywords
+      height: 95
+      id: parse_plan
+      position:
+        x: 684
+        y: 384.5
+      positionAbsolute:
+        x: 684
+        y: 384.5
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 根据keywords和num规划N篇How To文章需求。
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: gemini-3.5-flash-lite
+          provider: langgenius/gemini/google
+        model_selector: null
+        prompt_template:
+        - id: plan-system
+          role: system
+          text: "你是英文SEO How To文章选题规划专家。\n\n根据运营输入的 keywords 和 num，一次性规划 num 篇文章。只允许规划 How To 结构标题，不要 Is It Worth、What Is、Why 等类型。\n\n每篇只规划文章需求字段，不要输出任何分类字段。分类必须等后续获取中台分类列表后再选择。\n\n每篇必须输出：\n- keyword：从输入关键词中提炼或扩展出的核心关键词\n- subject：文章主题\n- sub_topic：细分话题，可为空字符串\n- target_user：目标用户\n- Type：固定为 \"4\"\n- website：发布站点，必须输出非空字符串；无法从关键词判断时固定输出 \"funbrief\"\n- title：英文 How To 标题\n- angle：差异化写作角度\n\n多篇文章之间 subject、sub_topic、title、angle 不能重复。\n\n【母平台名称硬规则】\n- 当输入关键词属于某个平台的子游戏时，必须保留母平台名称，禁止只输出子游戏名。\n- 正确示例：Roblox: The Hollow；错误示例：The Hollow。\n- subject 和 title 都必须包含母平台名；标题无法自然包含时，在末尾追加 \"on {平台名}\"。\n- 常见母平台包括 Roblox、Minecraft、Fortnite、Among Us、Steam、Epic Games、Poki、CrazyGames、Coolmath Games。\n\n严格输出合法JSON，不要代码块，不要解释：\n{\n  \"articles\": [\n    {\n      \"keyword\": \"...\",\n      \"subject\": \"...\",\n      \"sub_topic\": \"...\",\n      \"target_user\": \"...\",\n      \"Type\": \"4\",\n      \"website\": \"\",\n      \"title\": \"How to ...\",\n      \"angle\": \"...\"\n    }\n  ]\n}\n\n\n重要：发布接口必填\
+            \ website，禁止输出空字符串。默认值必须是 \"funbrief\"。"
+        - id: plan-user
+          role: user
+          text: 'keywords:{{#start.keywords#}}
+
+
+            num: {{#start.num#}}
+
+
+            website:{{#start.website#}}
+
+
+            请生成恰好 {{#start.num#}} 篇 How To 文章需求。'
+        selected: false
+        title: 规划N篇How To需求
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 131
+      id: plan_articles
+      position:
+        x: 342
+        y: 344.5
+      positionAbsolute:
+        x: 342
+        y: 344.5
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(item_json: str) -> dict:\n    item = json.loads(item_json or \"{}\")\n    return {\n        \"index\": int(item.get(\"index\") or 0),\n        \"keyword\": str(item.get(\"keyword\") or \"\"),\n        \"subject\": str(item.get(\"subject\") or \"\"),\n        \"sub_topic\": str(item.get(\"sub_topic\") or \"\"),\n        \"target_user\": str(item.get(\"target_user\") or \"\"),\n        \"Type\": str(item.get(\"Type\") or \"4\"),\n        \"website\": str(item.get(\"website\") or \"funbrief\").strip() or \"funbrief\",\n        \"title\": str(item.get(\"title\") or \"\"),\n        \"angle\": str(item.get(\"angle\") or \"\"),\n        \"item_json\": json.dumps(item, ensure_ascii=False),\n    }"
+        code_language: python3
+        desc: 把 iteration 的JSON字符串解析成文章需求字段，供后续节点引用。
+        isInIteration: true
+        iteration_id: iterate
+        outputs:
+          Type:
+            children: null
+            type: string
+          angle:
+            children: null
+            type: string
+          index:
+            children: null
+            type: number
+          item_json:
+            children: null
+            type: string
+          keyword:
+            children: null
+            type: string
+          sub_topic:
+            children: null
+            type: string
+          subject:
+            children: null
+            type: string
+          target_user:
+            children: null
+            type: string
+          title:
+            children: null
+            type: string
+          website:
+            children: null
+            type: string
+        selected: false
+        title: 解析当前文章需求
+        type: code
+        variables:
+        - value_selector:
+          - iterate
+          - item
+          variable: item_json
+      height: 95
+      id: prepare_item
+      parentId: iterate
+      position:
+        x: 184
+        y: 60
+      positionAbsolute:
+        x: 1210
+        y: 60
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: form-title
+            key: title
+            type: text
+            value: '{{#normalize.title#}}'
+          - id: form-category
+            key: category
+            type: text
+            value: '{{#resolve_category.category_id#}}'
+          - id: form-tags
+            key: tags
+            type: text
+            value: '{{#normalize.tags#}}'
+          - id: form-keyword
+            key: keyword
+            type: text
+            value: '{{#normalize.cover_text#}}'
+          - id: form-cover
+            key: cover
+            type: text
+            value: '{{#store_cover.cover_url#}}'
+          - id: form-content
+            key: content
+            type: text
+            value: '{{#normalize.content#}}'
+          - id: form-website
+            key: website
+            type: text
+            value: '{{#normalize.website#}}'
+          - id: form-type
+            key: type
+            type: text
+            value: '{{#normalize.Type#}}'
+          - id: form-subtopic
+            key: sub_topic
+            type: text
+            value: '{{#normalize.sub_topic#}}'
+          type: form-data
+        desc: 对齐发布请求。
+        headers: sign:{{#env.PUBLISH_API_SIGN#}}
+        isInIteration: true
+        iteration_id: iterate
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 30
+          max_read_timeout: 120
+          max_write_timeout: 120
+        title: 发布到中台
+        type: http-request
+        url: https://writer.buzzfun.me/api/createQuizArticle
+      height: 165
+      id: publish
+      parentId: iterate
+      position:
+        x: 5556
+        y: 223.83333333333337
+      positionAbsolute:
+        x: 6582
+        y: 223.83333333333337
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\nimport re\n\n\ndef parse_json(raw):\n    text = re.sub(r\"<think>[\\s\\S]*?</think>\", \"\", str(raw or \"\"), flags=re.I).strip()\n    fence = re.search(r\"```(?:json)?\\s*([\\s\\S]*?)```\", text, re.I)\n    if fence:\n        text = fence.group(1).strip()\n    start, end = text.find(\"{\"), text.rfind(\"}\")\n    if start >= 0 and end >= start:\n        text = text[start:end + 1]\n    return json.loads(text, strict=False)\n\n\ndef choose_fallback(options):\n    if not isinstance(options, list) or not options:\n        return {}\n    preferred = (\"fun-normal\", \"No-Rewarded Articles 5\", \"Healthy\")\n    for name in preferred:\n        for option in options:\n            if not isinstance(option, dict):\n                continue\n            if str(option.get(\"path\") or option.get(\"name\") or \"\").casefold() == name.casefold():\n                return option\n    for option in options:\n        if isinstance(option, dict) and option.get(\"level\") == \"\
+          parent\":\n            return option\n    for option in options:\n        if isinstance(option, dict):\n            return option\n    return {}\n\n\ndef main(selection_raw: str, category_ids_json: str, category_options_json: str) -> dict:\n    try:\n        selection = parse_json(selection_raw)\n    except Exception:\n        selection = {}\n\n    valid_ids = set(str(x) for x in json.loads(category_ids_json or \"[]\"))\n    options = json.loads(category_options_json or \"[]\")\n    option_by_id = {str(o.get(\"id\")): o for o in options if isinstance(o, dict)}\n\n    category_id = str(selection.get(\"category_id\") or \"\").strip()\n    source = \"llm_selected\"\n\n    if not category_id or category_id not in valid_ids:\n        fallback = choose_fallback(options)\n        category_id = str(fallback.get(\"id\") or \"\").strip()\n        source = \"fallback\"\n        if not category_id or category_id not in valid_ids:\n            raise ValueError(\"没有可用分类ID，分类接口返回为空或格式异常\")\n\n\
+          \    matched = option_by_id.get(category_id, {})\n    level = str(matched.get(\"level\") or selection.get(\"matched_level\") or \"\")\n    return {\n        \"category_id\": category_id,\n        \"category_source\": source,\n        \"normalized_topic\": str(matched.get(\"path\") or selection.get(\"matched_topic\") or \"\"),\n        \"matched_level\": level,\n        \"match_score\": 100 if level == \"child\" else (80 if source == \"llm_selected\" else 50),\n    }"
+        code_language: python3
+        desc: 校验LLM选出的分类ID来自真实分类列表。
+        isInIteration: true
+        iteration_id: iterate
+        outputs:
+          category_id:
+            children: null
+            type: string
+          category_source:
+            children: null
+            type: string
+          match_score:
+            children: null
+            type: number
+          matched_level:
+            children: null
+            type: string
+          normalized_topic:
+            children: null
+            type: string
+        selected: false
+        title: 自动解析分类 ID
+        type: code
+        variables:
+        - value_selector:
+          - select_category
+          - text
+          variable: selection_raw
+        - value_selector:
+          - format_categories
+          - category_ids_json
+          variable: category_ids_json
+        - value_selector:
+          - format_categories
+          - category_options_json
+          variable: category_options_json
+      height: 95
+      id: resolve_category
+      parentId: iterate
+      position:
+        x: 2116
+        y: 175.33333333333337
+      positionAbsolute:
+        x: 3142
+        y: 175.33333333333337
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 基于真实分类列表选择发布分类ID，优先二级分类，其次一级大分类。
+        isInIteration: true
+        iteration_id: iterate
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: gemini-3.5-flash-lite
+          provider: langgenius/gemini/google
+        model_selector: null
+        prompt_template:
+        - id: select-category-system
+          role: system
+          text: "你是文章分类路由专家。你必须只从给定的中台分类候选项中选择一个 category_id。\n\n选择规则：\n1. 优先选择最匹配文章主题的二级分类（level=child）。\n2. 如果没有合适的二级分类，再选择最匹配的一级大分类（level=parent）。如果文章主题与所有分类都不强相关，优先选择通用分类 fun-normal，其次 No-Rewarded Articles 5，其次任意最接近的一级分类。\n3. category_id 必须来自候选项，禁止编造ID。\n4. 输出严格JSON，不要解释，不要代码块：\n{\n  \"category_id\": \"候选项中的ID\",\n  \"matched_level\": \"child或parent\",\n  \"matched_topic\": \"候选项path\",\n  \"reason\": \"简短英文原因\"\n}\n"
+        - id: select-category-user
+          role: user
+          text: '文章信息：
+
+            title: {{#normalize.title#}}
+
+            subject: {{#normalize.subject#}}
+
+            sub_topic: {{#normalize.sub_topic#}}
+
+            keyword: {{#normalize.keyword#}}
+
+            target_user: {{#normalize.target_user#}}
+
+
+            可用中台分类候选项：
+
+            {{#format_categories.category_options_text#}}
+
+
+            请按规则选择一个发布分类ID。'
+        selected: false
+        title: LLM选择发布分类
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 131
+      id: select_category
+      parentId: iterate
+      position:
+        x: 1794
+        y: 135.33333333333337
+      positionAbsolute:
+        x: 2820
+        y: 135.33333333333337
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 运营只填写关键词和生成篇数，其余文章需求字段由LLM规划。
+        selected: false
+        title: 开始
+        type: start
+        variables:
+        - label: keywords
+          max_length: 2000
+          options: []
+          required: true
+          type: paragraph
+          variable: keywords
+        - label: num
+          max_length: 20
+          options: []
+          required: true
+          type: number
+          variable: num
+        - default: ''
+          hint: ''
+          label: website
+          max_length: 256
+          options: []
+          placeholder: ''
+          required: false
+          type: text-input
+          variable: website
+      height: 204
+      id: start
+      position:
+        x: -1.2436436618516495
+        y: 273.8333333333333
+      positionAbsolute:
+        x: -1.2436436618516495
+        y: 273.8333333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 直接调用 Gemini Nano Banana 2 Lite 图片生成插件，按 16:9 比例文生图生成文章封面。
+        isInIteration: true
+        isInLoop: false
+        is_team_authorization: true
+        iteration_id: iterate
+        paramSchemas:
+        - auto_generate: null
+          default: gemini-3.1-flash-lite-image
+          form: llm
+          human_description:
+            en_US: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            ja_JP: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            pt_BR: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            zh_Hans: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+          input_schema: null
+          label:
+            en_US: model
+            ja_JP: model
+            pt_BR: model
+            zh_Hans: model
+          llm_description: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+            Banana 2）。
+          max: null
+          min: null
+          multiple: false
+          name: model
+          options: []
+          placeholder:
+            en_US: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            ja_JP: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            pt_BR: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            zh_Hans: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            ja_JP: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            pt_BR: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            zh_Hans: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+          input_schema: null
+          label:
+            en_US: contents
+            ja_JP: contents
+            pt_BR: contents
+            zh_Hans: contents
+          llm_description: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+            6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+            "data": "这里填图片的Base64编码"}}]}]。'
+          max: null
+          min: null
+          multiple: false
+          name: contents
+          options: []
+          placeholder:
+            en_US: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            ja_JP: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            pt_BR: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            zh_Hans: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: array
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            ja_JP: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            pt_BR: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            zh_Hans: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+          input_schema: null
+          label:
+            en_US: generationConfig
+            ja_JP: generationConfig
+            pt_BR: generationConfig
+            zh_Hans: generationConfig
+          llm_description: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1",
+            "imageSize": "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+          max: null
+          min: null
+          multiple: false
+          name: generationConfig
+          options: []
+          placeholder:
+            en_US: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            ja_JP: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            pt_BR: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            zh_Hans: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        params:
+          contents: ''
+          generationConfig: ''
+          model: ''
+        plugin_id: null
+        plugin_unique_identifier: null
+        provider_icon:
+          background: '#FEF7C3'
+          content: 🕵️
+        provider_id: 2a3d8f3f-1e3d-40b5-a1a2-83efa3c29881
+        provider_name: Gemini Nano Banana 2 Lite 图片生成
+        provider_show_name: Gemini Nano Banana 2 Lite 图片生成
+        provider_type: api
+        selected: false
+        title: 生成16:9文章封面 (Gemini Nano Banana 2 Lite)
+        tool_configurations: {}
+        tool_description: 【图生图】传入 1 张参考图和一段修改说明，基于原图生成一张新图片。适合换背景、改风格、换材质、局部修改、保留人物或商品不变只改环境等。当有 1 张原图需要修改时使用本工具。
+        tool_label: image_to_image
+        tool_name: image_to_image
+        tool_node_version: '2'
+        tool_parameters:
+          contents:
+            type: variable
+            value:
+            - parse_cover
+            - gemini_contents
+          generationConfig:
+            type: mixed
+            value: '{{#parse_cover.gemini_generation_config#}}'
+          model:
+            type: mixed
+            value: gemini-3.1-flash-lite-image
+        type: tool
+      height: 112
+      id: generate_cover_image
+      parentId: iterate
+      position:
+        x: 3090
+        y: 272.1666666666667
+      positionAbsolute:
+        x: 4116
+        y: 272.1666666666667
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import time\nimport uuid\nimport base64\nimport io\nimport json\nimport re\nimport ssl\nimport urllib.parse\nimport urllib.request\n\n\nCHUNK_SIZE = 360000\nMAX_PARTS = 10\n\n\ndef _find_image_payload(value):\n    if isinstance(value, dict):\n        inline = value.get(\"inlineData\") or value.get(\"inline_data\") or {}\n        if isinstance(inline, dict):\n            inline_data = inline.get(\"data\")\n            inline_mime = inline.get(\"mimeType\") or inline.get(\"mime_type\") or \"\"\n            if isinstance(inline_data, str) and len(inline_data) > 100:\n                return inline_data, str(inline_mime or \"image/png\")\n        data = (\n            value.get(\"b64_json\")\n            or value.get(\"image_base64\")\n            or value.get(\"base64\")\n            or value.get(\"data\")\n        )\n        mime = value.get(\"mimeType\") or value.get(\"mime_type\") or \"\"\n        if isinstance(data, str) and len(data) > 100 and (\n            data.startswith(\"data:image/\") or str(mime).startswith(\"image/\") or \"b64_json\" in value\n        ):\n            return data, str(mime or \"image/png\")\n        for nested in value.values():\n            found = _find_image_payload(nested)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_image_payload(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith(\"data:image/\") and \",\" in text:\n            header, encoded = text.split(\",\", 1)\n            match = re.match(r\"data:([^;]+)\", header)\n            return encoded, (match.group(1) if match else \"image/png\")\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_image_payload(json.loads(text))\n            except Exception:\n                pass\n        match = re.search(r'\"data\"\\s*:\\s*\"([A-Za-z0-9+/=\\s]{200,})\"', text)\n        if match:\n            mime_match = re.search(r'\"mimeType\"\\s*:\\s*\"(image/[^\"]+)\"', text)\n            return match.group(1), (mime_match.group(1) if mime_match else \"image/png\")\n    return None\n\n\ndef _find_url(value):\n    if isinstance(value, dict):\n        if value.get(\"error\") and not value.get(\"candidates\") and not value.get(\"data\"):\n            return \"\"\n        for key in (\"url\", \"remote_url\", \"file_url\", \"image_url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"http://\", \"https://\")):\n                return item.strip()\n        for k, item in value.items():\n            if k in (\"error\", \"message\", \"detail\"):\n                continue\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")) and \" \" not in text:\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_url(json.loads(text))\n            except Exception:\n                pass\n    return \"\"\n\n\ndef _download_as_b64(url):\n    quoted = urllib.parse.quote(url, safe=\"\")\n    candidates = [\n        url,\n        f\"https://wsrv.nl/?url={quoted}&output=jpg&q=92\",\n        f\"https://images.weserv.nl/?url={quoted}&w=2048&h=2048&fit=inside&output=jpg&q=92\",\n    ]\n    errors = []\n    for candidate in candidates:\n        try:\n            req = urllib.request.Request(\n                candidate,\n                headers={\n                    \"User-Agent\": (\n                        \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) \"\n                        \"AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36\"\n                    ),\n                    \"Accept\": \"image/avif,image/webp,image/apng,image/*,*/*;q=0.8\",\n                },\n            )\n            with urllib.request.urlopen(\n                req,\n                context=ssl._create_unverified_context(),\n                timeout=90,\n            ) as resp:\n                data = resp.read()\n                ct = str(resp.headers.get(\"Content-Type\") or \"\").split(\";\", 1)[0].strip().lower()\n            is_image = (\n                data.startswith(b\"\\x89PNG\\r\\n\\x1a\\n\")\n                or data.startswith(b\"\\xff\\xd8\\xff\")\n                or (data[:4] == b\"RIFF\" and data[8:12] == b\"WEBP\")\n                or data.startswith((b\"GIF87a\", b\"GIF89a\"))\n            )\n            if data and is_image:\n                return (\n                    base64.b64encode(data).decode(\"ascii\"),\n                    ct if ct.startswith(\"image/\") else \"image/jpeg\",\n                )\n            errors.append(f\"{candidate}: non-image response\")\n        except Exception as exc:\n            errors.append(f\"{candidate}: {exc}\")\n    raise RuntimeError(\"Gemini image URL download failed after proxy fallback: \" + \" | \".join(errors))\n\n\ndef _detect_base64_mime(image_b64):\n    try:\n        header = base64.b64decode(image_b64[:256])\n    except Exception:\n        return \"\"\n    if header.startswith(b\"\\x89PNG\\r\\n\\x1a\\n\"):\n        return \"image/png\"\n    if header.startswith(b\"\\xff\\xd8\\xff\"):\n        return \"image/jpeg\"\n    if header[:4] == b\"RIFF\" and header[8:12] == b\"WEBP\":\n        return \"image/webp\"\n    return \"\"\n\n\ndef main(raw_json=None, raw_text=\"\", filename_base=\"article-cover\"):\n    payload = _find_image_payload(raw_json) or _find_image_payload(raw_text)\n    source_url = \"\"\n    if payload:\n        image_b64, mime_type = payload\n    else:\n        source_url = _find_url(raw_json) or _find_url(raw_text)\n        if not source_url:\n            snippet = str(raw_text or raw_json or \"\")[:300]\n            raise RuntimeError(f\"Gemini Nano Banana 2 Lite returned neither inlineData image nor URL: {snippet}\")\n        image_b64, mime_type = _download_as_b64(source_url)\n\n    if image_b64.startswith(\"data:\") and \",\" in image_b64:\n        header, image_b64 = image_b64.split(\",\", 1)\n        match = re.match(r\"data:([^;]+)\", header)\n        if match:\n            mime_type = match.group(1)\n    image_b64 = re.sub(r\"\\s+\", \"\", image_b64)\n    if not image_b64:\n        raise RuntimeError(\"Gemini Nano Banana 2 Lite returned empty image data\")\n    detected_mime = _detect_base64_mime(image_b64)\n    if detected_mime:\n        mime_type = detected_mime\n\n    mime_lower = str(mime_type or \"image/png\").lower()\n    if \"jpeg\" in mime_lower or \"jpg\" in mime_lower:\n        normalized_mime = \"image/jpeg\"\n        ext = \"jpg\"\n    else:\n        normalized_mime = \"image/png\"\n        ext = \"png\"\n\n    full_data_url = f\"data:{normalized_mime};base64,{image_b64}\"\n    if len(full_data_url) > CHUNK_SIZE * MAX_PARTS:\n        try:\n            from PIL import Image\n\n            img = Image.open(io.BytesIO(base64.b64decode(image_b64))).convert(\"RGB\")\n            buf = io.BytesIO()\n            img.save(buf, format=\"JPEG\", quality=88, optimize=True)\n            image_b64 = base64.b64encode(buf.getvalue()).decode(\"ascii\")\n            normalized_mime = \"image/jpeg\"\n            ext = \"jpg\"\n            full_data_url = f\"data:{normalized_mime};base64,{image_b64}\"\n        except Exception:\n            pass\n\n    if len(full_data_url) > CHUNK_SIZE * MAX_PARTS:\n        raise RuntimeError(\n            f\"Gemini Nano Banana 2 Lite generated image too large ({len(full_data_url)} chars, max {CHUNK_SIZE * MAX_PARTS})\"\n        )\n\n    base = str(filename_base or \"article-cover\").strip() or \"article-cover\"\n    output = {\n        \"source_image_url\": source_url,\n        \"suggested_filename\": f\"{base}_{int(time.time())}_{uuid.uuid4().hex[:8]}.{ext}\",\n    }\n    for idx in range(MAX_PARTS):\n        start = idx * CHUNK_SIZE\n        end = start + CHUNK_SIZE\n        output[f\"part_{idx + 1}\"] = full_data_url[start:end] if start < len(full_data_url) else \"\"\n    return output\n"
+        code_language: python3
+        desc: 解析 Gemini Nano Banana 2 Lite 返回的封面图（支持 inlineData 分片 Base64 与 URL 回退）。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+        outputs:
+          part_1:
+            children: null
+            type: string
+          part_10:
+            children: null
+            type: string
+          part_2:
+            children: null
+            type: string
+          part_3:
+            children: null
+            type: string
+          part_4:
+            children: null
+            type: string
+          part_5:
+            children: null
+            type: string
+          part_6:
+            children: null
+            type: string
+          part_7:
+            children: null
+            type: string
+          part_8:
+            children: null
+            type: string
+          part_9:
+            children: null
+            type: string
+          source_image_url:
+            children: null
+            type: string
+          suggested_filename:
+            children: null
+            type: string
+        selected: false
+        title: 解析封面生成图(分片Base64)
+        type: code
+        variables:
+        - value_selector:
+          - generate_cover_image
+          - json
+          value_type: array[object]
+          variable: raw_json
+        - value_selector:
+          - generate_cover_image
+          - text
+          value_type: string
+          variable: raw_text
+      height: 112
+      id: parse_cover_gen
+      parentId: iterate
+      position:
+        x: 3380
+        y: 272.1666666666667
+      positionAbsolute:
+        x: 4406
+        y: 272.1666666666667
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 将 Gemini Nano Banana 2 Lite 返回的 Base64 分片解码为封面图片文件，供下游裁切 900x473。
+        isInIteration: true
+        isInLoop: false
+        is_team_authorization: true
+        iteration_id: iterate
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG
+              ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            ja_JP: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG
+              ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            pt_BR: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG
+              ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            zh_Hans: Base64 编码的图片字符串，默认转为PNG格式，支持PNG格式（data:image/png;base64开头）及JPG格式（data:image/jpeg;base64开头）, 支持使用分隔符分割多个文件
+          input_schema: null
+          label:
+            en_US: Base64 encoded Text
+            ja_JP: Base64 encoded Text
+            pt_BR: Base64 encoded Text
+            zh_Hans: 已 Base64 编码的图片字符串
+          llm_description: A tool for decoding Base64-encoded text to image file
+          max: null
+          min: null
+          multiple: false
+          name: encoded_text
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Optional output filename(s), one per line.
+            ja_JP: Optional output filename(s), one per line.
+            pt_BR: Optional output filename(s), one per line.
+            zh_Hans: 每行一个，非必填。
+          input_schema: null
+          label:
+            en_US: Filename of the output file
+            ja_JP: Filename of the output file
+            pt_BR: Filename of the output file
+            zh_Hans: 输出文件名
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: output_filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: '
+
+
+            '
+          form: llm
+          human_description:
+            en_US: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple
+              files sequentially
+            ja_JP: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple
+              files sequentially
+            pt_BR: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple
+              files sequentially
+            zh_Hans: 支持多段Base64编码文本，按分隔符拆分后依次解码为多个文件
+          input_schema: null
+          label:
+            en_US: Delimiter
+            ja_JP: Delimiter
+            pt_BR: Delimiter
+            zh_Hans: 分隔符
+          llm_description: A tool for decoding Base64-encoded text to file file
+          max: null
+          min: null
+          multiple: false
+          name: splitter_str
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        params:
+          encoded_text: ''
+          output_filename: ''
+          splitter_str: ''
+        plugin_id: bowenliang123/base64_codec
+        plugin_unique_identifier: bowenliang123/base64_codec:1.1.0@a55b4d8f09cbd85d2dd36631978f7fb0467170fa60eb6615ce58f850e0d35022
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=cebbda2083c25c484bb939ab05f656c605dfabd2f0ca9c42f767737052b4977a.png
+        provider_id: bowenliang123/base64_codec/base64_codec
+        provider_name: bowenliang123/base64_codec/base64_codec
+        provider_show_name: Base64 编码解码
+        provider_type: builtin
+        selected: false
+        title: 封面Base64转图片文件
+        tool_configurations: {}
+        tool_description: 将 Base64 编码文本转为 图片文件
+        tool_label: Base64 ⮕ 图片文件
+        tool_name: base64_image_decoder
+        tool_node_version: '2'
+        tool_parameters:
+          encoded_text:
+            type: mixed
+            value: '{{#parse_cover_gen.part_1#}}{{#parse_cover_gen.part_2#}}{{#parse_cover_gen.part_3#}}{{#parse_cover_gen.part_4#}}{{#parse_cover_gen.part_5#}}{{#parse_cover_gen.part_6#}}{{#parse_cover_gen.part_7#}}{{#parse_cover_gen.part_8#}}{{#parse_cover_gen.part_9#}}{{#parse_cover_gen.part_10#}}'
+          output_filename:
+            type: mixed
+            value: '{{#parse_cover_gen.suggested_filename#}}'
+          splitter_str:
+            type: constant
+            value: '
+
+
+              '
+        type: tool
+      height: 112
+      id: download_cover_oss
+      parentId: iterate
+      position:
+        x: 3670
+        y: 272.1666666666667
+      positionAbsolute:
+        x: 4696
+        y: 272.1666666666667
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 取下载结果中的第一张封面文件。
+        extract_by:
+          enabled: true
+          serial: '1'
+        filter_by:
+          enabled: false
+        limit:
+          enabled: false
+          size: 10
+        order_by:
+          enabled: false
+        selected: false
+        title: 取封面首文件
+        type: list-operator
+        var_type: array[file]
+        variable:
+        - download_cover_oss
+        - files
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+      height: 88
+      id: first_cover_file
+      parentId: iterate
+      position:
+        x: 3940
+        y: 272.1666666666667
+      positionAbsolute:
+        x: 4966
+        y: 272.1666666666667
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 170
+      zIndex: 1001
+    - data:
+        selected: false
+        type: tool
+        title: 裁切为900x473封面
+        desc: 将 16:9 封面精确裁切为 900x473 像素。
+        provider_id: sawyer-shi/image_toolbox/image_toolbox
+        provider_name: sawyer-shi/image_toolbox/image_toolbox
+        provider_type: builtin
+        plugin_id: sawyer-shi/image_toolbox
+        plugin_unique_identifier: sawyer-shi/image_toolbox:0.0.1@06f0eec5ff2856570f35fa160014284c5b9cd7c4ebbfe3f6d8ae6dbade9023de
+        tool_node_version: '2'
+        tool_name: image_resize_crop
+        tool_label: 图片裁剪调整
+        tool_description: 使用裁剪策略将图片调整为指定宽高。
+        tool_configurations: {}
+        tool_parameters:
+          custom_height:
+            type: constant
+            value: 473
+          custom_width:
+            type: constant
+            value: 900
+          image_file:
+            type: variable
+            value:
+            - first_cover_file
+            - first_record
+          preset_size:
+            type: constant
+            value: none
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+      height: 88
+      id: crop_cover_900x473
+      parentId: iterate
+      position:
+        x: 4150
+        y: 272.1666666666667
+      positionAbsolute:
+        x: 5176
+        y: 272.1666666666667
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 取裁切后的第一张封面文件。
+        extract_by:
+          enabled: true
+          serial: '1'
+        filter_by:
+          enabled: false
+        limit:
+          enabled: false
+          size: 10
+        order_by:
+          enabled: false
+        selected: false
+        title: 取裁切封面首文件
+        type: list-operator
+        var_type: array[file]
+        variable:
+        - crop_cover_900x473
+        - files
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+      height: 88
+      id: first_cropped_cover
+      parentId: iterate
+      position:
+        x: 4420
+        y: 272.1666666666667
+      positionAbsolute:
+        x: 5446
+        y: 272.1666666666667
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 170
+      zIndex: 1001
+    - data:
+        selected: false
+        is_team_authorization: true
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The file to upload
+            ja_JP: The file to upload
+            pt_BR: O arquivo a ser enviado
+            zh_Hans: 要上传的文件
+          input_schema: null
+          label:
+            en_US: File
+            ja_JP: File
+            pt_BR: Arquivo
+            zh_Hans: 文件
+          llm_description: The file to upload
+          max: null
+          min: null
+          multiple: false
+          name: file
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The first-level directory name under the bucket
+            ja_JP: The first-level directory name under the bucket
+            pt_BR: O diretório de primeiro nível sob o bucket
+            zh_Hans: Bucket下的一级目录名称
+          input_schema: null
+          label:
+            en_US: Directory
+            ja_JP: Directory
+            pt_BR: Diretório
+            zh_Hans: 一级目录（例如：test）
+          llm_description: The first-level directory name under the bucket
+          max: null
+          min: null
+          multiple: false
+          name: directory
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            ja_JP: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            pt_BR: O nome do arquivo a ser usado ao armazenar o arquivo no OSS (opcional, o padrão é o nome original do arquivo carregado)
+            zh_Hans: 在OSS中存储文件时使用的文件名（可选，默认为用户上传的原始文件名）
+          input_schema: null
+          label:
+            en_US: File Name
+            ja_JP: File Name
+            pt_BR: Nome do Arquivo
+            zh_Hans: 文件名
+          llm_description: The filename to use when storing the file in OSS, optional, default is the original filename of the uploaded file
+          max: null
+          min: null
+          multiple: false
+          name: filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: filename
+          form: llm
+          human_description:
+            en_US: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            ja_JP: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            pt_BR: 'A forma de compor o nome do arquivo armazenado no OSS. ''filename'': usar o nome original do arquivo; ''filename_timestamp'': usar o nome original do arquivo mais carimbo de data/hora'
+            zh_Hans: 存储在OSS上的文件名组成方式。'filename'：使用原始文件名；'filename_timestamp'：使用原始文件名加上时间戳
+          input_schema: null
+          label:
+            en_US: Filename Mode
+            ja_JP: Filename Mode
+            pt_BR: Modo de Nome do Arquivo
+            zh_Hans: 文件名组成
+          llm_description: The way to compose the filename stored in OSS
+          max: null
+          min: null
+          multiple: false
+          name: filename_mode
+          options:
+          - icon: ''
+            label:
+              en_US: Filename
+              ja_JP: Filename
+              pt_BR: Nome do Arquivo
+              zh_Hans: 纯文件名
+            value: filename
+          - icon: ''
+            label:
+              en_US: Filename + Timestamp
+              ja_JP: Filename + Timestamp
+              pt_BR: Nome do Arquivo + Carimbo de Data/Hora
+              zh_Hans: 文件名+时间戳数字
+            value: filename_timestamp
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: no_subdirectory
+          form: llm
+          human_description:
+            en_US: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            ja_JP: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            pt_BR: 'Modo de estrutura de diretório para armazenar arquivos. ''no_subdirectory'': armazenar diretamente no diretório especificado; ''yyyy_mm_dd_hierarchy'': armazenar em hierarquia de data (ano/mês/dia); ''yyyy_mm_dd_combined'': armazenar em diretório de data combinada (yyyymmdd)'
+            zh_Hans: 存储文件的目录结构模式。'no_subdirectory'：直接存储在指定目录；'yyyy_mm_dd_hierarchy'：按日期层级存储（年/月/日）；'yyyy_mm_dd_combined'：按合并日期目录存储（年月日）
+          input_schema: null
+          label:
+            en_US: Parent Directory Mode
+            ja_JP: Parent Directory Mode
+            pt_BR: Modo de Diretório Pai
+            zh_Hans: 文件上级目录结构
+          llm_description: Directory structure mode for storing files
+          max: null
+          min: null
+          multiple: false
+          name: directory_mode
+          options:
+          - icon: ''
+            label:
+              en_US: No Subdirectory
+              ja_JP: No Subdirectory
+              pt_BR: Sem Subdiretório
+              zh_Hans: 无子目录
+            value: no_subdirectory
+          - icon: ''
+            label:
+              en_US: Year/Month/Day Hierarchy
+              ja_JP: Year/Month/Day Hierarchy
+              pt_BR: Hierarquia Ano/Mês/Dia
+              zh_Hans: 年月日层级子目录
+            value: yyyy_mm_dd_hierarchy
+          - icon: ''
+            label:
+              en_US: Combined Date Directory
+              ja_JP: Combined Date Directory
+              pt_BR: Diretório de Data Combinada
+              zh_Hans: 年月日一体子目录
+            value: yyyy_mm_dd_combined
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Whether to sign the URL (public access) (optional, no signature by default)
+            ja_JP: Whether to sign the URL (public access) (optional, no signature by default)
+            pt_BR: Se deve assinar a URL (acesso público) (opcional, sem assinatura por padrão)
+            zh_Hans: 是否对URL进行签名（公开访问）（可选，默认为不签名）
+          input_schema: null
+          label:
+            en_US: signed
+            ja_JP: signed
+            pt_BR: assinatura
+            zh_Hans: 签名
+          llm_description: Whether to sign the URL, if sign then the file can be public access (optional, no signature by default)
+          max: null
+          min: null
+          multiple: false
+          name: signed
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            ja_JP: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            pt_BR: Período de validade da assinatura, unidade de segundos (opcional, o padrão é 3600 segundos)
+            zh_Hans: 签名有效期，单位秒（可选，默认为3600秒）
+          input_schema: null
+          label:
+            en_US: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            ja_JP: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            pt_BR: Validade da assinatura
+            zh_Hans: 签名有效期(私有-非公共访问-完全账号权限控制：满足这三个条件设置才有效，单位秒)
+          llm_description: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+          max: null
+          min: null
+          multiple: false
+          name: sign_expired
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        params:
+          directory: ''
+          directory_mode: ''
+          file: ''
+          filename: ''
+          filename_mode: ''
+          sign_expired: ''
+          signed: ''
+        plugin_id: sawyer-shi/aliyun_oss
+        plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=78e26e672247e140affa3a3cecde8908b721f8da33aac703bda47a176234c955.png
+        provider_icon_dark: null
+        provider_id: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_name: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_show_name: 阿里云OSS云存储
+        provider_type: builtin
+        title: 上传900x473封面到OSS
+        tool_configurations: {}
+        tool_description: 上传本地文件到阿里云OSS并返回文件URL
+        tool_label: 上传文件到OSS
+        tool_name: upload_file
+        tool_node_version: '2'
+        tool_parameters:
+          directory:
+            type: constant
+            value: quiz/upload/fub_article
+          directory_mode:
+            type: constant
+            value: no_subdirectory
+          file:
+            type: variable
+            value:
+            - first_cropped_cover
+            - first_record
+          filename:
+            type: mixed
+            value: null
+          filename_mode:
+            type: constant
+            value: filename_timestamp
+          sign_expired:
+            type: constant
+            value: 3600
+          signed:
+            type: constant
+            value: false
+        type: tool
+        isInIteration: true
+        desc: 通过阿里云 OSS 插件上传最终 900x473 文章封面。
+        isInLoop: false
+        iteration_id: iterate
+      height: 88
+      id: upload_cover_oss
+      parentId: iterate
+      position:
+        x: 4630
+        y: 272.1666666666667
+      positionAbsolute:
+        x: 5656
+        y: 272.1666666666667
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\nimport urllib.parse\n\n\ndef _find_url(value) -> str:\n    if isinstance(value, dict):\n        for key in (\"file_url\", \"image_url\", \"url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"http://\", \"https://\")):\n                return item.strip()\n        for item in value.values():\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")):\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_url(json.loads(text))\n            except Exception:\n                return \"\"\n    return \"\"\n\n\ndef main(oss_json=None, oss_text=\"\", source_image_url=\"\
+          \") -> dict:\n    cover_url = _find_url(oss_json) or _find_url(oss_text)\n    if not cover_url:\n        raise RuntimeError(\"OSS cover upload returned no valid URL\")\n    cover_path = urllib.parse.unquote(urllib.parse.urlparse(cover_url).path.lstrip(\"/\"))\n    return {\n        \"cover_url\": cover_url,\n        \"cover_path\": cover_path,\n        \"source_image_url\": str(source_image_url or \"\"),\n        \"oss_status\": 200,\n        \"resize_status\": \"plugin_cropped_to_900x473\",\n        \"final_width\": 900,\n        \"final_height\": 473,\n        \"temp_cleanup_status\": \"managed_by_oss_plugin\",\n        \"provider_request_id\": \"\",\n    }\n"
+        code_language: python3
+        desc: 提取 OSS 插件上传后的 900x473 封面 URL，保持原下游字段契约。
+        outputs:
+          cover_path:
+            children: null
+            type: string
+          cover_url:
+            children: null
+            type: string
+          final_height:
+            children: null
+            type: number
+          final_width:
+            children: null
+            type: number
+          oss_status:
+            children: null
+            type: number
+          provider_request_id:
+            children: null
+            type: string
+          resize_status:
+            children: null
+            type: string
+          source_image_url:
+            children: null
+            type: string
+          temp_cleanup_status:
+            children: null
+            type: string
+        selected: false
+        title: 整理封面上传结果
+        type: code
+        variables:
+        - value_selector:
+          - upload_cover_oss
+          - json
+          value_type: array[object]
+          variable: oss_json
+        - value_selector:
+          - upload_cover_oss
+          - text
+          value_type: string
+          variable: oss_text
+        - value_selector:
+          - parse_cover_gen
+          - source_image_url
+          value_type: string
+          variable: source_image_url
+        isInIteration: true
+        isInLoop: false
+        iteration_id: iterate
+      height: 88
+      id: store_cover
+      parentId: iterate
+      position:
+        x: 4920
+        y: 272.1666666666667
+      positionAbsolute:
+        x: 5946
+        y: 272.1666666666667
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    viewport:
+      x: 28.377868004508684
+      y: -52.26952074932069
+      zoom: 0.5743491774985178
+  rag_pipeline_variables: []

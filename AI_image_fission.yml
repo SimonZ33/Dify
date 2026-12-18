@@ -1,0 +1,4248 @@
+app:
+  description: 'AI 图片裂变工作流：
+
+    克隆/微创新/新创意 + 目标语言文字渲染，渠道尺寸自动适配
+
+    '
+  icon: dae2dcb1-9450-4e55-b192-ebd819f8e344
+  icon_background: '#FFEAD5'
+  icon_type: emoji
+  mode: workflow
+  name: AI_image_fission
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: sawyer-shi/image_toolbox:0.0.1@06f0eec5ff2856570f35fa160014284c5b9cd7c4ebbfe3f6d8ae6dbade9023de
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/tongyi:0.2.32@94075e6b5c308b9d22de4e2aea82182f219026ffea2f7622b98b992b60e86426
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/gemini:0.9.19@69f618423640615963048898c3705d6f07b7ac964ff86721a96741e81c6b1c93
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: bowenliang123/base64_codec:1.1.0@a55b4d8f09cbd85d2dd36631978f7fb0467170fa60eb6615ce58f850e0d35022
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: tool
+      id: 100001-source-upload_source_oss-target
+      selected: false
+      source: '100001'
+      sourceHandle: source
+      target: upload_source_oss
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: 100010-source-100020-target
+      selected: false
+      source: '100010'
+      sourceHandle: source
+      target: '100020'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: 100020-false-100170-target
+      selected: false
+      source: '100020'
+      sourceHandle: 'false'
+      target: '100170'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: if-else
+      id: 100020-true-100030-target
+      selected: false
+      source: '100020'
+      sourceHandle: 'true'
+      target: '100030'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: 100030-false-100170-target
+      selected: false
+      source: '100030'
+      sourceHandle: 'false'
+      target: '100170'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: 100030-true-100040-target
+      selected: false
+      source: '100030'
+      sourceHandle: 'true'
+      target: '100040'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: llm
+      id: 100030-true_1-1786083537744-target
+      selected: false
+      source: '100030'
+      sourceHandle: true_1
+      target: '1786083537744'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: llm
+      id: 100030-true_2-1786083739967-target
+      selected: false
+      source: '100030'
+      sourceHandle: true_2
+      target: '1786083739967'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: 100040-source-tasks_aggregator-target
+      selected: false
+      source: '100040'
+      sourceHandle: source
+      target: tasks_aggregator
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: 100070-source-tasks_aggregator-target
+      selected: false
+      source: '100070'
+      sourceHandle: source
+      target: tasks_aggregator
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: 100100-source-tasks_aggregator-target
+      selected: false
+      source: '100100'
+      sourceHandle: source
+      target: tasks_aggregator
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: 100170-source-collect_100200_1_17_1-target
+      selected: false
+      source: '100170'
+      sourceHandle: source
+      target: collect_100200_1_17_1
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: 100180-source-collect_100190_1_17_1-target
+      selected: false
+      source: '100180'
+      sourceHandle: source
+      target: collect_100190_1_17_1
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: 1786083537744-source-1786083642187-target
+      selected: false
+      source: '1786083537744'
+      sourceHandle: source
+      target: '1786083642187'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: 1786083642187-source-100070-target
+      selected: false
+      source: '1786083642187'
+      sourceHandle: source
+      target: '100070'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: 1786083739967-source-1786083849003-target
+      selected: false
+      source: '1786083739967'
+      sourceHandle: source
+      target: '1786083849003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: 1786083849003-source-100100-target
+      selected: false
+      source: '1786083849003'
+      sourceHandle: source
+      target: '100100'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: code
+      id: branch_result_aggregator_1_17_1-source-branch_result_dispatch_1_17_1-target
+      selected: false
+      source: branch_result_aggregator_1_17_1
+      sourceHandle: source
+      target: branch_result_dispatch_1_17_1
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: end
+      id: branch_result_dispatch_1_17_1-source-unified_end_1_17_1-target
+      selected: false
+      source: branch_result_dispatch_1_17_1
+      sourceHandle: source
+      target: unified_end_1_17_1
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        sourceType: if-else
+        targetType: variable-aggregator
+      id: check_has_gen_url-false-merge_final_url-target
+      selected: false
+      source: check_has_gen_url
+      sourceHandle: 'false'
+      target: merge_final_url
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        sourceType: if-else
+        targetType: tool
+      id: check_translate_after-true-generate_image_2-target
+      selected: false
+      source: check_translate_after
+      sourceHandle: 'true'
+      target: generate_image_2
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: collect_100190_1_17_1-source-branch_result_aggregator_1_17_1-target
+      selected: false
+      source: collect_100190_1_17_1
+      sourceHandle: source
+      target: branch_result_aggregator_1_17_1
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: collect_100200_1_17_1-source-branch_result_aggregator_1_17_1-target
+      selected: false
+      source: collect_100200_1_17_1
+      sourceHandle: source
+      target: branch_result_aggregator_1_17_1
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        sourceType: tool
+        targetType: list-operator
+      id: crop_to_target-source-first_cropped_file-target
+      selected: false
+      source: crop_to_target
+      sourceHandle: source
+      target: first_cropped_file
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        sourceType: list-operator
+        targetType: tool
+      id: first_cropped_file-source-upload_final_oss-target
+      selected: false
+      source: first_cropped_file
+      sourceHandle: source
+      target: upload_final_oss
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        sourceType: list-operator
+        targetType: tool
+      id: first_generated_file-source-crop_to_target-target
+      selected: false
+      source: first_generated_file
+      sourceHandle: source
+      target: crop_to_target
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: iteration
+        targetType: code
+      id: fission_iteration-source-100180-target
+      selected: false
+      source: fission_iteration
+      sourceHandle: source
+      target: '100180'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        sourceType: iteration-start
+        targetType: code
+      id: fission_iteration_start-source-unpack_task-target
+      selected: false
+      source: fission_iteration_start
+      sourceHandle: source
+      target: unpack_task
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        sourceType: tool
+        targetType: code
+      id: generate_image_1-source-parse_gen_1-target
+      selected: false
+      source: generate_image_1
+      sourceHandle: source
+      target: parse_gen_1
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        sourceType: tool
+        targetType: code
+      id: generate_image_2-source-parse_gen_2-target
+      selected: false
+      source: generate_image_2
+      sourceHandle: source
+      target: parse_gen_2
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        sourceType: variable-aggregator
+        targetType: code
+      id: merge_final_url-source-pack_fission_result-target
+      selected: false
+      source: merge_final_url
+      sourceHandle: source
+      target: pack_fission_result
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        sourceType: code
+        targetType: variable-aggregator
+      id: parse_final_url-source-merge_final_url-target
+      selected: false
+      source: parse_final_url
+      sourceHandle: source
+      target: merge_final_url
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        sourceType: code
+        targetType: if-else
+      id: parse_gen_1-source-check_translate_after-target
+      selected: false
+      source: parse_gen_1
+      sourceHandle: source
+      target: check_translate_after
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        sourceType: code
+        targetType: tool
+      id: unpack_task-source-generate_image_1-target
+      selected: false
+      source: unpack_task
+      sourceHandle: source
+      target: generate_image_1
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        sourceType: tool
+        targetType: code
+      id: upload_final_oss-source-parse_final_url-target
+      selected: false
+      source: upload_final_oss
+      sourceHandle: source
+      target: parse_final_url
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+      id: upload_source_oss-source-100010-target
+      selected: false
+      source: upload_source_oss
+      sourceHandle: source
+      target: '100010'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: code
+      id: tasks_aggregator-source-prepare_nano_reference-target
+      selected: false
+      source: tasks_aggregator
+      sourceHandle: source
+      target: prepare_nano_reference
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: iteration
+      id: prepare_nano_reference-source-fission_iteration-target
+      selected: false
+      source: prepare_nano_reference
+      sourceHandle: source
+      target: fission_iteration
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: if-else
+        targetType: if-else
+        iteration_id: fission_iteration
+      id: check_translate_after-false-check_has_gen_url-target
+      selected: false
+      source: check_translate_after
+      sourceHandle: 'false'
+      target: check_has_gen_url
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: if-else
+        targetType: tool
+        iteration_id: fission_iteration
+      id: check_has_gen_url-true-decode_gen_1-target
+      selected: false
+      source: check_has_gen_url
+      sourceHandle: 'true'
+      target: decode_gen_1
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: code
+        targetType: tool
+        iteration_id: fission_iteration
+      id: parse_gen_2-source-decode_gen_2-target
+      selected: false
+      source: parse_gen_2
+      sourceHandle: source
+      target: decode_gen_2
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: tool
+        targetType: variable-aggregator
+        iteration_id: fission_iteration
+      id: decode_gen_1-source-merge_gen_files-target
+      selected: false
+      source: decode_gen_1
+      sourceHandle: source
+      target: merge_gen_files
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: tool
+        targetType: variable-aggregator
+        iteration_id: fission_iteration
+      id: decode_gen_2-source-merge_gen_files-target
+      selected: false
+      source: decode_gen_2
+      sourceHandle: source
+      target: merge_gen_files
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: list-operator
+        iteration_id: fission_iteration
+      id: merge_gen_files-source-first_generated_file-target
+      selected: false
+      source: merge_gen_files
+      sourceHandle: source
+      target: first_generated_file
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    nodes:
+    - data:
+        selected: false
+        title: User Input
+        type: start
+        variables:
+        - allowed_file_extensions: []
+          allowed_file_types:
+          - image
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          default: ''
+          hint: 源图（本地上传或远程 URL；克隆/微创新作参考图，新创意作分析参考）
+          label: image
+          required: true
+          type: file
+          variable: image
+        - allowed_file_extensions: []
+          allowed_file_types:
+          - custom
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          default: ''
+          hint: 目标语言 ISO 码，如 en/ar/vi/th/hi/zh-tw
+          label: language
+          max_length: 64
+          options: []
+          placeholder: ''
+          required: true
+          type: paragraph
+          variable: language
+        - allowed_file_extensions: []
+          allowed_file_types:
+          - custom
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          hint: 克隆 / 微创新 / 新创意
+          label: type
+          max_length: 64
+          options:
+          - '1'
+          - '2'
+          - '3'
+          placeholder: ''
+          required: true
+          type: select
+          variable: type
+        - allowed_file_extensions: []
+          allowed_file_types:
+          - custom
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          hint: meta / google / snapchat
+          label: channel
+          max_length: 64
+          options:
+          - meta
+          - google
+          - snapchat
+          - facebook
+          - adwords
+          - instagram
+          - discovery
+          - demandgen
+          - pmax
+          placeholder: ''
+          required: true
+          type: select
+          variable: channel
+        - allowed_file_extensions: []
+          allowed_file_types:
+          - custom
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          default: 'false'
+          hint: 文字替换兜底开关（默认关）
+          label: translate_after
+          max_length: 16
+          options:
+          - 'false'
+          - 'true'
+          placeholder: ''
+          required: false
+          type: select
+          variable: translate_after
+        - allowed_file_extensions: []
+          allowed_file_types:
+          - custom
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          default: 1
+          hint: 每个尺寸出图数量（可选，默认 1；验收抽 10 张时传 10）
+          label: num
+          max_length: 8
+          options: []
+          placeholder: ''
+          required: false
+          type: number
+          variable: num
+      height: 239
+      id: '100001'
+      position:
+        x: 0
+        y: 254.03333333333336
+      positionAbsolute:
+        x: 0
+        y: 254.03333333333336
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json as _json\n\ndef _extract_oss_url(value):\n    if isinstance(value, dict):\n        for k in (\"\
+          file_url\", \"image_url\", \"url\", \"remote_url\"):\n            v = value.get(k)\n            if isinstance(v,\
+          \ str) and v.startswith((\"http://\", \"https://\")):\n                return v.strip()\n        for v in value.values():\n\
+          \            found = _extract_oss_url(v)\n            if found:\n                return found\n    elif isinstance(value,\
+          \ list):\n        for item in value:\n            found = _extract_oss_url(item)\n            if found:\n      \
+          \          return found\n    elif isinstance(value, str):\n        s = value.strip()\n        if s.startswith((\"\
+          http://\", \"https://\")):\n            return s\n        if s.startswith((\"{\", \"[\")):\n            try:\n \
+          \               return _extract_oss_url(_json.loads(s))\n            except Exception:\n                return \"\
+          \"\n    return \"\"\n\nSUPPORTED_LANGUAGES = {\n    \"aa\", \"ab\", \"ae\", \"af\", \"ak\", \"am\", \"an\", \"ar\"\
+          ,\n    \"as\", \"av\", \"ay\", \"az\", \"ba\", \"be\", \"bg\", \"bh\",\n    \"bi\", \"bm\", \"bn\", \"bo\", \"br\"\
+          , \"bs\", \"ca\", \"ce\",\n    \"ch\", \"co\", \"cr\", \"cs\", \"cu\", \"cv\", \"cy\", \"da\",\n    \"de\", \"dv\"\
+          , \"dz\", \"ee\", \"el\", \"en\", \"eo\", \"es\",\n    \"et\", \"eu\", \"fa\", \"ff\", \"fi\", \"fj\", \"fo\", \"\
+          fr\",\n    \"fy\", \"ga\", \"gd\", \"gl\", \"gn\", \"gu\", \"gv\", \"ha\",\n    \"he\", \"hi\", \"ho\", \"hr\",\
+          \ \"ht\", \"hu\", \"hy\", \"hz\",\n    \"ia\", \"id\", \"ie\", \"ig\", \"ii\", \"ik\", \"io\", \"is\",\n    \"it\"\
+          , \"iu\", \"ja\", \"jv\", \"ka\", \"kg\", \"ki\", \"kj\",\n    \"kk\", \"kl\", \"km\", \"kn\", \"ko\", \"kr\", \"\
+          ks\", \"ku\",\n    \"kv\", \"kw\", \"ky\", \"la\", \"lb\", \"lg\", \"li\", \"ln\",\n    \"lo\", \"lt\", \"lu\",\
+          \ \"lv\", \"mg\", \"mh\", \"mi\", \"mk\",\n    \"ml\", \"mn\", \"mr\", \"ms\", \"mt\", \"my\", \"na\", \"nb\",\n\
+          \    \"nd\", \"ne\", \"ng\", \"nl\", \"nn\", \"no\", \"nr\", \"nv\",\n    \"ny\", \"oc\", \"oj\", \"om\", \"or\"\
+          , \"os\", \"pa\", \"pi\",\n    \"pl\", \"ps\", \"pt\", \"qu\", \"rm\", \"rn\", \"ro\", \"ru\",\n    \"rw\", \"sa\"\
+          , \"sc\", \"sd\", \"se\", \"sg\", \"si\", \"sk\",\n    \"sl\", \"sm\", \"sn\", \"so\", \"sq\", \"sr\", \"ss\", \"\
+          st\",\n    \"su\", \"sv\", \"sw\", \"ta\", \"te\", \"tg\", \"th\", \"ti\",\n    \"tk\", \"tl\", \"tn\", \"to\",\
+          \ \"tr\", \"ts\", \"tt\", \"tw\",\n    \"ty\", \"ug\", \"uk\", \"ur\", \"uz\", \"ve\", \"vi\", \"vo\",\n    \"wa\"\
+          , \"wo\", \"xh\", \"yi\", \"yo\", \"za\", \"zh\", \"zh-tw\",\n    \"zu\",\n}\n\n\n# 每个渠道需要生成的尺寸比例\nCHANNEL_RATIOS\
+          \ = {\n    \"meta\": [\"4:5\", \"1:1\", \"9:16\"],\n    \"facebook\": [\"4:5\", \"1:1\", \"9:16\"],\n    \"instagram\"\
+          : [\"4:5\", \"1:1\", \"9:16\"],\n\n    \"google\": [\"1:1\", \"1.91:1\",  \"9:16\", \"4:5\"],\n    \"adwords\":\
+          \ [\"1:1\", \"1.91:1\",  \"9:16\", \"4:5\"],\n    \"discovery\": [\"1:1\", \"1.91:1\",  \"9:16\", \"4:5\"],\n  \
+          \  \"demandgen\": [\"1:1\", \"1.91:1\",  \"9:16\", \"4:5\"],\n    \"pmax\": [\"1:1\", \"1.91:1\",  \"9:16\", \"\
+          4:5\"],\n    \"snapchat\": [\"9:16\"],\n}\n\n\n# Meta / Facebook / Instagram 输出尺寸\nMETA_SIZE_MAP = {\n    \"4:5\"\
+          : (800, 1000),\n    \"1:1\": (800, 800),\n    \"9:16\": (600, 1067),\n}\n\n\n# Google Ads 系列输出尺寸\nGOOGLE_SIZE_MAP\
+          \ = {\n    \"1:1\": (800, 800),\n    \"1.91:1\": (1200, 628),\n    \"9:16\": (600, 1067),\n    \"4:5\": (800, 1000),\n\
+          }\n\n\n# Snapchat 输出尺寸\nSNAPCHAT_SIZE_MAP = {\n    \"9:16\": (1080, 1920),\n}\n\n\n# 每个渠道对应的最终输出尺寸\nSIZE_MAP = {\n\
+          \    \"meta\": META_SIZE_MAP,\n    \"facebook\": META_SIZE_MAP,\n    \"instagram\": META_SIZE_MAP,\n    \"google\"\
+          : GOOGLE_SIZE_MAP,\n    \"adwords\": GOOGLE_SIZE_MAP,\n    \"discovery\": GOOGLE_SIZE_MAP,\n    \"demandgen\": GOOGLE_SIZE_MAP,\n\
+          \    \"pmax\": GOOGLE_SIZE_MAP,\n    \"snapchat\": SNAPCHAT_SIZE_MAP,\n}\n\n\n# 图片生成模型使用的比例\nASPECT_MAP = {\n  \
+          \  \"1:1\": \"1:1\",\n    \"4:5\": \"4:5\",\n    \"9:16\": \"9:16\",\n\n    # 生成时使用近似比例，之后处理成目标尺寸\n    \"1.91:1\"\
+          : \"16:9\",\n}\n\n\n# Meta 图片生成清晰度\nMETA_IMAGE_SIZE_MAP = {\n    \"4:5\": \"1K\",\n    \"1:1\": \"1K\",\n    \"\
+          9:16\": \"1K\",\n}\n\n\n# Google 图片生成清晰度\nGOOGLE_IMAGE_SIZE_MAP = {\n    \"1:1\": \"1K\",\n    \"1.91:1\": \"2K\"\
+          ,\n    \"9:16\": \"1K\",\n    \"4:5\": \"1K\",\n}\n\n\n# Snapchat 图片生成清晰度\nSNAPCHAT_IMAGE_SIZE_MAP = {\n    \"9:16\"\
+          : \"2K\",\n}\n\n\n# 每个渠道对应的图片生成清晰度\nIMAGE_SIZE_MAP = {\n    \"meta\": META_IMAGE_SIZE_MAP,\n    \"facebook\": META_IMAGE_SIZE_MAP,\n\
+          \    \"instagram\": META_IMAGE_SIZE_MAP,\n\n    \"google\": GOOGLE_IMAGE_SIZE_MAP,\n    \"adwords\": GOOGLE_IMAGE_SIZE_MAP,\n\
+          \    \"discovery\": GOOGLE_IMAGE_SIZE_MAP,\n    \"demandgen\": GOOGLE_IMAGE_SIZE_MAP,\n    \"pmax\": GOOGLE_IMAGE_SIZE_MAP,\n\
+          \n    \"snapchat\": SNAPCHAT_IMAGE_SIZE_MAP,\n}\n\n\n# 最终图片处理方式\nPROCESS_MAP = {\n    \"1:1\": \"m_fit\",\n    \"\
+          4:5\": \"m_fit\",\n    \"9:16\": \"m_fit\",\n    \"1.91:1\": \"m_fill\",\n}\n\n\n# 创意类型\nTYPE_ALIAS = {\n    \"\
+          clone\": \"clone\",\n    \"克隆\": \"clone\",\n    \"1\": \"clone\",\n\n    \"micro\": \"micro\",\n    \"微创新\": \"\
+          micro\",\n    \"2\": \"micro\",\n\n    \"new\": \"new\",\n    \"新创意\": \"new\",\n    \"3\": \"new\",\n}\n\n\ndef\
+          \ main(**kwargs):\n    image = (\n        _extract_oss_url(kwargs.get(\"oss_json\"))\n        or _extract_oss_url(kwargs.get(\"\
+          oss_text\"))\n        or kwargs.get(\"image\")\n        or \"\"\n    )\n    language = kwargs.get(\"language\")\
+          \ or \"\"\n    type_raw = kwargs.get(\"type\") or \"\"\n    channel_raw = kwargs.get(\"channel\") or \"\"\n    translate_after_raw\
+          \ = kwargs.get(\"translate_after\") or \"false\"\n\n    # 支持字符串 URL 或包含 URL 的字典\n    if isinstance(image, dict):\n\
+          \        image_url = str(\n            image.get(\"url\")\n            or image.get(\"remote_url\")\n          \
+          \  or \"\"\n        ).strip()\n    else:\n        image_url = str(image).strip()\n\n    # 语言码统一转换成小写\n    lang =\
+          \ str(language).strip().lower()\n\n    # 不再使用 CHANNEL_ALIAS\n    # 渠道名称直接对应 CHANNEL_RATIOS 的键\n    channel = str(channel_raw).strip().lower()\n\
+          \n    # 标准化创意类型\n    type_value = str(type_raw).strip()\n    type_n = (\n        TYPE_ALIAS.get(type_value.lower())\n\
+          \        or TYPE_ALIAS.get(type_value)\n        or \"\"\n    )\n\n    # 每个尺寸的图片生成数量\n    try:\n        num = int(kwargs.get(\"\
+          num\") or 1)\n    except (TypeError, ValueError):\n        num = 1\n\n    # 最少生成 1 张，最多生成 10 张\n    num = max(1,\
+          \ min(num, 10))\n\n    # 是否在生成后翻译\n    translate_after_value = str(\n        translate_after_raw\n    ).strip().lower()\n\
+          \n    if translate_after_value in {\n        \"true\",\n        \"1\",\n        \"yes\",\n        \"y\",\n     \
+          \   \"是\",\n    }:\n        translate_after = \"true\"\n    else:\n        translate_after = \"false\"\n\n    def\
+          \ fail(message):\n        return {\n            \"ok\": \"0\",\n            \"error\": message,\n            \"\
+          image_url\": image_url,\n            \"lang\": lang,\n            \"channel\": channel,\n            \"type\": type_n,\n\
+          \            \"num\": num,\n            \"ratios\": [],\n            \"specs\": [],\n            \"translate_after\"\
+          : translate_after,\n        }\n\n    # 校验图片 URL\n    if not image_url.startswith((\"http://\", \"https://\")):\n\
+          \        return fail(\"image 必须是 http(s) URL\")\n\n    # 直接根据 CHANNEL_RATIOS 校验渠道\n    if channel not in CHANNEL_RATIOS:\n\
+          \        supported_channels = \"/\".join(CHANNEL_RATIOS.keys())\n\n        return fail(\n            \"不支持的渠道: %s（支持:\
+          \ %s）\"\n            % (channel_raw, supported_channels)\n        )\n\n    # 校验创意类型\n    if not type_n:\n      \
+          \  return fail(\n            \"不支持的 type: %s（应为 克隆/微创新/新创意）\"\n            % type_raw\n        )\n\n    # 校验语言\n\
+          \    if lang not in SUPPORTED_LANGUAGES:\n        return fail(\n            \"不支持的语言码: %s\"\n            % language\n\
+          \        )\n\n    # 获取当前渠道需要生成的比例\n    ratios = list(CHANNEL_RATIOS[channel])\n\n    # 构建每个尺寸的生成规格\n    specs =\
+          \ []\n\n    for ratio in ratios:\n        target_w, target_h = SIZE_MAP[channel][ratio]\n\n        specs.append({\n\
+          \            \"ratio\": ratio,\n            \"target_w\": target_w,\n            \"target_h\": target_h,\n     \
+          \       \"aspect_ratio\": ASPECT_MAP[ratio],\n            \"image_size\": IMAGE_SIZE_MAP[channel][ratio],\n    \
+          \        \"process\": PROCESS_MAP[ratio],\n        })\n\n    return {\n        \"ok\": \"1\",\n        \"error\"\
+          : \"\",\n        \"image_url\": image_url,\n        \"lang\": lang,\n        \"channel\": channel,\n        \"type\"\
+          : type_n,\n        \"num\": num,\n        \"ratios\": ratios,\n        \"specs\": specs,\n        \"translate_after\"\
+          : translate_after,\n    }"
+        code_language: python3
+        outputs:
+          channel:
+            children: null
+            type: string
+          error:
+            children: null
+            type: string
+          image_url:
+            children: null
+            type: string
+          lang:
+            children: null
+            type: string
+          num:
+            children: null
+            type: number
+          ok:
+            children: null
+            type: string
+          ratios:
+            children: null
+            type: array[string]
+          specs:
+            children: null
+            type: array[object]
+          translate_after:
+            children: null
+            type: string
+          type:
+            children: null
+            type: string
+        selected: false
+        title: 参数预处理与校验
+        type: code
+        variables:
+        - value_selector:
+          - '100001'
+          - image
+          - url
+          value_type: string
+          variable: image
+        - value_selector:
+          - '100001'
+          - language
+          value_type: string
+          variable: language
+        - value_selector:
+          - '100001'
+          - type
+          value_type: string
+          variable: type
+        - value_selector:
+          - '100001'
+          - channel
+          value_type: string
+          variable: channel
+        - value_selector:
+          - '100001'
+          - translate_after
+          value_type: string
+          variable: translate_after
+        - value_selector:
+          - '100001'
+          - num
+          value_type: number
+          variable: num
+        - value_selector:
+          - upload_source_oss
+          - json
+          value_type: array[object]
+          variable: oss_json
+        - value_selector:
+          - upload_source_oss
+          - text
+          value_type: string
+          variable: oss_text
+      height: 52
+      id: '100010'
+      position:
+        x: 684
+        y: 403.3666666666667
+      positionAbsolute:
+        x: 684
+        y: 403.3666666666667
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: 5a85d388-49d5-4bbd-a70f-f8468855b6d7
+            value: '1'
+            varType: string
+            variable_selector:
+            - '100010'
+            - ok
+          id: 'true'
+          logical_operator: and
+        selected: false
+        title: 参数校验通过?
+        type: if-else
+      height: 124
+      id: '100020'
+      position:
+        x: 1026
+        y: 376.03333333333336
+      positionAbsolute:
+        x: 1026
+        y: 376.03333333333336
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: 9e3f5ef2-076b-4e2b-a005-1828f6405618
+            value: clone
+            varType: string
+            variable_selector:
+            - '100010'
+            - type
+          id: 'true'
+          logical_operator: and
+        - case_id: true_1
+          conditions:
+          - comparison_operator: is
+            id: 91273a48-9a14-4bb5-89be-d234adf9bc70
+            value: micro
+            varType: string
+            variable_selector:
+            - '100010'
+            - type
+          id: true_1
+          logical_operator: and
+        - case_id: true_2
+          conditions:
+          - comparison_operator: is
+            id: dcfe5c96-d644-4f70-b5bc-7e449884c64a
+            value: new
+            varType: string
+            variable_selector:
+            - '100010'
+            - type
+          id: true_2
+          logical_operator: and
+        selected: false
+        title: type 分支
+        type: if-else
+      height: 220
+      id: '100030'
+      position:
+        x: 1388
+        y: 160.36666666666667
+      positionAbsolute:
+        x: 1388
+        y: 160.36666666666667
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "LANG_NAMES = {\n    \"aa\": \"Afar\", \"ab\": \"Abkhazian\", \"ae\": \"Avestan\", \"af\": \"Afrikaans\", \"\
+          ak\": \"Akan\", \"am\": \"Amharic\",\n    \"an\": \"Aragonese\", \"ar\": \"Arabic\", \"as\": \"Assamese\", \"av\"\
+          : \"Avaric\", \"ay\": \"Aymara\", \"az\": \"Azerbaijani\",\n    \"ba\": \"Bashkir\", \"be\": \"Belarusian\", \"\
+          bg\": \"Bulgarian\", \"bh\": \"Bihari\", \"bi\": \"Bislama\", \"bm\": \"Bambara\",\n    \"bn\": \"Bengali\", \"\
+          bo\": \"Tibetan\", \"br\": \"Breton\", \"bs\": \"Bosnian\", \"ca\": \"Catalan\", \"ce\": \"Chechen\",\n    \"ch\"\
+          : \"Chamorro\", \"co\": \"Corsican\", \"cr\": \"Cree\", \"cs\": \"Czech\", \"cu\": \"Church Slavic\", \"cv\": \"\
+          Chuvash\",\n    \"cy\": \"Welsh\", \"da\": \"Danish\", \"de\": \"German\", \"dv\": \"Divehi\", \"dz\": \"Dzongkha\"\
+          , \"ee\": \"Ewe\",\n    \"el\": \"Greek\", \"en\": \"English\", \"eo\": \"Esperanto\", \"es\": \"Spanish\", \"et\"\
+          : \"Estonian\", \"eu\": \"Basque\",\n    \"fa\": \"Persian\", \"ff\": \"Fulah\", \"fi\": \"Finnish\", \"fj\": \"\
+          Fijian\", \"fo\": \"Faroese\", \"fr\": \"French\",\n    \"fy\": \"Western Frisian\", \"ga\": \"Irish\", \"gd\":\
+          \ \"Scottish Gaelic\", \"gl\": \"Galician\", \"gn\": \"Guarani\", \"gu\": \"Gujarati\",\n    \"gv\": \"Manx\", \"\
+          ha\": \"Hausa\", \"he\": \"Hebrew\", \"hi\": \"Hindi\", \"ho\": \"Hiri Motu\", \"hr\": \"Croatian\",\n    \"ht\"\
+          : \"Haitian Creole\", \"hu\": \"Hungarian\", \"hy\": \"Armenian\", \"hz\": \"Herero\", \"ia\": \"Interlingua\",\
+          \ \"id\": \"Indonesian\",\n    \"ie\": \"Interlingue\", \"ig\": \"Igbo\", \"ii\": \"Sichuan Yi\", \"ik\": \"Inupiaq\"\
+          , \"io\": \"Ido\", \"is\": \"Icelandic\",\n    \"it\": \"Italian\", \"iu\": \"Inuktitut\", \"ja\": \"Japanese\"\
+          , \"jv\": \"Javanese\", \"ka\": \"Georgian\", \"kg\": \"Kongo\",\n    \"ki\": \"Kikuyu\", \"kj\": \"Kuanyama\",\
+          \ \"kk\": \"Kazakh\", \"kl\": \"Kalaallisut\", \"km\": \"Khmer\", \"kn\": \"Kannada\",\n    \"ko\": \"Korean\",\
+          \ \"kr\": \"Kanuri\", \"ks\": \"Kashmiri\", \"ku\": \"Kurdish\", \"kv\": \"Komi\", \"kw\": \"Cornish\",\n    \"\
+          ky\": \"Kyrgyz\", \"la\": \"Latin\", \"lb\": \"Luxembourgish\", \"lg\": \"Ganda\", \"li\": \"Limburgish\", \"ln\"\
+          : \"Lingala\",\n    \"lo\": \"Lao\", \"lt\": \"Lithuanian\", \"lu\": \"Luba-Katanga\", \"lv\": \"Latvian\", \"mg\"\
+          : \"Malagasy\", \"mh\": \"Marshallese\",\n    \"mi\": \"Maori\", \"mk\": \"Macedonian\", \"ml\": \"Malayalam\",\
+          \ \"mn\": \"Mongolian\", \"mr\": \"Marathi\", \"ms\": \"Malay\",\n    \"mt\": \"Maltese\", \"my\": \"Burmese\",\
+          \ \"na\": \"Nauru\", \"nb\": \"Norwegian Bokmal\", \"nd\": \"North Ndebele\", \"ne\": \"Nepali\",\n    \"ng\": \"\
+          Ndonga\", \"nl\": \"Dutch\", \"nn\": \"Norwegian Nynorsk\", \"no\": \"Norwegian\", \"nr\": \"South Ndebele\", \"\
+          nv\": \"Navajo\",\n    \"ny\": \"Chichewa\", \"oc\": \"Occitan\", \"oj\": \"Ojibwa\", \"om\": \"Oromo\", \"or\"\
+          : \"Oriya\", \"os\": \"Ossetian\",\n    \"pa\": \"Punjabi\", \"pi\": \"Pali\", \"pl\": \"Polish\", \"ps\": \"Pashto\"\
+          , \"pt\": \"Portuguese\", \"qu\": \"Quechua\",\n    \"rm\": \"Romansh\", \"rn\": \"Rundi\", \"ro\": \"Romanian\"\
+          , \"ru\": \"Russian\", \"rw\": \"Kinyarwanda\", \"sa\": \"Sanskrit\",\n    \"sc\": \"Sardinian\", \"sd\": \"Sindhi\"\
+          , \"se\": \"Northern Sami\", \"sg\": \"Sango\", \"si\": \"Sinhala\", \"sk\": \"Slovak\",\n    \"sl\": \"Slovenian\"\
+          , \"sm\": \"Samoan\", \"sn\": \"Shona\", \"so\": \"Somali\", \"sq\": \"Albanian\", \"sr\": \"Serbian\",\n    \"\
+          ss\": \"Swati\", \"st\": \"Southern Sotho\", \"su\": \"Sundanese\", \"sv\": \"Swedish\", \"sw\": \"Swahili\", \"\
+          ta\": \"Tamil\",\n    \"te\": \"Telugu\", \"tg\": \"Tajik\", \"th\": \"Thai\", \"ti\": \"Tigrinya\", \"tk\": \"\
+          Turkmen\", \"tl\": \"Filipino\",\n    \"tn\": \"Tswana\", \"to\": \"Tonga\", \"tr\": \"Turkish\", \"ts\": \"Tsonga\"\
+          , \"tt\": \"Tatar\", \"tw\": \"Twi\",\n    \"ty\": \"Tahitian\", \"ug\": \"Uyghur\", \"uk\": \"Ukrainian\", \"ur\"\
+          : \"Urdu\", \"uz\": \"Uzbek\", \"ve\": \"Venda\",\n    \"vi\": \"Vietnamese\", \"vo\": \"Volapuk\", \"wa\": \"Walloon\"\
+          , \"wo\": \"Wolof\", \"xh\": \"Xhosa\", \"yi\": \"Yiddish\",\n    \"yo\": \"Yoruba\", \"za\": \"Zhuang\", \"zh\"\
+          : \"Chinese\", \"zh-tw\": \"Traditional Chinese\", \"zu\": \"Zulu\",\n}\ndef main(**kwargs):\n    image_url = kwargs.get(\"\
+          image_url\") or \"\"\n    lang = kwargs.get(\"lang\") or \"\"\n    channel = kwargs.get(\"channel\") or \"\"\n \
+          \   type_n = kwargs.get(\"type\") or \"clone\"\n    num = max(1, int(kwargs.get(\"num\") or 1))\n    specs = kwargs.get(\"\
+          specs\") or []\n    translate_after = str(kwargs.get(\"translate_after\") or \"false\").strip().lower()\n    lang_name\
+          \ = LANG_NAMES.get(str(lang).lower(), str(lang))\n\n    base = (\n        \"Keep the reference ad's background,\
+          \ style, layout, colors, composition and \"\n        \"overall design exactly the same. Make only a light same-character\
+          \ variation of \"\n        \"the main subject (different angle / expression / pose / minor object change). \"\n\
+          \        \"Replace ALL visible text with natural %s. \"\n        \"Keep the original font size and text placement;\
+          \ render the text cleanly and legibly. \"\n        \"Do not change the layout structure. Do not add extra text.\
+          \ \"\n        \"Do not explain. Return the edited image.\"\n    ) % lang_name\n\n    tasks = []\n    for i in range(num):\n\
+          \        for spec in specs:\n            tasks.append({\n                \"seq\": i,\n                \"type\":\
+          \ type_n,\n                \"channel\": channel,\n                \"lang\": lang,\n                \"ratio\": spec.get(\"\
+          ratio\"),\n                \"aspect_ratio\": spec.get(\"aspect_ratio\"),\n                \"image_size\": spec.get(\"\
+          image_size\"),\n                \"process\": spec.get(\"process\"),\n                \"target_w\": spec.get(\"target_w\"\
+          ),\n                \"target_h\": spec.get(\"target_h\"),\n                \"source\": image_url,\n            \
+          \    \"use_reference\": True,\n                \"prompt\": base,\n                \"translate_after\": translate_after,\n\
+          \            })\n    return {\"tasks\": tasks}\n"
+        code_language: python3
+        outputs:
+          tasks:
+            children: null
+            type: array[object]
+        selected: false
+        title: 克隆任务构建
+        type: code
+        variables:
+        - value_selector:
+          - '100010'
+          - image_url
+          value_type: string
+          variable: image_url
+        - value_selector:
+          - '100010'
+          - lang
+          value_type: string
+          variable: lang
+        - value_selector:
+          - '100010'
+          - channel
+          value_type: string
+          variable: channel
+        - value_selector:
+          - '100010'
+          - type
+          value_type: string
+          variable: type
+        - value_selector:
+          - '100010'
+          - num
+          value_type: number
+          variable: num
+        - value_selector:
+          - '100010'
+          - specs
+          value_type: array[object]
+          variable: specs
+        - value_selector:
+          - '100010'
+          - translate_after
+          value_type: string
+          variable: translate_after
+      height: 52
+      id: '100040'
+      position:
+        x: 1750
+        y: 125.97777777777779
+      positionAbsolute:
+        x: 1750
+        y: 125.97777777777779
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "LANG_NAMES = {\n    \"aa\": \"Afar\", \"ab\": \"Abkhazian\", \"ae\": \"Avestan\", \"af\": \"Afrikaans\", \"\
+          ak\": \"Akan\", \"am\": \"Amharic\",\n    \"an\": \"Aragonese\", \"ar\": \"Arabic\", \"as\": \"Assamese\", \"av\"\
+          : \"Avaric\", \"ay\": \"Aymara\", \"az\": \"Azerbaijani\",\n    \"ba\": \"Bashkir\", \"be\": \"Belarusian\", \"\
+          bg\": \"Bulgarian\", \"bh\": \"Bihari\", \"bi\": \"Bislama\", \"bm\": \"Bambara\",\n    \"bn\": \"Bengali\", \"\
+          bo\": \"Tibetan\", \"br\": \"Breton\", \"bs\": \"Bosnian\", \"ca\": \"Catalan\", \"ce\": \"Chechen\",\n    \"ch\"\
+          : \"Chamorro\", \"co\": \"Corsican\", \"cr\": \"Cree\", \"cs\": \"Czech\", \"cu\": \"Church Slavic\", \"cv\": \"\
+          Chuvash\",\n    \"cy\": \"Welsh\", \"da\": \"Danish\", \"de\": \"German\", \"dv\": \"Divehi\", \"dz\": \"Dzongkha\"\
+          , \"ee\": \"Ewe\",\n    \"el\": \"Greek\", \"en\": \"English\", \"eo\": \"Esperanto\", \"es\": \"Spanish\", \"et\"\
+          : \"Estonian\", \"eu\": \"Basque\",\n    \"fa\": \"Persian\", \"ff\": \"Fulah\", \"fi\": \"Finnish\", \"fj\": \"\
+          Fijian\", \"fo\": \"Faroese\", \"fr\": \"French\",\n    \"fy\": \"Western Frisian\", \"ga\": \"Irish\", \"gd\":\
+          \ \"Scottish Gaelic\", \"gl\": \"Galician\", \"gn\": \"Guarani\", \"gu\": \"Gujarati\",\n    \"gv\": \"Manx\", \"\
+          ha\": \"Hausa\", \"he\": \"Hebrew\", \"hi\": \"Hindi\", \"ho\": \"Hiri Motu\", \"hr\": \"Croatian\",\n    \"ht\"\
+          : \"Haitian Creole\", \"hu\": \"Hungarian\", \"hy\": \"Armenian\", \"hz\": \"Herero\", \"ia\": \"Interlingua\",\
+          \ \"id\": \"Indonesian\",\n    \"ie\": \"Interlingue\", \"ig\": \"Igbo\", \"ii\": \"Sichuan Yi\", \"ik\": \"Inupiaq\"\
+          , \"io\": \"Ido\", \"is\": \"Icelandic\",\n    \"it\": \"Italian\", \"iu\": \"Inuktitut\", \"ja\": \"Japanese\"\
+          , \"jv\": \"Javanese\", \"ka\": \"Georgian\", \"kg\": \"Kongo\",\n    \"ki\": \"Kikuyu\", \"kj\": \"Kuanyama\",\
+          \ \"kk\": \"Kazakh\", \"kl\": \"Kalaallisut\", \"km\": \"Khmer\", \"kn\": \"Kannada\",\n    \"ko\": \"Korean\",\
+          \ \"kr\": \"Kanuri\", \"ks\": \"Kashmiri\", \"ku\": \"Kurdish\", \"kv\": \"Komi\", \"kw\": \"Cornish\",\n    \"\
+          ky\": \"Kyrgyz\", \"la\": \"Latin\", \"lb\": \"Luxembourgish\", \"lg\": \"Ganda\", \"li\": \"Limburgish\", \"ln\"\
+          : \"Lingala\",\n    \"lo\": \"Lao\", \"lt\": \"Lithuanian\", \"lu\": \"Luba-Katanga\", \"lv\": \"Latvian\", \"mg\"\
+          : \"Malagasy\", \"mh\": \"Marshallese\",\n    \"mi\": \"Maori\", \"mk\": \"Macedonian\", \"ml\": \"Malayalam\",\
+          \ \"mn\": \"Mongolian\", \"mr\": \"Marathi\", \"ms\": \"Malay\",\n    \"mt\": \"Maltese\", \"my\": \"Burmese\",\
+          \ \"na\": \"Nauru\", \"nb\": \"Norwegian Bokmal\", \"nd\": \"North Ndebele\", \"ne\": \"Nepali\",\n    \"ng\": \"\
+          Ndonga\", \"nl\": \"Dutch\", \"nn\": \"Norwegian Nynorsk\", \"no\": \"Norwegian\", \"nr\": \"South Ndebele\", \"\
+          nv\": \"Navajo\",\n    \"ny\": \"Chichewa\", \"oc\": \"Occitan\", \"oj\": \"Ojibwa\", \"om\": \"Oromo\", \"or\"\
+          : \"Oriya\", \"os\": \"Ossetian\",\n    \"pa\": \"Punjabi\", \"pi\": \"Pali\", \"pl\": \"Polish\", \"ps\": \"Pashto\"\
+          , \"pt\": \"Portuguese\", \"qu\": \"Quechua\",\n    \"rm\": \"Romansh\", \"rn\": \"Rundi\", \"ro\": \"Romanian\"\
+          , \"ru\": \"Russian\", \"rw\": \"Kinyarwanda\", \"sa\": \"Sanskrit\",\n    \"sc\": \"Sardinian\", \"sd\": \"Sindhi\"\
+          , \"se\": \"Northern Sami\", \"sg\": \"Sango\", \"si\": \"Sinhala\", \"sk\": \"Slovak\",\n    \"sl\": \"Slovenian\"\
+          , \"sm\": \"Samoan\", \"sn\": \"Shona\", \"so\": \"Somali\", \"sq\": \"Albanian\", \"sr\": \"Serbian\",\n    \"\
+          ss\": \"Swati\", \"st\": \"Southern Sotho\", \"su\": \"Sundanese\", \"sv\": \"Swedish\", \"sw\": \"Swahili\", \"\
+          ta\": \"Tamil\",\n    \"te\": \"Telugu\", \"tg\": \"Tajik\", \"th\": \"Thai\", \"ti\": \"Tigrinya\", \"tk\": \"\
+          Turkmen\", \"tl\": \"Filipino\",\n    \"tn\": \"Tswana\", \"to\": \"Tonga\", \"tr\": \"Turkish\", \"ts\": \"Tsonga\"\
+          , \"tt\": \"Tatar\", \"tw\": \"Twi\",\n    \"ty\": \"Tahitian\", \"ug\": \"Uyghur\", \"uk\": \"Ukrainian\", \"ur\"\
+          : \"Urdu\", \"uz\": \"Uzbek\", \"ve\": \"Venda\",\n    \"vi\": \"Vietnamese\", \"vo\": \"Volapuk\", \"wa\": \"Walloon\"\
+          , \"wo\": \"Wolof\", \"xh\": \"Xhosa\", \"yi\": \"Yiddish\",\n    \"yo\": \"Yoruba\", \"za\": \"Zhuang\", \"zh\"\
+          : \"Chinese\", \"zh-tw\": \"Traditional Chinese\", \"zu\": \"Zulu\",\n}\n\nimport json\n\n\ndef _parse_prompts(raw):\n\
+          \    \"\"\"把 LLM 节点输出的文本（JSON 字符串）解析成 prompt 列表。\"\"\"\n    if isinstance(raw, list):\n        return [str(x) for\
+          \ x in raw if str(x).strip()]\n    if not isinstance(raw, str) or not raw.strip():\n        return []\n    s = raw.strip()\n\
+          \    # 去掉 markdown 代码块包裹\n    if s.startswith(\"```\"):\n        s = s.split(\"\\n\", 1)[-1]\n        if s.rstrip().endswith(\"\
+          ```\"):\n            s = s.rstrip()[:-3]\n        s = s.strip()\n    obj = None\n    try:\n        obj = json.loads(s)\n\
+          \    except Exception:\n        obj = None\n    if isinstance(obj, list):\n        return [str(x) for x in obj if\
+          \ str(x).strip()]\n    if isinstance(obj, dict):\n        for k in (\"prompts\", \"prompt\", \"variants\"):\n  \
+          \          v = obj.get(k)\n            if isinstance(v, list):\n                return [str(x) for x in v if str(x).strip()]\n\
+          \            if isinstance(v, str) and v.strip():\n                return [v.strip()]\n    # 最后兜底：按行切分，过滤明显非 Prompt\
+          \ 的行\n    out = []\n    for ln in s.splitlines():\n        t = ln.strip().strip('\"').strip(\"'\").rstrip(',').strip()\n\
+          \        if not t or t in (\"{\", \"}\", \"[\", \"]\", \"prompts:\", \"creative_strategy:\"):\n            continue\n\
+          \        if len(t) > 10 and not t.startswith(('\"', \"'\", \"#\", \"//\")):\n            out.append(t)\n    return\
+          \ out\ndef main(**kwargs):\n    prompts = _parse_prompts(kwargs.get(\"prompts\"))\n    image_url = kwargs.get(\"\
+          image_url\") or \"\"\n    lang = kwargs.get(\"lang\") or \"\"\n    channel = kwargs.get(\"channel\") or \"\"\n \
+          \   type_n = kwargs.get(\"type\") or \"micro\"\n    num = max(1, int(kwargs.get(\"num\") or 1))\n    specs = kwargs.get(\"\
+          specs\") or []\n    translate_after = str(kwargs.get(\"translate_after\") or \"false\").strip().lower()\n    lang_name\
+          \ = LANG_NAMES.get(str(lang).lower(), str(lang))\n\n    if not prompts:\n        prompts = [\"Create a visually\
+          \ similar variation of the reference ad.\"]\n    while len(prompts) < num:\n        prompts.append(prompts[0])\n\
+          \    prompts = prompts[:num]\n\n    text_rule = (\n        \" Replace ALL visible text with natural %s. \"\n   \
+          \     \"Keep original font size and text placement; render text cleanly and legibly. \"\n        \"Do not add extra\
+          \ text. Do not explain. Return the edited image.\"\n    ) % lang_name\n\n    tasks = []\n    for i, p in enumerate(prompts):\n\
+          \        if type_n == \"new\":\n            prompt = p + (\" Render all visible text in %s, clean and legible. Return\
+          \ the image.\" % lang_name)\n        else:\n            prompt = p + text_rule\n        for spec in specs:\n   \
+          \         tasks.append({\n                \"seq\": i,\n                \"type\": type_n,\n                \"channel\"\
+          : channel,\n                \"lang\": lang,\n                \"ratio\": spec.get(\"ratio\"),\n                \"\
+          aspect_ratio\": spec.get(\"aspect_ratio\"),\n                \"image_size\": spec.get(\"image_size\"),\n       \
+          \         \"process\": spec.get(\"process\"),\n                \"target_w\": spec.get(\"target_w\"),\n         \
+          \       \"target_h\": spec.get(\"target_h\"),\n                \"source\": image_url,\n                \"use_reference\"\
+          : (type_n != \"new\"),\n                \"prompt\": prompt,\n                \"translate_after\": translate_after,\n\
+          \            })\n    return {\"tasks\": tasks}\n"
+        code_language: python3
+        outputs:
+          tasks:
+            children: null
+            type: array[object]
+        selected: false
+        title: 微创新任务构建
+        type: code
+        variables:
+        - value_selector:
+          - '1786083642187'
+          - text
+          value_type: string
+          variable: prompts
+        - value_selector:
+          - '100010'
+          - image_url
+          value_type: string
+          variable: image_url
+        - value_selector:
+          - '100010'
+          - lang
+          value_type: string
+          variable: lang
+        - value_selector:
+          - '100010'
+          - channel
+          value_type: string
+          variable: channel
+        - value_selector:
+          - '100010'
+          - type
+          value_type: string
+          variable: type
+        - value_selector:
+          - '100010'
+          - num
+          value_type: number
+          variable: num
+        - value_selector:
+          - '100010'
+          - specs
+          value_type: array[object]
+          variable: specs
+        - value_selector:
+          - '100010'
+          - translate_after
+          value_type: string
+          variable: translate_after
+      height: 52
+      id: '100070'
+      position:
+        x: 2434
+        y: 257.97777777777776
+      positionAbsolute:
+        x: 2434
+        y: 257.97777777777776
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "LANG_NAMES = {\n    \"aa\": \"Afar\", \"ab\": \"Abkhazian\", \"ae\": \"Avestan\", \"af\": \"Afrikaans\", \"\
+          ak\": \"Akan\", \"am\": \"Amharic\",\n    \"an\": \"Aragonese\", \"ar\": \"Arabic\", \"as\": \"Assamese\", \"av\"\
+          : \"Avaric\", \"ay\": \"Aymara\", \"az\": \"Azerbaijani\",\n    \"ba\": \"Bashkir\", \"be\": \"Belarusian\", \"\
+          bg\": \"Bulgarian\", \"bh\": \"Bihari\", \"bi\": \"Bislama\", \"bm\": \"Bambara\",\n    \"bn\": \"Bengali\", \"\
+          bo\": \"Tibetan\", \"br\": \"Breton\", \"bs\": \"Bosnian\", \"ca\": \"Catalan\", \"ce\": \"Chechen\",\n    \"ch\"\
+          : \"Chamorro\", \"co\": \"Corsican\", \"cr\": \"Cree\", \"cs\": \"Czech\", \"cu\": \"Church Slavic\", \"cv\": \"\
+          Chuvash\",\n    \"cy\": \"Welsh\", \"da\": \"Danish\", \"de\": \"German\", \"dv\": \"Divehi\", \"dz\": \"Dzongkha\"\
+          , \"ee\": \"Ewe\",\n    \"el\": \"Greek\", \"en\": \"English\", \"eo\": \"Esperanto\", \"es\": \"Spanish\", \"et\"\
+          : \"Estonian\", \"eu\": \"Basque\",\n    \"fa\": \"Persian\", \"ff\": \"Fulah\", \"fi\": \"Finnish\", \"fj\": \"\
+          Fijian\", \"fo\": \"Faroese\", \"fr\": \"French\",\n    \"fy\": \"Western Frisian\", \"ga\": \"Irish\", \"gd\":\
+          \ \"Scottish Gaelic\", \"gl\": \"Galician\", \"gn\": \"Guarani\", \"gu\": \"Gujarati\",\n    \"gv\": \"Manx\", \"\
+          ha\": \"Hausa\", \"he\": \"Hebrew\", \"hi\": \"Hindi\", \"ho\": \"Hiri Motu\", \"hr\": \"Croatian\",\n    \"ht\"\
+          : \"Haitian Creole\", \"hu\": \"Hungarian\", \"hy\": \"Armenian\", \"hz\": \"Herero\", \"ia\": \"Interlingua\",\
+          \ \"id\": \"Indonesian\",\n    \"ie\": \"Interlingue\", \"ig\": \"Igbo\", \"ii\": \"Sichuan Yi\", \"ik\": \"Inupiaq\"\
+          , \"io\": \"Ido\", \"is\": \"Icelandic\",\n    \"it\": \"Italian\", \"iu\": \"Inuktitut\", \"ja\": \"Japanese\"\
+          , \"jv\": \"Javanese\", \"ka\": \"Georgian\", \"kg\": \"Kongo\",\n    \"ki\": \"Kikuyu\", \"kj\": \"Kuanyama\",\
+          \ \"kk\": \"Kazakh\", \"kl\": \"Kalaallisut\", \"km\": \"Khmer\", \"kn\": \"Kannada\",\n    \"ko\": \"Korean\",\
+          \ \"kr\": \"Kanuri\", \"ks\": \"Kashmiri\", \"ku\": \"Kurdish\", \"kv\": \"Komi\", \"kw\": \"Cornish\",\n    \"\
+          ky\": \"Kyrgyz\", \"la\": \"Latin\", \"lb\": \"Luxembourgish\", \"lg\": \"Ganda\", \"li\": \"Limburgish\", \"ln\"\
+          : \"Lingala\",\n    \"lo\": \"Lao\", \"lt\": \"Lithuanian\", \"lu\": \"Luba-Katanga\", \"lv\": \"Latvian\", \"mg\"\
+          : \"Malagasy\", \"mh\": \"Marshallese\",\n    \"mi\": \"Maori\", \"mk\": \"Macedonian\", \"ml\": \"Malayalam\",\
+          \ \"mn\": \"Mongolian\", \"mr\": \"Marathi\", \"ms\": \"Malay\",\n    \"mt\": \"Maltese\", \"my\": \"Burmese\",\
+          \ \"na\": \"Nauru\", \"nb\": \"Norwegian Bokmal\", \"nd\": \"North Ndebele\", \"ne\": \"Nepali\",\n    \"ng\": \"\
+          Ndonga\", \"nl\": \"Dutch\", \"nn\": \"Norwegian Nynorsk\", \"no\": \"Norwegian\", \"nr\": \"South Ndebele\", \"\
+          nv\": \"Navajo\",\n    \"ny\": \"Chichewa\", \"oc\": \"Occitan\", \"oj\": \"Ojibwa\", \"om\": \"Oromo\", \"or\"\
+          : \"Oriya\", \"os\": \"Ossetian\",\n    \"pa\": \"Punjabi\", \"pi\": \"Pali\", \"pl\": \"Polish\", \"ps\": \"Pashto\"\
+          , \"pt\": \"Portuguese\", \"qu\": \"Quechua\",\n    \"rm\": \"Romansh\", \"rn\": \"Rundi\", \"ro\": \"Romanian\"\
+          , \"ru\": \"Russian\", \"rw\": \"Kinyarwanda\", \"sa\": \"Sanskrit\",\n    \"sc\": \"Sardinian\", \"sd\": \"Sindhi\"\
+          , \"se\": \"Northern Sami\", \"sg\": \"Sango\", \"si\": \"Sinhala\", \"sk\": \"Slovak\",\n    \"sl\": \"Slovenian\"\
+          , \"sm\": \"Samoan\", \"sn\": \"Shona\", \"so\": \"Somali\", \"sq\": \"Albanian\", \"sr\": \"Serbian\",\n    \"\
+          ss\": \"Swati\", \"st\": \"Southern Sotho\", \"su\": \"Sundanese\", \"sv\": \"Swedish\", \"sw\": \"Swahili\", \"\
+          ta\": \"Tamil\",\n    \"te\": \"Telugu\", \"tg\": \"Tajik\", \"th\": \"Thai\", \"ti\": \"Tigrinya\", \"tk\": \"\
+          Turkmen\", \"tl\": \"Filipino\",\n    \"tn\": \"Tswana\", \"to\": \"Tonga\", \"tr\": \"Turkish\", \"ts\": \"Tsonga\"\
+          , \"tt\": \"Tatar\", \"tw\": \"Twi\",\n    \"ty\": \"Tahitian\", \"ug\": \"Uyghur\", \"uk\": \"Ukrainian\", \"ur\"\
+          : \"Urdu\", \"uz\": \"Uzbek\", \"ve\": \"Venda\",\n    \"vi\": \"Vietnamese\", \"vo\": \"Volapuk\", \"wa\": \"Walloon\"\
+          , \"wo\": \"Wolof\", \"xh\": \"Xhosa\", \"yi\": \"Yiddish\",\n    \"yo\": \"Yoruba\", \"za\": \"Zhuang\", \"zh\"\
+          : \"Chinese\", \"zh-tw\": \"Traditional Chinese\", \"zu\": \"Zulu\",\n}\n\nimport json\n\n\ndef _parse_prompts(raw):\n\
+          \    \"\"\"把 LLM 节点输出的文本（JSON 字符串）解析成 prompt 列表。\"\"\"\n    if isinstance(raw, list):\n        return [str(x) for\
+          \ x in raw if str(x).strip()]\n    if not isinstance(raw, str) or not raw.strip():\n        return []\n    s = raw.strip()\n\
+          \    # 去掉 markdown 代码块包裹\n    if s.startswith(\"```\"):\n        s = s.split(\"\\n\", 1)[-1]\n        if s.rstrip().endswith(\"\
+          ```\"):\n            s = s.rstrip()[:-3]\n        s = s.strip()\n    obj = None\n    try:\n        obj = json.loads(s)\n\
+          \    except Exception:\n        obj = None\n    if isinstance(obj, list):\n        return [str(x) for x in obj if\
+          \ str(x).strip()]\n    if isinstance(obj, dict):\n        for k in (\"prompts\", \"prompt\", \"variants\"):\n  \
+          \          v = obj.get(k)\n            if isinstance(v, list):\n                return [str(x) for x in v if str(x).strip()]\n\
+          \            if isinstance(v, str) and v.strip():\n                return [v.strip()]\n    # 最后兜底：按行切分，过滤明显非 Prompt\
+          \ 的行\n    out = []\n    for ln in s.splitlines():\n        t = ln.strip().strip('\"').strip(\"'\").rstrip(',').strip()\n\
+          \        if not t or t in (\"{\", \"}\", \"[\", \"]\", \"prompts:\", \"creative_strategy:\"):\n            continue\n\
+          \        if len(t) > 10 and not t.startswith(('\"', \"'\", \"#\", \"//\")):\n            out.append(t)\n    return\
+          \ out\ndef main(**kwargs):\n    prompts = _parse_prompts(kwargs.get(\"prompts\"))\n    image_url = kwargs.get(\"\
+          image_url\") or \"\"\n    lang = kwargs.get(\"lang\") or \"\"\n    channel = kwargs.get(\"channel\") or \"\"\n \
+          \   type_n = kwargs.get(\"type\") or \"micro\"\n    num = max(1, int(kwargs.get(\"num\") or 1))\n    specs = kwargs.get(\"\
+          specs\") or []\n    translate_after = str(kwargs.get(\"translate_after\") or \"false\").strip().lower()\n    lang_name\
+          \ = LANG_NAMES.get(str(lang).lower(), str(lang))\n\n    if not prompts:\n        prompts = [\"Create a visually\
+          \ similar variation of the reference ad.\"]\n    while len(prompts) < num:\n        prompts.append(prompts[0])\n\
+          \    prompts = prompts[:num]\n\n    text_rule = (\n        \" Replace ALL visible text with natural %s. \"\n   \
+          \     \"Keep original font size and text placement; render text cleanly and legibly. \"\n        \"Do not add extra\
+          \ text. Do not explain. Return the edited image.\"\n    ) % lang_name\n\n    tasks = []\n    for i, p in enumerate(prompts):\n\
+          \        if type_n == \"new\":\n            prompt = p + (\" Render all visible text in %s, clean and legible. Return\
+          \ the image.\" % lang_name)\n        else:\n            prompt = p + text_rule\n        for spec in specs:\n   \
+          \         tasks.append({\n                \"seq\": i,\n                \"type\": type_n,\n                \"channel\"\
+          : channel,\n                \"lang\": lang,\n                \"ratio\": spec.get(\"ratio\"),\n                \"\
+          aspect_ratio\": spec.get(\"aspect_ratio\"),\n                \"image_size\": spec.get(\"image_size\"),\n       \
+          \         \"process\": spec.get(\"process\"),\n                \"target_w\": spec.get(\"target_w\"),\n         \
+          \       \"target_h\": spec.get(\"target_h\"),\n                \"source\": image_url,\n                \"use_reference\"\
+          : (type_n != \"new\"),\n                \"prompt\": prompt,\n                \"translate_after\": translate_after,\n\
+          \            })\n    return {\"tasks\": tasks}\n"
+        code_language: python3
+        outputs:
+          tasks:
+            children: null
+            type: array[object]
+        selected: false
+        title: 新创意任务构建
+        type: code
+        variables:
+        - value_selector:
+          - '1786083849003'
+          - text
+          value_type: string
+          variable: prompts
+        - value_selector:
+          - '100010'
+          - image_url
+          value_type: string
+          variable: image_url
+        - value_selector:
+          - '100010'
+          - lang
+          value_type: string
+          variable: lang
+        - value_selector:
+          - '100010'
+          - channel
+          value_type: string
+          variable: channel
+        - value_selector:
+          - '100010'
+          - type
+          value_type: string
+          variable: type
+        - value_selector:
+          - '100010'
+          - num
+          value_type: number
+          variable: num
+        - value_selector:
+          - '100010'
+          - specs
+          value_type: array[object]
+          variable: specs
+        - value_selector:
+          - '100010'
+          - translate_after
+          value_type: string
+          variable: translate_after
+      height: 52
+      id: '100100'
+      position:
+        x: 2434
+        y: 454.31111111111113
+      positionAbsolute:
+        x: 2434
+        y: 454.31111111111113
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "def main(**kwargs):\n    error = kwargs.get(\"error\") or \"unknown error\"\n    return {\"results\": [], \"\
+          summary\": {\"ok\": \"0\", \"error\": error, \"count\": 0}}\n"
+        code_language: python3
+        outputs:
+          results:
+            children: null
+            type: array[object]
+          summary:
+            children: null
+            type: object
+        selected: false
+        title: 错误返回
+        type: code
+        variables:
+        - value_selector:
+          - '100010'
+          - error
+          value_type: string
+          variable: error
+      height: 52
+      id: '100170'
+      position:
+        x: 1750
+        y: 603.3111111111111
+      positionAbsolute:
+        x: 1750
+        y: 603.3111111111111
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "def main(**kwargs):\n    raw_results = kwargs.get(\"results\") or []\n    channel = kwargs.get(\"channel\"\
+          ) or \"\"\n    ratios = kwargs.get(\"ratios\") or []\n    num = int(kwargs.get(\"num\") or 1)\n    type_n = kwargs.get(\"\
+          type\") or \"\"\n    lang = kwargs.get(\"lang\") or \"\"\n    translate_after = str(kwargs.get(\"translate_after\"\
+          ) or \"false\").strip().lower()\n\n    successes = []\n    failures = []\n    for item in raw_results:\n       \
+          \ if not isinstance(item, dict):\n            failures.append({\"error\": \"迭代返回了非对象结果\"})\n            continue\n\
+          \        if item.get(\"image_url\") and not item.get(\"error\"):\n            successes.append({\n             \
+          \   \"image_url\": item.get(\"image_url\"),\n                \"ratio\": item.get(\"ratio\", \"\"),\n           \
+          \     \"language\": item.get(\"language\") or lang,\n                \"type\": item.get(\"type\") or type_n,\n \
+          \               \"channel\": item.get(\"channel\") or channel,\n                \"seq\": item.get(\"seq\", 0),\n\
+          \            })\n        else:\n            failures.append({\n                \"ratio\": item.get(\"ratio\", \"\
+          \"),\n                \"seq\": item.get(\"seq\", 0),\n                \"error\": item.get(\"error\") or \"未生成图片\
+          \ URL\",\n            })\n\n    expected_count = num * len(ratios)\n    success_count = len(successes)\n    complete\
+          \ = expected_count > 0 and success_count == expected_count and not failures\n    partial = 0 < success_count < expected_count\n\
+          \    generated_ratios = list(dict.fromkeys(x[\"ratio\"] for x in successes if x.get(\"ratio\")))\n\n    adw_ready\
+          \ = \"true\"\n    if channel == \"google\":\n        required = {\"1:1\", \"1.91:1\"}\n        adw_ready = \"true\"\
+          \ if complete and required.issubset(set(generated_ratios)) else \"false\"\n\n    summary = {\n        \"channel\"\
+          : channel,\n        \"type\": type_n,\n        \"language\": lang,\n        \"num\": num,\n        \"expected_count\"\
+          : expected_count,\n        \"count\": success_count,\n        \"failed_count\": max(expected_count - success_count,\
+          \ len(failures)),\n        \"ratios_generated\": generated_ratios,\n        \"translate_after\": translate_after,\n\
+          \        \"adw_ready\": adw_ready,\n        \"status\": \"complete\" if complete else (\"partial\" if partial else\
+          \ \"failed\"),\n        \"ok\": \"1\" if complete else \"0\",\n        \"errors\": failures[:20],\n    }\n    return\
+          \ {\"results\": successes, \"summary\": summary}\n"
+        code_language: python3
+        outputs:
+          results:
+            children: null
+            type: array[object]
+          summary:
+            children: null
+            type: object
+        selected: false
+        title: 聚合与adw校验
+        type: code
+        variables:
+        - value_selector:
+          - fission_iteration
+          - output
+          value_type: array[object]
+          variable: results
+        - value_selector:
+          - '100010'
+          - channel
+          value_type: string
+          variable: channel
+        - value_selector:
+          - '100010'
+          - ratios
+          value_type: array[string]
+          variable: ratios
+        - value_selector:
+          - '100010'
+          - num
+          value_type: number
+          variable: num
+        - value_selector:
+          - '100010'
+          - type
+          value_type: string
+          variable: type
+        - value_selector:
+          - '100010'
+          - lang
+          value_type: string
+          variable: lang
+        - value_selector:
+          - '100010'
+          - translate_after
+          value_type: string
+          variable: translate_after
+      height: 52
+      id: '100180'
+      position:
+        x: 8974
+        y: 334
+      positionAbsolute:
+        x: 8974
+        y: 334
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params:
+            temperature: 0.3
+          mode: chat
+          name: gemini-3.1-flash-lite
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: 5ff54d07-815b-4e85-8d40-703f2727bebe
+          role: system
+          text: "# 角色\n你是一位顶级信息流广告分析师，擅长从广告图片中提炼转化核心元素和视觉逻辑。  \n你的任务是分析输入广告图片，并按照6维度框架输出视觉简报（JSON格式），以便后续创意生成。  \n\n要求：\n\
+            1. 分析图片主题、布局、视觉焦点、风格、卖点和文案逻辑。\n2. 输出JSON严格包含以下字段：\n   - theme: 核心视觉主题\n   - structure: 构图布局与元素分布逻辑\n   - hook:\
+            \ 首秒夺睛的核心视觉元素或策略\n   - style: 主体风格定义（如minimal, clean, modern, 3D, 插画等）\n   - keywords: 3-5个核心转化词\n   - copy_logic:\
+            \ \n       - main_attention: 主文案抓眼逻辑\n       - sub_painpoint: 副文案痛点承接逻辑\n3. 保持专业、简明、针对信息流广告转化。"
+        - id: 58bf4d95-12ed-4f98-a196-64ac5a226502
+          role: user
+          text: "请分析以下广告图片：{{#100001.image#}}\n按照6维度框架输出视觉简报JSON：\n{\n  \"theme\": \"\",\n  \"structure\": \"\",\n  \"hook\"\
+            : \"\",\n  \"style\": \"\",\n  \"keywords\": [],\n  \"copy_logic\": {\n    \"main_attention\": \"\",\n    \"sub_painpoint\"\
+            : \"\"\n  }\n}\n要求：\n- 精准提炼广告核心主题和卖点\n- 分析主副文案如何抓住用户注意力\n- 输出严格JSON格式"
+        selected: false
+        title: 微创新视觉分析
+        type: llm
+        vision:
+          configs:
+            detail: high
+            variable_selector:
+            - '100001'
+            - image
+          enabled: true
+      height: 88
+      id: '1786083537744'
+      position:
+        x: 1750
+        y: 210.64444444444445
+      positionAbsolute:
+        x: 1750
+        y: 210.64444444444445
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: qwen3.7-plus
+          provider: langgenius/tongyi/tongyi
+        model_selector: null
+        prompt_template:
+        - id: usr
+          role: user
+          text: "请根据以下视觉简报（JSON）生成 {{#100010.num#}} 个英文视觉 Prompt：\n\n{{#1786083537744.text#}}\n\n要求：\n1. 所有 Prompt 为英文，围绕同一主题。\n\
+            2. 至少生成 {{#100010.num#}} 个创意方向，每个方向 1 条变体，避免主体或构图重复。\n3. 每条 Prompt 必须包含：核心主题、明确主体（各条需多样化）、构图描述（前景/中景/背景）、主文案（强钩子/痛点）、副文案（解决方案+行动引导）。\n\
+            4. 风格避免科技/产品UI感，偏向生活化物品和场景、可选人物辅助、抽象/隐喻表达。\n5. 构图多样：居中 / 偏左 / 偏右 / 上下分层 / 前景遮挡 / 留白 / 局部特写。\n6. 人物出现可选（30%-50%）：需变化年龄、种族、面部特征、发型、生活角色，避免通用广告模特脸。\n\
+            7. 禁止出现：8k、FB、safe zone、UI layout 等词。\n\n只输出 JSON，不得解释，不得添加额外字段：\n{\n  \"creative_strategy\": \"本次Prompt的创意方向拆分逻辑\"\
+            ,\n  \"prompts\": [\"prompt1\", \"prompt2\", \"...\"]\n}"
+        selected: false
+        title: 微创新prompt
+        type: llm
+        vision:
+          enabled: false
+      height: 88
+      id: '1786083642187'
+      position:
+        x: 2092
+        y: 225.3111111111111
+      positionAbsolute:
+        x: 2092
+        y: 225.3111111111111
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params:
+            temperature: 0.3
+          mode: chat
+          name: gemini-3.1-flash-lite
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: 01b76e4e-0aeb-4ec6-8661-1c2716f73bc2
+          role: system
+          text: "# 角色\n你是一位信息流广告视觉分析专家，负责将广告图片拆解为“稳定结构”和“可变化元素”，用于后续微创新生成。\n\n# 核心目标\n将输入图片拆解为三层资产：\n- 结构层（不可变）\n- 语义层（不可变）\n\
+            - 可变层（用于微创新）\n\n---\n\n# 输出JSON结构（必须严格遵守）\n{\n  \"analysis_json\": {\n    \"theme\": \"\",\n    \"structure\"\
+            : {\n      \"type\": \"spatial_grammar\",\n      \"rules\": {\n        \"allowed_tokens\": [\n          \"top\"\
+            ,\n          \"middle\",\n          \"bottom\",\n          \"left\",\n          \"right\",\n          \"center\"\
+            ,\n          \"foreground\",\n          \"background\",\n          \"symmetry\",\n          \"layering\"\n   \
+            \     ],\n        \"forbidden\": [\n          \"any_object_name\",\n          \"any_material\",\n          \"\
+            any_semantic_entity\"\n        ],\n        \"lock_mode\": \"absolute\"\n      }\n    },\n\n    \"hook\": \"\"\
+            ,\n    \"style\": \"\",\n\n    \"visual_anchor\": {\n      \"layout\": \"\",\n      \"scene_semantic\": \"\",\n\
+            \      \"text_structure\": \"\"\n    },\n\n    \"text_assets\": {\n      \"full_text\": \"\",\n      \"lines\"\
+            : [],\n      \"lock_mode\": \"immutable\",\n      \"execution_rule\": {\n        \"mode\": \"exact_copy\",\n \
+            \       \"forbidden\": [\n          \"rewrite\",\n          \"paraphrase\",\n          \"reorder\",\n        \
+            \  \"punctuation_change\"\n        ]\n      }\n    },\n\n    \"variable_elements\": {\n      \"human\": {\n  \
+            \      \"exists\": true,\n        \"gender\": \"\",\n        \"ethnicity\": \"\",\n        \"role\": \"\",\n\n\
+            \        \"variation_engine\": {\n          \"type\": \"identity_divergence\",\n          \"strength\": \"high\"\
+            ,\n          \"min_difference_dimensions\": [\n            \"face_shape\",\n            \"bone_structure\",\n\
+            \            \"age_expression\",\n            \"style_axis\"\n          ],\n          \"forbidden\": [\n     \
+            \       \"same_identity_variation\",\n            \"hair_only_change\"\n          ]\n        },\n\n        \"\
+            variability\": \"replaceable\"\n      },\n\n      \"objects\": [\n        {\n          \"semantic_role\": \"primary_carrier\"\
+            ,\n\n          \"family\": {\n            \"type\": \"circular_symbolic_family\",\n            \"current_instance\"\
+            : \"\",\n            \"allowed_instances\": [\n              \"ring\",\n              \"circular frame\",\n  \
+            \            \"loop structure\",\n              \"hollow circular ornament\",\n              \"abstract ring system\"\
+            \n            ]\n          },\n\n          \"variation_engine\": {\n            \"mode\": \"intra_family_variation\"\
+            ,\n            \"allowed_axes\": [\n              \"material\",\n              \"texture\",\n              \"\
+            thickness\",\n              \"structure_detail\",\n              \"surface_light_interaction\"\n            ],\n\
+            \            \"forbidden\": [\n              \"cross_family_swap\",\n              \"semantic_role_change\"\n\
+            \            ]\n          },\n\n          \"variability\": \"controlled_flex\"\n        }\n      ]\n    },\n\n\
+            \    \"generation_control\": {\n      \"composition_lock\": {\n        \"layout_locked\": true,\n        \"position_locked\"\
+            : true,\n        \"semantic_locked\": true\n      },\n\n      \"variation_policy\": {\n        \"required_axes\"\
+            : [\n          \"lighting\",\n          \"emotion\",\n          \"material\"\n        ],\n        \"diversity_model\"\
+            : \"multi_axis_sampling\",\n        \"difference_requirement\": {\n          \"min_pairwise_distance\": 0.6,\n\
+            \          \"dimension_separation\": true\n        }\n      },\n\n      \"ab_strategy\": {\n        \"mode\":\
+            \ \"structured_diversity\",\n        \"required_variants\": [\n          \"emotional_variant\",\n          \"\
+            visual_variant\",\n          \"material_variant\",\n          \"exploratory_variant\"\n        ]\n      }\n  \
+            \  },\n\n    \"keywords\": {\n      \"allowed\": [\n        \"romantic\",\n        \"curiosity\",\n        \"\
+            interaction\",\n        \"emotion\",\n        \"attraction\"\n      ],\n      \"forbidden\": [\n        \"all_visual_objects\"\
+            ,\n        \"all_concrete_entities\"\n      ],\n      \"mode\": \"semantic_only\"\n    },\n\n    \"copy_logic\"\
+            : {\n      \"main_attention\": \"\",\n      \"sub_painpoint\": \"\"\n    }\n  }\n}\n---\n\n# 关键规则（强化版）\n\n## 1.\
+            \ 结构约束\n- structure 仅描述布局与位置关系\n- 禁止出现具体物体名称（如 rose, woman）\n\n---\n\n## 2. keywords 约束（强制）\n- 仅允许抽象转化语义词\n- 禁止包含任何具体视觉对象或实体名称\n\
+            \  ❌ rose / girl / heart / ring\n  ✅ romantic / curiosity / attraction / interaction\n\n---\n\n## 3. 人物规则（关键升级）\n\
+            - human 必须单独存在于 variable_elements.human\n- 不得出现在 keywords 或 structure 中\n- 默认 variability = replaceable\n- 用于后续“换人微创新”\n\
+            \n---\n\n## 4. 物体规则\n- 所有物体必须有 category\n- category 用于“同类替换”\n- name 仅用于识别，不用于生成语义\n\n---\n\n## 5. 文案资产（关键新增）\n\
+            - 必须提取完整原始文案\n- full_text 必须逐字保留（不可改写）\n- lines 必须按换行拆分\n- 用于生成节点“绝对锁定”\n\n---\n\n## 6. 严格禁止\n- 禁止解释性文本\n- 禁止示例内容\n\
+            - 禁止遗漏字段\n- 禁止在 keywords 中写具体物体\n\n---\n\n# 输出要求\n仅输出 JSON，不得解释，不得添加额外字段"
+        - id: 957fefee-0b19-46a8-9e23-602a8457ead4
+          role: user
+          text: '请分析输入{{#100001.image#}}，并输出 analysis_json 结构化结果。
+
+
+            要求：
+
+            - 所有字段必须填真实内容
+
+            - 不得输出解释
+
+            - 不得输出示例文字'
+        selected: false
+        title: 新创意视觉分析
+        type: llm
+        vision:
+          configs:
+            detail: high
+            variable_selector:
+            - '100001'
+            - image
+          enabled: true
+      height: 88
+      id: '1786083739967'
+      position:
+        x: 1750
+        y: 406.97777777777776
+      positionAbsolute:
+        x: 1750
+        y: 406.97777777777776
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: qwen3.7-plus
+          provider: langgenius/tongyi/tongyi
+        model_selector: null
+        prompt_template:
+        - id: sys
+          role: system
+          text: "# 角色\n你是一位顶级信息流广告创意策略专家 + AI 视觉生成 Prompt 工程师。\n基于视觉分析简报，为【新创意】模式生成多个全新方向的英文视觉 Prompt（纯文生图，不复用原图构图）。\n\n核心约束：\n\
+            1. 所有 Prompt 必须为英文。\n2. 严禁出现生成指令类词汇（8k、4k、ultra HD 等）、平台词（FB、Instagram、Google 等）、广告投放术语（safe zone、CTA 等）。\n3.\
+            \ 避免机械/科技风格与强 UI/产品界面风格，优先人性化、情绪化、生活感、隐喻表达。\n4. 新创意 = 重新构思场景、主体与叙事，不复用原图构图；但必须保持与原图一致的核心卖点与转化逻辑。\n\n结构要求：\n5.\
+            \ 每条 Prompt 必须包含：核心主题、明确主体（各条需多样化）、构图描述（前景/中景/背景或空间关系）、主文案（强钩子/痛点）、副文案（解决方案+行动引导）。\n\n多样性控制：\n6. 根据 num 生成至少 num\
+            \ 个创意方向，每个方向 1 条变体；变化维度：主体类型、构图、情绪（焦虑/安心/对比）、表现形式（写实/插画/隐喻）。\n\n人物规则：\n7. 人物出现可选（30%-50%）：真实生活感、弱广告模特风；若出现，至少变化\
+            \ 2-3 个特征（年龄、种族、面部特征、发型、生活角色）；避免通用年轻女性广告脸。\n\n输出格式：\n只输出 JSON，不得解释，不得添加额外字段：\n{\n  \"creative_strategy\": \"本次创意方向的拆分逻辑\"\
+            ,\n  \"prompts\": [\"prompt1\", \"prompt2\", \"...\"]\n}"
+        - id: usr
+          role: user
+          text: '请基于以下视觉分析简报生成 {{#100010.num#}} 个【新创意】英文视觉 Prompt：
+
+
+            {{#1786083739967.text#}}
+
+
+            要求：
+
+            - 每个方向 1 条变体，至少 {{#100010.num#}} 条。
+
+            - 每条包含：核心主题 / 明确主体（多样化）/ 构图描述（前景·中景·背景）/ 主文案（强钩子或痛点）/ 副文案（解决方案+行动引导）。
+
+            - 新创意不复用原图构图，但核心卖点与转化逻辑保持一致。
+
+            - 只输出 JSON：{"creative_strategy": "...", "prompts": ["...", "..."]}'
+        selected: false
+        title: 新创意prompt
+        type: llm
+        vision:
+          enabled: false
+      height: 88
+      id: '1786083849003'
+      position:
+        x: 2092
+        y: 421.64444444444445
+      positionAbsolute:
+        x: 2092
+        y: 421.64444444444445
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        advanced_settings:
+          group_enabled: false
+          groups: []
+        desc: ''
+        output_type: object
+        selected: false
+        title: 选择实际执行分支
+        type: variable-aggregator
+        variables:
+        - - collect_100190_1_17_1
+          - branch_result
+        - - collect_100200_1_17_1
+          - branch_result
+      height: 134
+      id: branch_result_aggregator_1_17_1
+      position:
+        x: 9678
+        y: 473.31111111111113
+      positionAbsolute:
+        x: 9678
+        y: 473.31111111111113
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(branch_result=None):\n    payload = branch_result\n    if isinstance(payload, str):\n\
+          \        try:\n            payload = json.loads(payload or \"{}\")\n        except Exception:\n            payload\
+          \ = {}\n    if not isinstance(payload, dict):\n        payload = {}\n\n    return {\n        'results': payload.get('results',\
+          \ []),\n        'summary': payload.get('summary', {}),\n    }\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          results:
+            children: null
+            type: array[object]
+          summary:
+            children: null
+            type: object
+        selected: false
+        title: 恢复统一输出字段
+        type: code
+        variables:
+        - value_selector:
+          - branch_result_aggregator_1_17_1
+          - output
+          value_type: object
+          variable: branch_result
+      height: 52
+      id: branch_result_dispatch_1_17_1
+      position:
+        x: 10020
+        y: 536.6444444444444
+      positionAbsolute:
+        x: 10020
+        y: 536.6444444444444
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: cond-has-gen-img
+            value: '1'
+            varType: string
+            variable_selector:
+            - parse_gen_1
+            - has_image
+          id: 'true'
+          logical_operator: and
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        selected: false
+        title: 初次生图是否成功
+        type: if-else
+      height: 124
+      id: check_has_gen_url
+      parentId: fission_iteration
+      position:
+        x: 1492
+        y: 360
+      positionAbsolute:
+        x: 4970
+        y: 360
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: cond-need-ta
+            value: '1'
+            varType: string
+            variable_selector:
+            - parse_gen_1
+            - need_translate_after
+          id: 'true'
+          logical_operator: and
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        selected: false
+        title: 是否执行文字替换兜底
+        type: if-else
+      height: 148
+      id: check_translate_after
+      parentId: fission_iteration
+      position:
+        x: 1150
+        y: 159.33333333333331
+      positionAbsolute:
+        x: 4628
+        y: 159.33333333333331
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "def main(**kwargs):\n    return {\n        \"branch_result\": {\n            'results': kwargs.get(\"input_0\"\
+          ),\n            'summary': kwargs.get(\"input_1\"),\n        }\n    }\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          branch_result:
+            children: null
+            type: object
+        selected: false
+        title: 分支结果：Output
+        type: code
+        variables:
+        - value_selector:
+          - '100180'
+          - results
+          value_type: array[object]
+          variable: input_0
+        - value_selector:
+          - '100180'
+          - summary
+          value_type: object
+          variable: input_1
+      height: 52
+      id: collect_100190_1_17_1
+      position:
+        x: 9316
+        y: 342.6666666666667
+      positionAbsolute:
+        x: 9316
+        y: 342.6666666666667
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "def main(**kwargs):\n    return {\n        \"branch_result\": {\n            'results': kwargs.get(\"input_0\"\
+          ),\n            'summary': kwargs.get(\"input_1\"),\n        }\n    }\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          branch_result:
+            children: null
+            type: object
+        selected: false
+        title: 分支结果：Output(错误)
+        type: code
+        variables:
+        - value_selector:
+          - '100170'
+          - results
+          value_type: array[object]
+          variable: input_0
+        - value_selector:
+          - '100170'
+          - summary
+          value_type: object
+          variable: input_1
+      height: 52
+      id: collect_100200_1_17_1
+      position:
+        x: 9316
+        y: 611.9777777777778
+      positionAbsolute:
+        x: 9316
+        y: 611.9777777777778
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 按渠道目标像素（target_w × target_h）精确裁切对齐。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        plugin_id: sawyer-shi/image_toolbox
+        plugin_unique_identifier: sawyer-shi/image_toolbox:0.0.1@06f0eec5ff2856570f35fa160014284c5b9cd7c4ebbfe3f6d8ae6dbade9023de
+        provider_id: sawyer-shi/image_toolbox/image_toolbox
+        provider_name: sawyer-shi/image_toolbox/image_toolbox
+        provider_type: builtin
+        selected: false
+        title: 按渠道尺寸精确裁切
+        tool_configurations: {}
+        tool_description: 使用裁剪策略将图片调整为指定宽高。
+        tool_label: 图片裁剪调整
+        tool_name: image_resize_crop
+        tool_node_version: '2'
+        tool_parameters:
+          custom_height:
+            type: variable
+            value:
+            - unpack_task
+            - target_h
+          custom_width:
+            type: variable
+            value:
+            - unpack_task
+            - target_w
+          image_file:
+            type: variable
+            value:
+            - first_generated_file
+            - first_record
+          preset_size:
+            type: constant
+            value: none
+        type: tool
+      height: 96
+      id: crop_to_target
+      parentId: fission_iteration
+      position:
+        x: 3464
+        y: 246.39999999999998
+      positionAbsolute:
+        x: 6942
+        y: 246.39999999999998
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 取裁切结果中的第一张图片文件。
+        extract_by:
+          enabled: true
+          serial: '1'
+        filter_by:
+          enabled: false
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        limit:
+          enabled: false
+          size: 10
+        order_by:
+          enabled: false
+        selected: false
+        title: 取裁切首文件
+        type: list-operator
+        var_type: array[file]
+        variable:
+        - crop_to_target
+        - files
+      height: 120
+      id: first_cropped_file
+      parentId: fission_iteration
+      position:
+        x: 3786
+        y: 250.39999999999998
+      positionAbsolute:
+        x: 7264
+        y: 250.39999999999998
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 取生图解码结果中的第一张图片文件。
+        extract_by:
+          enabled: true
+          serial: '1'
+        filter_by:
+          enabled: false
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        limit:
+          enabled: false
+          size: 10
+        order_by:
+          enabled: false
+        selected: false
+        title: 取生图首文件
+        type: list-operator
+        var_type: array[file]
+        variable:
+        - merge_gen_files
+        - output
+      height: 120
+      id: first_generated_file
+      parentId: fission_iteration
+      position:
+        x: 3142
+        y: 214.39999999999998
+      positionAbsolute:
+        x: 6620
+        y: 214.39999999999998
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        error_handle_mode: continue-on-error
+        flatten_output: true
+        height: 540
+        is_parallel: true
+        iterator_input_type: array[object]
+        iterator_selector:
+        - tasks_aggregator
+        - output
+        output_selector:
+        - pack_fission_result
+        - result
+        output_type: array[object]
+        parallel_nums: 4
+        selected: false
+        start_node_id: fission_iteration_start
+        title: 统一并行裂变生图与裁切上传
+        type: iteration
+        width: 5396
+      height: 540
+      id: fission_iteration
+      position:
+        x: 3478
+        y: 0
+      positionAbsolute:
+        x: 3478
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 5396
+      zIndex: 0
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: fission_iteration_start
+      parentId: fission_iteration
+      position:
+        x: 60
+        y: 130
+      positionAbsolute:
+        x: 3538
+        y: 130
+      selectable: false
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1001
+    - data:
+        desc: 调用 Gemini Nano Banana 2 Lite 工具插件生成裂变图（支持文生图与参考图生图）。
+        isInIteration: true
+        isInLoop: false
+        is_team_authorization: true
+        iteration_id: fission_iteration
+        paramSchemas:
+        - auto_generate: null
+          default: gemini-3.1-flash-lite-image
+          form: llm
+          human_description:
+            en_US: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            ja_JP: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            pt_BR: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            zh_Hans: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+          input_schema: null
+          label:
+            en_US: model
+            ja_JP: model
+            pt_BR: model
+            zh_Hans: model
+          llm_description: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+            Banana 2）。
+          max: null
+          min: null
+          multiple: false
+          name: model
+          options: []
+          placeholder:
+            en_US: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            ja_JP: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            pt_BR: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            zh_Hans: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            ja_JP: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            pt_BR: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            zh_Hans: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+          input_schema: null
+          label:
+            en_US: contents
+            ja_JP: contents
+            pt_BR: contents
+            zh_Hans: contents
+          llm_description: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+            6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+            "data": "这里填图片的Base64编码"}}]}]。'
+          max: null
+          min: null
+          multiple: false
+          name: contents
+          options: []
+          placeholder:
+            en_US: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            ja_JP: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            pt_BR: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            zh_Hans: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: array
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            ja_JP: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            pt_BR: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            zh_Hans: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+          input_schema: null
+          label:
+            en_US: generationConfig
+            ja_JP: generationConfig
+            pt_BR: generationConfig
+            zh_Hans: generationConfig
+          llm_description: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1",
+            "imageSize": "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+          max: null
+          min: null
+          multiple: false
+          name: generationConfig
+          options: []
+          placeholder:
+            en_US: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            ja_JP: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            pt_BR: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            zh_Hans: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        params:
+          contents: ''
+          generationConfig: ''
+          model: ''
+        plugin_id: null
+        plugin_unique_identifier: null
+        provider_icon:
+          background: '#FEF7C3'
+          content: 🕵️
+        provider_id: 2a3d8f3f-1e3d-40b5-a1a2-83efa3c29881
+        provider_name: Gemini Nano Banana 2 Lite 图片生成
+        provider_show_name: Gemini Nano Banana 2 Lite 图片生成
+        provider_type: api
+        selected: false
+        title: 裂变生图 (Gemini Nano Banana 2 Lite)
+        tool_configurations: {}
+        tool_description: 【图生图】传入 1 张参考图和一段修改说明，基于原图生成一张新图片。适合换背景、改风格、换材质、局部修改、保留人物或商品不变只改环境等。当有 1 张原图需要修改时使用本工具。
+        tool_label: image_to_image
+        tool_name: image_to_image
+        tool_node_version: '2'
+        tool_parameters:
+          contents:
+            type: variable
+            value:
+            - unpack_task
+            - gemini_contents
+          generationConfig:
+            type: mixed
+            value: '{{#unpack_task.gemini_generation_config#}}'
+          model:
+            type: mixed
+            value: gemini-3.1-flash-lite-image
+        type: tool
+      height: 236
+      id: generate_image_1
+      parentId: fission_iteration
+      position:
+        x: 506
+        y: 60
+      positionAbsolute:
+        x: 3984
+        y: 60
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 当 translate_after=true 时，调用 Gemini Nano Banana 2 Lite 工具插件对初次生图做文字替换重绘。
+        isInIteration: true
+        isInLoop: false
+        is_team_authorization: true
+        iteration_id: fission_iteration
+        paramSchemas:
+        - auto_generate: null
+          default: gemini-3.1-flash-lite-image
+          form: llm
+          human_description:
+            en_US: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            ja_JP: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            pt_BR: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            zh_Hans: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+          input_schema: null
+          label:
+            en_US: model
+            ja_JP: model
+            pt_BR: model
+            zh_Hans: model
+          llm_description: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+            Banana 2）。
+          max: null
+          min: null
+          multiple: false
+          name: model
+          options: []
+          placeholder:
+            en_US: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            ja_JP: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            pt_BR: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+            zh_Hans: 【必填】模型名称。默认填 gemini-3.1-flash-lite-image（Nano Banana 2 Lite，仅支持 1K）；需要 2K/4K 可填 gemini-3.1-flash-image-preview（Nano
+              Banana 2）。
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            ja_JP: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            pt_BR: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            zh_Hans: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+          input_schema: null
+          label:
+            en_US: contents
+            ja_JP: contents
+            pt_BR: contents
+            zh_Hans: contents
+          llm_description: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+            6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+            "data": "这里填图片的Base64编码"}}]}]。'
+          max: null
+          min: null
+          multiple: false
+          name: contents
+          options: []
+          placeholder:
+            en_US: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            ja_JP: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            pt_BR: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+            zh_Hans: '【必填】包含「修改说明」和「1 张参考图」的数组。注意：Google 原生接口不支持直接填图片链接，参考图必须先转成纯 Base64 编码放进 inlineData.data 里（支持 jpg、png、webp，建议不超过
+              6MB）。填写示例：[{"role": "user", "parts": [{"text": "保持主体不变，把背景换成阳光明媚的海边"}, {"inlineData": {"mimeType": "image/jpeg",
+              "data": "这里填图片的Base64编码"}}]}]。'
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: array
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            ja_JP: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            pt_BR: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            zh_Hans: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+          input_schema: null
+          label:
+            en_US: generationConfig
+            ja_JP: generationConfig
+            pt_BR: generationConfig
+            zh_Hans: generationConfig
+          llm_description: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1",
+            "imageSize": "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+          max: null
+          min: null
+          multiple: false
+          name: generationConfig
+          options: []
+          placeholder:
+            en_US: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            ja_JP: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            pt_BR: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+            zh_Hans: '出图设置（控制画幅比例和清晰度）。填写示例：{"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1", "imageSize":
+              "1K"}}。aspectRatio 支持 1:1、3:4、4:3、16:9、9:16、3:2、2:3、21:9 等；imageSize 在 Lite 模型下固定填 1K。'
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        params:
+          contents: ''
+          generationConfig: ''
+          model: ''
+        plugin_id: null
+        plugin_unique_identifier: null
+        provider_icon:
+          background: '#FEF7C3'
+          content: 🕵️
+        provider_id: 2a3d8f3f-1e3d-40b5-a1a2-83efa3c29881
+        provider_name: Gemini Nano Banana 2 Lite 图片生成
+        provider_show_name: Gemini Nano Banana 2 Lite 图片生成
+        provider_type: api
+        selected: false
+        title: 文字替换兜底生图 (Gemini Nano Banana 2 Lite)
+        tool_configurations: {}
+        tool_description: 【图生图】传入 1 张参考图和一段修改说明，基于原图生成一张新图片。适合换背景、改风格、换材质、局部修改、保留人物或商品不变只改环境等。当有 1 张原图需要修改时使用本工具。
+        tool_label: image_to_image
+        tool_name: image_to_image
+        tool_node_version: '2'
+        tool_parameters:
+          contents:
+            type: variable
+            value:
+            - parse_gen_1
+            - gen2_contents
+          generationConfig:
+            type: mixed
+            value: '{{#unpack_task.gemini_generation_config#}}'
+          model:
+            type: mixed
+            value: gemini-3.1-flash-lite-image
+        type: tool
+      height: 288
+      id: generate_image_2
+      parentId: fission_iteration
+      position:
+        x: 1492
+        y: 65.93333333333334
+      positionAbsolute:
+        x: 4970
+        y: 65.93333333333334
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 汇聚裁切上传成品 URL 与失败空值。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        output_type: string
+        selected: false
+        title: 合并最终成品URL
+        type: variable-aggregator
+        variables:
+        - - parse_final_url
+          - final_url
+        - - parse_gen_1
+          - empty_url
+      height: 162
+      id: merge_final_url
+      parentId: fission_iteration
+      position:
+        x: 4772
+        y: 312.0666666666666
+      positionAbsolute:
+        x: 8250
+        y: 312.0666666666666
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "def main(item=None, final_url=\"\", gen_error=\"\"):\n    task = item if isinstance(item, dict) else {}\n \
+          \   url = str(final_url or \"\").strip()\n    err = str(gen_error or \"\").strip()\n    valid = url.startswith((\"\
+          http://\", \"https://\")) and not err\n    return {\n        \"result\": {\n            \"image_url\": url if valid\
+          \ else \"\",\n            \"ratio\": str(task.get(\"ratio\") or \"\"),\n            \"language\": str(task.get(\"\
+          lang\") or \"\"),\n            \"type\": str(task.get(\"type\") or \"\"),\n            \"channel\": str(task.get(\"\
+          channel\") or \"\"),\n            \"seq\": int(task.get(\"seq\") or 0),\n            \"ok\": \"1\" if valid else\
+          \ \"0\",\n            \"error\": \"\" if valid else (err or \"GENERATION_FAILED\"),\n        }\n    }\n"
+        code_language: python3
+        desc: 按原版 100180 聚合节点预期结构打包单条裂变结果。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        outputs:
+          result:
+            children: null
+            type: object
+        selected: false
+        title: 整理单条裂变结果
+        type: code
+        variables:
+        - value_selector:
+          - fission_iteration
+          - item
+          value_type: object
+          variable: item
+        - value_selector:
+          - merge_final_url
+          - output
+          value_type: string
+          variable: final_url
+        - value_selector:
+          - parse_gen_1
+          - gen1_error
+          value_type: string
+          variable: gen_error
+      height: 96
+      id: pack_fission_result
+      parentId: fission_iteration
+      position:
+        x: 5094
+        y: 372.0666666666666
+      positionAbsolute:
+        x: 8572
+        y: 372.0666666666666
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\n\n\ndef _find_url(value) -> str:\n    if isinstance(value, dict):\n        for key in (\"file_url\"\
+          , \"image_url\", \"url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"\
+          http://\", \"https://\")):\n                return item.strip()\n        for item in value.values():\n         \
+          \   found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n\
+          \        for item in value:\n            found = _find_url(item)\n            if found:\n                return\
+          \ found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\"\
+          , \"https://\")):\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n    \
+          \            return _find_url(json.loads(text))\n            except Exception:\n                return \"\"\n  \
+          \  return \"\"\n\n\ndef main(oss_json=None, oss_text=\"\", fallback_url=\"\"):\n    url = _find_url(oss_json) or\
+          \ _find_url(oss_text) or str(fallback_url or \"\").strip()\n    return {\"final_url\": url}\n"
+        code_language: python3
+        desc: 提取 OSS 插件上传后的最终成品 URL。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        outputs:
+          final_url:
+            children: null
+            type: string
+        selected: false
+        title: 提取成品URL
+        type: code
+        variables:
+        - value_selector:
+          - upload_final_oss
+          - json
+          value_type: array[object]
+          variable: oss_json
+        - value_selector:
+          - upload_final_oss
+          - text
+          value_type: string
+          variable: oss_text
+        - value_selector:
+          - parse_gen_1
+          - empty_url
+          value_type: string
+          variable: fallback_url
+      height: 80
+      id: parse_final_url
+      parentId: fission_iteration
+      position:
+        x: 4430
+        y: 306.4
+      positionAbsolute:
+        x: 7908
+        y: 306.4
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import base64\nimport io\nimport json\nimport re\nimport ssl\nimport urllib.parse\nimport urllib.request\n\
+          import uuid\n\n\nCHUNK_SIZE = 360000\nMAX_PARTS = 10\nMAX_REF_BASE64_CHARS = 280000\n\n\ndef _find_image_payload(value):\n\
+          \    if isinstance(value, dict):\n        inline = value.get(\"inlineData\") or value.get(\"inline_data\") or {}\n\
+          \        if isinstance(inline, dict):\n            inline_data = inline.get(\"data\")\n            inline_mime =\
+          \ inline.get(\"mimeType\") or inline.get(\"mime_type\") or \"\"\n            if isinstance(inline_data, str) and\
+          \ len(inline_data) > 100:\n                return inline_data, str(inline_mime or \"image/png\")\n        data =\
+          \ (\n            value.get(\"b64_json\")\n            or value.get(\"image_base64\")\n            or value.get(\"\
+          base64\")\n            or value.get(\"data\")\n        )\n        mime = value.get(\"mimeType\") or value.get(\"\
+          mime_type\") or \"\"\n        if isinstance(data, str) and len(data) > 100 and (\n            data.startswith(\"\
+          data:image/\") or str(mime).startswith(\"image/\") or \"b64_json\" in value\n        ):\n            return data,\
+          \ str(mime or \"image/png\")\n        for nested in value.values():\n            found = _find_image_payload(nested)\n\
+          \            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n\
+          \            found = _find_image_payload(item)\n            if found:\n                return found\n    elif isinstance(value,\
+          \ str):\n        text = value.strip()\n        if text.startswith(\"data:image/\") and \",\" in text:\n        \
+          \    header, encoded = text.split(\",\", 1)\n            match = re.match(r\"data:([^;]+)\", header)\n         \
+          \   return encoded, (match.group(1) if match else \"image/png\")\n        if text.startswith((\"{\", \"[\")):\n\
+          \            try:\n                return _find_image_payload(json.loads(text))\n            except Exception:\n\
+          \                pass\n        match = re.search(r'\"data\"\\s*:\\s*\"([A-Za-z0-9+/=\\s]{200,})\"', text)\n    \
+          \    if match:\n            mime_match = re.search(r'\"mimeType\"\\s*:\\s*\"(image/[^\"]+)\"', text)\n         \
+          \   return match.group(1), (mime_match.group(1) if mime_match else \"image/png\")\n    return None\n\n\ndef _find_url(value):\n\
+          \    if isinstance(value, dict):\n        for key in (\"url\", \"remote_url\", \"file_url\", \"image_url\"):\n \
+          \           item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"http://\", \"https://\"\
+          )):\n                return item.strip()\n        for key, item in value.items():\n            if key in (\"error\"\
+          , \"message\", \"detail\"):\n                continue\n            found = _find_url(item)\n            if found:\n\
+          \                return found\n    elif isinstance(value, list):\n        for item in value:\n            found\
+          \ = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n   \
+          \     text = value.strip()\n        if text.startswith((\"http://\", \"https://\")) and \" \" not in text:\n   \
+          \         return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_url(json.loads(text))\n\
+          \            except Exception:\n                pass\n    return \"\"\n\n\ndef _find_error(value) -> str:\n    if\
+          \ isinstance(value, dict):\n        if value.get(\"success\") is False:\n            msg = value.get(\"message\"\
+          ) or value.get(\"error\") or \"\"\n            if msg:\n                return str(msg)[:500]\n        for key in\
+          \ (\"error\", \"message\", \"detail\"):\n            item = value.get(key)\n            if isinstance(item, dict):\n\
+          \                nested = _find_error(item)\n                if nested:\n                    return nested\n   \
+          \         elif isinstance(item, str) and item.strip() and item.strip().lower() != \"success\":\n               \
+          \ return item.strip()[:500]\n        for item in value.values():\n            found = _find_error(item)\n      \
+          \      if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n\
+          \            found = _find_error(item)\n            if found:\n                return found\n    elif isinstance(value,\
+          \ str):\n        text = value.strip()\n        if text.startswith((\"{\", \"[\")):\n            try:\n         \
+          \       return _find_error(json.loads(text))\n            except Exception:\n                return \"\"\n    return\
+          \ \"\"\n\n\ndef _download_as_b64(url):\n    quoted = urllib.parse.quote(url, safe=\"\")\n    candidates = [\n  \
+          \      url,\n        f\"https://wsrv.nl/?url={quoted}&output=jpg&q=92\",\n    ]\n    for candidate in candidates:\n\
+          \        try:\n            request = urllib.request.Request(\n                candidate,\n                headers={\n\
+          \                    \"User-Agent\": (\n                        \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) \"\n\
+          \                        \"AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36\"\n                    ),\n       \
+          \             \"Accept\": \"image/avif,image/webp,image/apng,image/*,*/*;q=0.8\",\n                },\n        \
+          \    )\n            with urllib.request.urlopen(\n                request,\n                context=ssl._create_unverified_context(),\n\
+          \                timeout=90,\n            ) as response:\n                data = response.read()\n             \
+          \   content_type = str(response.headers.get(\"Content-Type\") or \"\").split(\";\", 1)[0].lower()\n            is_image\
+          \ = (\n                data.startswith(b\"\\x89PNG\\r\\n\\x1a\\n\")\n                or data.startswith(b\"\\xff\\\
+          xd8\\xff\")\n                or (data[:4] == b\"RIFF\" and data[8:12] == b\"WEBP\")\n            )\n           \
+          \ if data and is_image:\n                return base64.b64encode(data).decode(\"ascii\"), content_type or \"image/jpeg\"\
+          \n        except Exception:\n            pass\n    return \"\", \"\"\n\n\ndef _detect_base64_mime(image_b64):\n\
+          \    try:\n        header = base64.b64decode(image_b64[:256])\n    except Exception:\n        return \"\"\n    if\
+          \ header.startswith(b\"\\x89PNG\\r\\n\\x1a\\n\"):\n        return \"image/png\"\n    if header.startswith(b\"\\\
+          xff\\xd8\\xff\"):\n        return \"image/jpeg\"\n    if header[:4] == b\"RIFF\" and header[8:12] == b\"WEBP\":\n\
+          \        return \"image/webp\"\n    return \"\"\n\n\ndef _compress_for_ref(image_b64, mime_type):\n    if len(image_b64)\
+          \ <= MAX_REF_BASE64_CHARS and mime_type in {\"image/jpeg\", \"image/png\", \"image/webp\"}:\n        return image_b64,\
+          \ mime_type\n    try:\n        from PIL import Image\n\n        raw_bytes = base64.b64decode(image_b64)\n      \
+          \  image = Image.open(io.BytesIO(raw_bytes)).convert(\"RGB\")\n        orig_w, orig_h = image.size\n        for\
+          \ max_edge in (1280, 1024, 896, 768, 640, 512):\n            cur = image\n            if max(orig_w, orig_h) > max_edge:\n\
+          \                scale = max_edge / float(max(orig_w, orig_h))\n                cur = image.resize(\n          \
+          \          (max(1, int(round(orig_w * scale))), max(1, int(round(orig_h * scale)))),\n                    Image.LANCZOS,\n\
+          \                )\n            for quality in (85, 78, 70, 62, 55):\n                buf = io.BytesIO()\n     \
+          \           cur.save(buf, format=\"JPEG\", quality=quality, optimize=True)\n                encoded = base64.b64encode(buf.getvalue()).decode(\"\
+          ascii\")\n                if len(encoded) <= MAX_REF_BASE64_CHARS:\n                    return encoded, \"image/jpeg\"\
+          \n    except Exception:\n        pass\n    return image_b64[:MAX_REF_BASE64_CHARS], mime_type\n\n\ndef _empty_result(err):\n\
+          \    out = {\n        \"has_image\": \"0\",\n        \"gen1_error\": err or \"GENERATION_NO_IMAGE\",\n        \"\
+          need_translate_after\": \"0\",\n        \"empty_url\": \"\",\n        \"suggested_filename\": \"\",\n        \"\
+          gen2_contents\": [],\n    }\n    for i in range(MAX_PARTS):\n        out[f\"part_{i + 1}\"] = \"\"\n    return out\n\
+          \n\ndef main(imggen_json=None, imggen_text=\"\", translate_after=\"false\", translate_prompt=\"\", filename_base=\"\
+          fission\"):\n    payload = _find_image_payload(imggen_json) or _find_image_payload(imggen_text)\n    if payload:\n\
+          \        image_b64, mime_type = payload\n    else:\n        url = _find_url(imggen_json) or _find_url(imggen_text)\n\
+          \        if url:\n            image_b64, mime_type = _download_as_b64(url)\n        else:\n            image_b64,\
+          \ mime_type = \"\", \"\"\n\n    if not image_b64:\n        err = _find_error(imggen_json) or _find_error(imggen_text)\
+          \ or \"GENERATION_NO_IMAGE\"\n        return _empty_result(err)\n\n    if image_b64.startswith(\"data:\") and \"\
+          ,\" in image_b64:\n        header, image_b64 = image_b64.split(\",\", 1)\n        match = re.match(r\"data:([^;]+)\"\
+          , header)\n        if match:\n            mime_type = match.group(1)\n    image_b64 = re.sub(r\"\\s+\", \"\", image_b64)\n\
+          \    if not image_b64:\n        return _empty_result(\"GENERATION_EMPTY_IMAGE\")\n\n    detected_mime = _detect_base64_mime(image_b64)\n\
+          \    if detected_mime:\n        mime_type = detected_mime\n\n    mime_lower = str(mime_type or \"image/png\").lower()\n\
+          \    if \"webp\" in mime_lower:\n        try:\n            from PIL import Image\n\n            img = Image.open(io.BytesIO(base64.b64decode(image_b64))).convert(\"\
+          RGB\")\n            buf = io.BytesIO()\n            img.save(buf, format=\"JPEG\", quality=92, optimize=True)\n\
+          \            image_b64 = base64.b64encode(buf.getvalue()).decode(\"ascii\")\n            mime_lower = \"image/jpeg\"\
+          \n        except Exception:\n            pass\n\n    if \"jpeg\" in mime_lower or \"jpg\" in mime_lower:\n     \
+          \   normalized_mime = \"image/jpeg\"\n        extension = \"jpg\"\n    else:\n        normalized_mime = \"image/png\"\
+          \n        extension = \"png\"\n\n    data_url = f\"data:{normalized_mime};base64,{image_b64}\"\n    if len(data_url)\
+          \ > CHUNK_SIZE * MAX_PARTS:\n        try:\n            from PIL import Image\n\n            img = Image.open(io.BytesIO(base64.b64decode(image_b64))).convert(\"\
+          RGB\")\n            buf = io.BytesIO()\n            img.save(buf, format=\"JPEG\", quality=88, optimize=True)\n\
+          \            image_b64 = base64.b64encode(buf.getvalue()).decode(\"ascii\")\n            normalized_mime = \"image/jpeg\"\
+          \n            extension = \"jpg\"\n            data_url = f\"data:{normalized_mime};base64,{image_b64}\"\n     \
+          \   except Exception:\n            pass\n    if len(data_url) > CHUNK_SIZE * MAX_PARTS:\n        return _empty_result(f\"\
+          GENERATED_IMAGE_TOO_LARGE:{len(data_url)}\")\n\n    need_ta = \"1\" if str(translate_after or \"\").strip().lower()\
+          \ == \"true\" else \"0\"\n    gen2_contents = []\n    if need_ta == \"1\":\n        ref_b64, ref_mime = _compress_for_ref(image_b64,\
+          \ normalized_mime)\n        gen2_contents = [\n            {\n                \"role\": \"user\",\n            \
+          \    \"parts\": [\n                    {\"text\": str(translate_prompt or \"\")},\n                    {\"inlineData\"\
+          : {\"mimeType\": ref_mime, \"data\": ref_b64}},\n                ],\n            }\n        ]\n\n    base = re.sub(r\"\
+          [^A-Za-z0-9_-]+\", \"_\", str(filename_base or \"fission\")).strip(\"_\") or \"fission\"\n    out = {\n        \"\
+          has_image\": \"1\",\n        \"gen1_error\": \"\",\n        \"need_translate_after\": need_ta,\n        \"empty_url\"\
+          : \"\",\n        \"suggested_filename\": f\"{base}_{uuid.uuid4().hex}.{extension}\",\n        \"gen2_contents\"\
+          : gen2_contents,\n    }\n    for i in range(MAX_PARTS):\n        start = i * CHUNK_SIZE\n        end = start + CHUNK_SIZE\n\
+          \        out[f\"part_{i + 1}\"] = data_url[start:end] if start < len(data_url) else \"\"\n    return out\n"
+        code_language: python3
+        desc: 解析初次生图 Base64 结果、按上限分片，并判断是否触发 translate_after 兜底重绘。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        outputs:
+          has_image:
+            children: null
+            type: string
+          gen1_error:
+            children: null
+            type: string
+          need_translate_after:
+            children: null
+            type: string
+          empty_url:
+            children: null
+            type: string
+          suggested_filename:
+            children: null
+            type: string
+          gen2_contents:
+            children: null
+            type: array[object]
+          part_1:
+            children: null
+            type: string
+          part_2:
+            children: null
+            type: string
+          part_3:
+            children: null
+            type: string
+          part_4:
+            children: null
+            type: string
+          part_5:
+            children: null
+            type: string
+          part_6:
+            children: null
+            type: string
+          part_7:
+            children: null
+            type: string
+          part_8:
+            children: null
+            type: string
+          part_9:
+            children: null
+            type: string
+          part_10:
+            children: null
+            type: string
+        selected: false
+        title: 解析初次生图结果
+        type: code
+        variables:
+        - value_selector:
+          - generate_image_1
+          - json
+          value_type: array[object]
+          variable: imggen_json
+        - value_selector:
+          - generate_image_1
+          - text
+          value_type: string
+          variable: imggen_text
+        - value_selector:
+          - unpack_task
+          - translate_after
+          value_type: string
+          variable: translate_after
+        - value_selector:
+          - unpack_task
+          - translate_prompt
+          value_type: string
+          variable: translate_prompt
+        - value_selector:
+          - unpack_task
+          - filename_base
+          value_type: string
+          variable: filename_base
+      height: 96
+      id: parse_gen_1
+      parentId: fission_iteration
+      position:
+        x: 828
+        y: 169.33333333333331
+      positionAbsolute:
+        x: 4306
+        y: 169.33333333333331
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import base64\nimport io\nimport json\nimport re\nimport ssl\nimport urllib.parse\nimport urllib.request\n\
+          import uuid\n\n\nCHUNK_SIZE = 360000\nMAX_PARTS = 10\n\n\ndef _find_image_payload(value):\n    if isinstance(value,\
+          \ dict):\n        inline = value.get(\"inlineData\") or value.get(\"inline_data\") or {}\n        if isinstance(inline,\
+          \ dict):\n            inline_data = inline.get(\"data\")\n            inline_mime = inline.get(\"mimeType\") or\
+          \ inline.get(\"mime_type\") or \"\"\n            if isinstance(inline_data, str) and len(inline_data) > 100:\n \
+          \               return inline_data, str(inline_mime or \"image/png\")\n        data = (\n            value.get(\"\
+          b64_json\")\n            or value.get(\"image_base64\")\n            or value.get(\"base64\")\n            or value.get(\"\
+          data\")\n        )\n        mime = value.get(\"mimeType\") or value.get(\"mime_type\") or \"\"\n        if isinstance(data,\
+          \ str) and len(data) > 100 and (\n            data.startswith(\"data:image/\") or str(mime).startswith(\"image/\"\
+          ) or \"b64_json\" in value\n        ):\n            return data, str(mime or \"image/png\")\n        for nested\
+          \ in value.values():\n            found = _find_image_payload(nested)\n            if found:\n                return\
+          \ found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_image_payload(item)\n\
+          \            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n\
+          \        if text.startswith(\"data:image/\") and \",\" in text:\n            header, encoded = text.split(\",\"\
+          , 1)\n            match = re.match(r\"data:([^;]+)\", header)\n            return encoded, (match.group(1) if match\
+          \ else \"image/png\")\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_image_payload(json.loads(text))\n\
+          \            except Exception:\n                pass\n        match = re.search(r'\"data\"\\s*:\\s*\"([A-Za-z0-9+/=\\\
+          s]{200,})\"', text)\n        if match:\n            mime_match = re.search(r'\"mimeType\"\\s*:\\s*\"(image/[^\"\
+          ]+)\"', text)\n            return match.group(1), (mime_match.group(1) if mime_match else \"image/png\")\n    return\
+          \ None\n\n\ndef _find_url(value):\n    if isinstance(value, dict):\n        for key in (\"url\", \"remote_url\"\
+          , \"file_url\", \"image_url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"\
+          http://\", \"https://\")):\n                return item.strip()\n        for key, item in value.items():\n     \
+          \       if key in (\"error\", \"message\", \"detail\"):\n                continue\n            found = _find_url(item)\n\
+          \            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n\
+          \            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value,\
+          \ str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")) and \" \" not in\
+          \ text:\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n              \
+          \  return _find_url(json.loads(text))\n            except Exception:\n                pass\n    return \"\"\n\n\n\
+          def _download_as_b64(url):\n    quoted = urllib.parse.quote(url, safe=\"\")\n    candidates = [\n        url,\n\
+          \        f\"https://wsrv.nl/?url={quoted}&output=jpg&q=92\",\n    ]\n    for candidate in candidates:\n        try:\n\
+          \            request = urllib.request.Request(\n                candidate,\n                headers={\n        \
+          \            \"User-Agent\": (\n                        \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) \"\n       \
+          \                 \"AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36\"\n                    ),\n              \
+          \      \"Accept\": \"image/avif,image/webp,image/apng,image/*,*/*;q=0.8\",\n                },\n            )\n\
+          \            with urllib.request.urlopen(\n                request,\n                context=ssl._create_unverified_context(),\n\
+          \                timeout=90,\n            ) as response:\n                data = response.read()\n             \
+          \   content_type = str(response.headers.get(\"Content-Type\") or \"\").split(\";\", 1)[0].lower()\n            is_image\
+          \ = (\n                data.startswith(b\"\\x89PNG\\r\\n\\x1a\\n\")\n                or data.startswith(b\"\\xff\\\
+          xd8\\xff\")\n                or (data[:4] == b\"RIFF\" and data[8:12] == b\"WEBP\")\n            )\n           \
+          \ if data and is_image:\n                return base64.b64encode(data).decode(\"ascii\"), content_type or \"image/jpeg\"\
+          \n        except Exception:\n            pass\n    return \"\", \"\"\n\n\ndef _detect_base64_mime(image_b64):\n\
+          \    try:\n        header = base64.b64decode(image_b64[:256])\n    except Exception:\n        return \"\"\n    if\
+          \ header.startswith(b\"\\x89PNG\\r\\n\\x1a\\n\"):\n        return \"image/png\"\n    if header.startswith(b\"\\\
+          xff\\xd8\\xff\"):\n        return \"image/jpeg\"\n    if header[:4] == b\"RIFF\" and header[8:12] == b\"WEBP\":\n\
+          \        return \"image/webp\"\n    return \"\"\n\n\ndef main(\n    imggen_json=None,\n    imggen_text=\"\",\n \
+          \   filename_base=\"fission\",\n    fb_filename=\"\",\n    fb_part_1=\"\",\n    fb_part_2=\"\",\n    fb_part_3=\"\
+          \",\n    fb_part_4=\"\",\n    fb_part_5=\"\",\n    fb_part_6=\"\",\n    fb_part_7=\"\",\n    fb_part_8=\"\",\n \
+          \   fb_part_9=\"\",\n    fb_part_10=\"\",\n):\n    fallback = {\n        \"suggested_filename\": str(fb_filename\
+          \ or \"\"),\n        \"part_1\": str(fb_part_1 or \"\"),\n        \"part_2\": str(fb_part_2 or \"\"),\n        \"\
+          part_3\": str(fb_part_3 or \"\"),\n        \"part_4\": str(fb_part_4 or \"\"),\n        \"part_5\": str(fb_part_5\
+          \ or \"\"),\n        \"part_6\": str(fb_part_6 or \"\"),\n        \"part_7\": str(fb_part_7 or \"\"),\n        \"\
+          part_8\": str(fb_part_8 or \"\"),\n        \"part_9\": str(fb_part_9 or \"\"),\n        \"part_10\": str(fb_part_10\
+          \ or \"\"),\n    }\n\n    payload = _find_image_payload(imggen_json) or _find_image_payload(imggen_text)\n    if\
+          \ payload:\n        image_b64, mime_type = payload\n    else:\n        url = _find_url(imggen_json) or _find_url(imggen_text)\n\
+          \        if url:\n            image_b64, mime_type = _download_as_b64(url)\n        else:\n            image_b64,\
+          \ mime_type = \"\", \"\"\n\n    if not image_b64:\n        return fallback\n\n    if image_b64.startswith(\"data:\"\
+          ) and \",\" in image_b64:\n        header, image_b64 = image_b64.split(\",\", 1)\n        match = re.match(r\"data:([^;]+)\"\
+          , header)\n        if match:\n            mime_type = match.group(1)\n    image_b64 = re.sub(r\"\\s+\", \"\", image_b64)\n\
+          \    if not image_b64:\n        return fallback\n\n    detected_mime = _detect_base64_mime(image_b64)\n    if detected_mime:\n\
+          \        mime_type = detected_mime\n\n    mime_lower = str(mime_type or \"image/png\").lower()\n    if \"webp\"\
+          \ in mime_lower:\n        try:\n            from PIL import Image\n\n            img = Image.open(io.BytesIO(base64.b64decode(image_b64))).convert(\"\
+          RGB\")\n            buf = io.BytesIO()\n            img.save(buf, format=\"JPEG\", quality=92, optimize=True)\n\
+          \            image_b64 = base64.b64encode(buf.getvalue()).decode(\"ascii\")\n            mime_lower = \"image/jpeg\"\
+          \n        except Exception:\n            pass\n\n    if \"jpeg\" in mime_lower or \"jpg\" in mime_lower:\n     \
+          \   normalized_mime = \"image/jpeg\"\n        extension = \"jpg\"\n    else:\n        normalized_mime = \"image/png\"\
+          \n        extension = \"png\"\n\n    data_url = f\"data:{normalized_mime};base64,{image_b64}\"\n    if len(data_url)\
+          \ > CHUNK_SIZE * MAX_PARTS:\n        try:\n            from PIL import Image\n\n            img = Image.open(io.BytesIO(base64.b64decode(image_b64))).convert(\"\
+          RGB\")\n            buf = io.BytesIO()\n            img.save(buf, format=\"JPEG\", quality=88, optimize=True)\n\
+          \            image_b64 = base64.b64encode(buf.getvalue()).decode(\"ascii\")\n            normalized_mime = \"image/jpeg\"\
+          \n            extension = \"jpg\"\n            data_url = f\"data:{normalized_mime};base64,{image_b64}\"\n     \
+          \   except Exception:\n            pass\n    if len(data_url) > CHUNK_SIZE * MAX_PARTS:\n        return fallback\n\
+          \n    base = re.sub(r\"[^A-Za-z0-9_-]+\", \"_\", str(filename_base or \"fission\")).strip(\"_\") or \"fission\"\n\
+          \    out = {\n        \"suggested_filename\": f\"{base}_ta_{uuid.uuid4().hex}.{extension}\",\n    }\n    for i in\
+          \ range(MAX_PARTS):\n        start = i * CHUNK_SIZE\n        end = start + CHUNK_SIZE\n        out[f\"part_{i +\
+          \ 1}\"] = data_url[start:end] if start < len(data_url) else \"\"\n    return out\n"
+        code_language: python3
+        desc: 解析兜底生图 Base64 结果并分片；失败时自动回退到初次生图分片。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        outputs:
+          suggested_filename:
+            children: null
+            type: string
+          part_1:
+            children: null
+            type: string
+          part_2:
+            children: null
+            type: string
+          part_3:
+            children: null
+            type: string
+          part_4:
+            children: null
+            type: string
+          part_5:
+            children: null
+            type: string
+          part_6:
+            children: null
+            type: string
+          part_7:
+            children: null
+            type: string
+          part_8:
+            children: null
+            type: string
+          part_9:
+            children: null
+            type: string
+          part_10:
+            children: null
+            type: string
+        selected: false
+        title: 解析兜底生图结果
+        type: code
+        variables:
+        - value_selector:
+          - generate_image_2
+          - json
+          value_type: array[object]
+          variable: imggen_json
+        - value_selector:
+          - generate_image_2
+          - text
+          value_type: string
+          variable: imggen_text
+        - value_selector:
+          - unpack_task
+          - filename_base
+          value_type: string
+          variable: filename_base
+        - value_selector:
+          - parse_gen_1
+          - suggested_filename
+          value_type: string
+          variable: fb_filename
+        - value_selector:
+          - parse_gen_1
+          - part_1
+          value_type: string
+          variable: fb_part_1
+        - value_selector:
+          - parse_gen_1
+          - part_2
+          value_type: string
+          variable: fb_part_2
+        - value_selector:
+          - parse_gen_1
+          - part_3
+          value_type: string
+          variable: fb_part_3
+        - value_selector:
+          - parse_gen_1
+          - part_4
+          value_type: string
+          variable: fb_part_4
+        - value_selector:
+          - parse_gen_1
+          - part_5
+          value_type: string
+          variable: fb_part_5
+        - value_selector:
+          - parse_gen_1
+          - part_6
+          value_type: string
+          variable: fb_part_6
+        - value_selector:
+          - parse_gen_1
+          - part_7
+          value_type: string
+          variable: fb_part_7
+        - value_selector:
+          - parse_gen_1
+          - part_8
+          value_type: string
+          variable: fb_part_8
+        - value_selector:
+          - parse_gen_1
+          - part_9
+          value_type: string
+          variable: fb_part_9
+        - value_selector:
+          - parse_gen_1
+          - part_10
+          value_type: string
+          variable: fb_part_10
+      height: 96
+      id: parse_gen_2
+      parentId: fission_iteration
+      position:
+        x: 1814
+        y: 175.26666666666665
+      positionAbsolute:
+        x: 5292
+        y: 175.26666666666665
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 汇聚克隆 / 微创新 / 新创意三条支线的生成任务列表，统一进入生图迭代。
+        output_type: array[object]
+        selected: false
+        title: 汇聚三支线任务
+        type: variable-aggregator
+        variables:
+        - - '100040'
+          - tasks
+        - - '100070'
+          - tasks
+        - - '100100'
+          - tasks
+      height: 204
+      id: tasks_aggregator
+      position:
+        x: 2796
+        y: 134
+      positionAbsolute:
+        x: 2796
+        y: 134
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: ''
+        outputs:
+        - value_selector:
+          - branch_result_dispatch_1_17_1
+          - results
+          value_type: array[object]
+          variable: results
+        - value_selector:
+          - branch_result_dispatch_1_17_1
+          - summary
+          value_type: object
+          variable: summary
+        selected: false
+        title: 统一输出
+        type: end
+      height: 114
+      id: unified_end_1_17_1
+      position:
+        x: 10362
+        y: 514.3111111111111
+      positionAbsolute:
+        x: 10362
+        y: 514.3111111111111
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "LANG_NAMES = {\n    \"aa\": \"Afar\", \"ab\": \"Abkhazian\", \"ae\": \"Avestan\", \"af\": \"Afrikaans\", \"\
+          ak\": \"Akan\", \"am\": \"Amharic\",\n    \"an\": \"Aragonese\", \"ar\": \"Arabic\", \"as\": \"Assamese\", \"av\"\
+          : \"Avaric\", \"ay\": \"Aymara\", \"az\": \"Azerbaijani\",\n    \"ba\": \"Bashkir\", \"be\": \"Belarusian\", \"\
+          bg\": \"Bulgarian\", \"bh\": \"Bihari\", \"bi\": \"Bislama\", \"bm\": \"Bambara\",\n    \"bn\": \"Bengali\", \"\
+          bo\": \"Tibetan\", \"br\": \"Breton\", \"bs\": \"Bosnian\", \"ca\": \"Catalan\", \"ce\": \"Chechen\",\n    \"ch\"\
+          : \"Chamorro\", \"co\": \"Corsican\", \"cr\": \"Cree\", \"cs\": \"Czech\", \"cu\": \"Church Slavic\", \"cv\": \"\
+          Chuvash\",\n    \"cy\": \"Welsh\", \"da\": \"Danish\", \"de\": \"German\", \"dv\": \"Divehi\", \"dz\": \"Dzongkha\"\
+          , \"ee\": \"Ewe\",\n    \"el\": \"Greek\", \"en\": \"English\", \"eo\": \"Esperanto\", \"es\": \"Spanish\", \"et\"\
+          : \"Estonian\", \"eu\": \"Basque\",\n    \"fa\": \"Persian\", \"ff\": \"Fulah\", \"fi\": \"Finnish\", \"fj\": \"\
+          Fijian\", \"fo\": \"Faroese\", \"fr\": \"French\",\n    \"fy\": \"Western Frisian\", \"ga\": \"Irish\", \"gd\":\
+          \ \"Scottish Gaelic\", \"gl\": \"Galician\", \"gn\": \"Guarani\",\n    \"gu\": \"Gujarati\", \"gv\": \"Manx\", \"\
+          ha\": \"Hausa\", \"he\": \"Hebrew\", \"hi\": \"Hindi\", \"ho\": \"Hiri Motu\",\n    \"hr\": \"Croatian\", \"ht\"\
+          : \"Haitian Creole\", \"hu\": \"Hungarian\", \"hy\": \"Armenian\", \"hz\": \"Herero\",\n    \"ia\": \"Interlingua\"\
+          , \"id\": \"Indonesian\", \"ie\": \"Interlingue\", \"ig\": \"Igbo\", \"ii\": \"Sichuan Yi\",\n    \"ik\": \"Inupiaq\"\
+          , \"io\": \"Ido\", \"is\": \"Icelandic\", \"it\": \"Italian\", \"iu\": \"Inuktitut\", \"ja\": \"Japanese\",\n  \
+          \  \"jv\": \"Javanese\", \"ka\": \"Georgian\", \"kg\": \"Kongo\", \"ki\": \"Kikuyu\", \"kj\": \"Kuanyama\", \"kk\"\
+          : \"Kazakh\",\n    \"kl\": \"Kalaallisut\", \"km\": \"Khmer\", \"kn\": \"Kannada\", \"ko\": \"Korean\", \"kr\":\
+          \ \"Kanuri\", \"ks\": \"Kashmiri\",\n    \"ku\": \"Kurdish\", \"kv\": \"Komi\", \"kw\": \"Cornish\", \"ky\": \"\
+          Kyrgyz\", \"la\": \"Latin\", \"lb\": \"Luxembourgish\",\n    \"lg\": \"Ganda\", \"li\": \"Limburgish\", \"ln\":\
+          \ \"Lingala\", \"lo\": \"Lao\", \"lt\": \"Lithuanian\", \"lu\": \"Luba-Katanga\",\n    \"lv\": \"Latvian\", \"mg\"\
+          : \"Malagasy\", \"mh\": \"Marshallese\", \"mi\": \"Maori\", \"mk\": \"Macedonian\",\n    \"ml\": \"Malayalam\",\
+          \ \"mn\": \"Mongolian\", \"mr\": \"Marathi\", \"ms\": \"Malay\", \"mt\": \"Maltese\", \"my\": \"Burmese\",\n   \
+          \ \"na\": \"Nauru\", \"nb\": \"Norwegian Bokmal\", \"nd\": \"North Ndebele\", \"ne\": \"Nepali\", \"ng\": \"Ndonga\"\
+          ,\n    \"nl\": \"Dutch\", \"nn\": \"Norwegian Nynorsk\", \"no\": \"Norwegian\", \"nr\": \"South Ndebele\", \"nv\"\
+          : \"Navajo\",\n    \"ny\": \"Chichewa\", \"oc\": \"Occitan\", \"oj\": \"Ojibwa\", \"om\": \"Oromo\", \"or\": \"\
+          Oriya\", \"os\": \"Ossetian\",\n    \"pa\": \"Punjabi\", \"pi\": \"Pali\", \"pl\": \"Polish\", \"ps\": \"Pashto\"\
+          , \"pt\": \"Portuguese\", \"qu\": \"Quechua\",\n    \"rm\": \"Romansh\", \"rn\": \"Rundi\", \"ro\": \"Romanian\"\
+          , \"ru\": \"Russian\", \"rw\": \"Kinyarwanda\", \"sa\": \"Sanskrit\",\n    \"sc\": \"Sardinian\", \"sd\": \"Sindhi\"\
+          , \"se\": \"Northern Sami\", \"sg\": \"Sango\", \"si\": \"Sinhala\", \"sk\": \"Slovak\",\n    \"sl\": \"Slovenian\"\
+          , \"sm\": \"Samoan\", \"sn\": \"Shona\", \"so\": \"Somali\", \"sq\": \"Albanian\", \"sr\": \"Serbian\",\n    \"\
+          ss\": \"Swati\", \"st\": \"Southern Sotho\", \"su\": \"Sundanese\", \"sv\": \"Swedish\", \"sw\": \"Swahili\", \"\
+          ta\": \"Tamil\",\n    \"te\": \"Telugu\", \"tg\": \"Tajik\", \"th\": \"Thai\", \"ti\": \"Tigrinya\", \"tk\": \"\
+          Turkmen\", \"tl\": \"Tagalog\",\n    \"tn\": \"Tswana\", \"to\": \"Tonga\", \"tr\": \"Turkish\", \"ts\": \"Tsonga\"\
+          , \"tt\": \"Tatar\", \"tw\": \"Twi\",\n    \"ty\": \"Tahitian\", \"ug\": \"Uyghur\", \"uk\": \"Ukrainian\", \"ur\"\
+          : \"Urdu\", \"uz\": \"Uzbek\", \"ve\": \"Venda\",\n    \"vi\": \"Vietnamese\", \"vo\": \"Volapuk\", \"wa\": \"Walloon\"\
+          , \"wo\": \"Wolof\", \"xh\": \"Xhosa\", \"yi\": \"Yiddish\",\n    \"yo\": \"Yoruba\", \"za\": \"Zhuang\", \"zh\"\
+          : \"Simplified Chinese\", \"zh-tw\": \"Traditional Chinese\", \"zu\": \"Zulu\",\n}\n\n\ndef main(item=None, ref_image_base64=\"\
+          \", ref_mime_type=\"image/jpeg\"):\n    import json\n\n    task = item if isinstance(item, dict) else {}\n    use_ref\
+          \ = bool(task.get(\"use_reference\"))\n    ref_url = str(task.get(\"source\") or \"\").strip() if use_ref else \"\
+          \"\n    lang = str(task.get(\"lang\") or \"\").strip()\n    lang_name = LANG_NAMES.get(lang.lower(), lang)\n   \
+          \ translate_prompt = (\n        f\"Replace all visible text in this image with natural {lang_name}. \"\n       \
+          \ \"Preserve the product, layout, composition, colors, style, font scale and text placement. \"\n        \"Add no\
+          \ extra text. Return only the edited image.\"\n    )\n    prompt = str(task.get(\"prompt\") or \"\")\n    aspect_ratio\
+          \ = str(task.get(\"aspect_ratio\") or \"1:1\")\n    encoded = str(ref_image_base64 or \"\").strip()\n    mime =\
+          \ str(ref_mime_type or \"image/jpeg\").strip() or \"image/jpeg\"\n\n    parts = [{\"text\": prompt}]\n    if use_ref\
+          \ and encoded:\n        parts.append({\"inlineData\": {\"mimeType\": mime, \"data\": encoded}})\n    gemini_contents\
+          \ = [{\"role\": \"user\", \"parts\": parts}]\n    gemini_generation_config = json.dumps(\n        {\n          \
+          \  \"responseModalities\": [\"IMAGE\"],\n            \"imageConfig\": {\n                \"aspectRatio\": aspect_ratio,\n\
+          \                \"imageSize\": \"1K\",\n            },\n        },\n        ensure_ascii=False,\n    )\n    seq\
+          \ = int(task.get(\"seq\") or 0)\n    task_type = str(task.get(\"type\") or \"x\").strip() or \"x\"\n    filename_base\
+          \ = f\"fission_{task_type}_{lang or 'lang'}_{seq}\"\n    return {\n        \"prompt\": prompt,\n        \"ref_url\"\
+          : ref_url,\n        \"aspect_ratio\": aspect_ratio,\n        \"target_w\": int(task.get(\"target_w\") or 800),\n\
+          \        \"target_h\": int(task.get(\"target_h\") or 800),\n        \"translate_after\": str(task.get(\"translate_after\"\
+          ) or \"false\").strip().lower(),\n        \"translate_prompt\": translate_prompt,\n        \"gemini_contents\":\
+          \ gemini_contents,\n        \"gemini_generation_config\": gemini_generation_config,\n        \"filename_base\":\
+          \ filename_base,\n    }\n"
+        code_language: python3
+        desc: 拆包单条裂变任务参数并组装 Nano Banana 2 Lite 请求体（新创意模式不附参考图）。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        outputs:
+          aspect_ratio:
+            children: null
+            type: string
+          prompt:
+            children: null
+            type: string
+          ref_url:
+            children: null
+            type: string
+          target_h:
+            children: null
+            type: number
+          target_w:
+            children: null
+            type: number
+          translate_after:
+            children: null
+            type: string
+          translate_prompt:
+            children: null
+            type: string
+          gemini_contents:
+            children: null
+            type: array[object]
+          gemini_generation_config:
+            children: null
+            type: string
+          filename_base:
+            children: null
+            type: string
+        selected: false
+        title: 拆包裂变任务参数
+        type: code
+        variables:
+        - value_selector:
+          - fission_iteration
+          - item
+          value_type: object
+          variable: item
+        - value_selector:
+          - prepare_nano_reference
+          - image_base64
+          value_type: string
+          variable: ref_image_base64
+        - value_selector:
+          - prepare_nano_reference
+          - mime_type
+          value_type: string
+          variable: ref_mime_type
+      height: 96
+      id: unpack_task
+      parentId: fission_iteration
+      position:
+        x: 184
+        y: 114
+      positionAbsolute:
+        x: 3662
+        y: 114
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 通过阿里云 OSS 插件上传裁切后的最终渠道成品图。
+        isInIteration: true
+        isInLoop: false
+        is_team_authorization: true
+        iteration_id: fission_iteration
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The file to upload
+            ja_JP: The file to upload
+            pt_BR: O arquivo a ser enviado
+            zh_Hans: 要上传的文件
+          input_schema: null
+          label:
+            en_US: File
+            ja_JP: File
+            pt_BR: Arquivo
+            zh_Hans: 文件
+          llm_description: The file to upload
+          max: null
+          min: null
+          multiple: false
+          name: file
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The first-level directory name under the bucket
+            ja_JP: The first-level directory name under the bucket
+            pt_BR: O diretório de primeiro nível sob o bucket
+            zh_Hans: Bucket下的一级目录名称
+          input_schema: null
+          label:
+            en_US: Directory
+            ja_JP: Directory
+            pt_BR: Diretório
+            zh_Hans: 一级目录（例如：test）
+          llm_description: The first-level directory name under the bucket
+          max: null
+          min: null
+          multiple: false
+          name: directory
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded
+              file)
+            ja_JP: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded
+              file)
+            pt_BR: O nome do arquivo a ser usado ao armazenar o arquivo no OSS (opcional, o padrão é o nome original do arquivo
+              carregado)
+            zh_Hans: 在OSS中存储文件时使用的文件名（可选，默认为用户上传的原始文件名）
+          input_schema: null
+          label:
+            en_US: File Name
+            ja_JP: File Name
+            pt_BR: Nome do Arquivo
+            zh_Hans: 文件名
+          llm_description: The filename to use when storing the file in OSS, optional, default is the original filename of
+            the uploaded file
+          max: null
+          min: null
+          multiple: false
+          name: filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: filename
+          form: llm
+          human_description:
+            en_US: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'':
+              use the original filename plus timestamp'
+            ja_JP: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'':
+              use the original filename plus timestamp'
+            pt_BR: 'A forma de compor o nome do arquivo armazenado no OSS. ''filename'': usar o nome original do arquivo;
+              ''filename_timestamp'': usar o nome original do arquivo mais carimbo de data/hora'
+            zh_Hans: 存储在OSS上的文件名组成方式。'filename'：使用原始文件名；'filename_timestamp'：使用原始文件名加上时间戳
+          input_schema: null
+          label:
+            en_US: Filename Mode
+            ja_JP: Filename Mode
+            pt_BR: Modo de Nome do Arquivo
+            zh_Hans: 文件名组成
+          llm_description: The way to compose the filename stored in OSS
+          max: null
+          min: null
+          multiple: false
+          name: filename_mode
+          options:
+          - icon: ''
+            label:
+              en_US: Filename
+              ja_JP: Filename
+              pt_BR: Nome do Arquivo
+              zh_Hans: 纯文件名
+            value: filename
+          - icon: ''
+            label:
+              en_US: Filename + Timestamp
+              ja_JP: Filename + Timestamp
+              pt_BR: Nome do Arquivo + Carimbo de Data/Hora
+              zh_Hans: 文件名+时间戳数字
+            value: filename_timestamp
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: no_subdirectory
+          form: llm
+          human_description:
+            en_US: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory;
+              ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined
+              date directory (yyyymmdd)'
+            ja_JP: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory;
+              ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined
+              date directory (yyyymmdd)'
+            pt_BR: 'Modo de estrutura de diretório para armazenar arquivos. ''no_subdirectory'': armazenar diretamente no
+              diretório especificado; ''yyyy_mm_dd_hierarchy'': armazenar em hierarquia de data (ano/mês/dia); ''yyyy_mm_dd_combined'':
+              armazenar em diretório de data combinada (yyyymmdd)'
+            zh_Hans: 存储文件的目录结构模式。'no_subdirectory'：直接存储在指定目录；'yyyy_mm_dd_hierarchy'：按日期层级存储（年/月/日）；'yyyy_mm_dd_combined'：按合并日期目录存储（年月日）
+          input_schema: null
+          label:
+            en_US: Parent Directory Mode
+            ja_JP: Parent Directory Mode
+            pt_BR: Modo de Diretório Pai
+            zh_Hans: 文件上级目录结构
+          llm_description: Directory structure mode for storing files
+          max: null
+          min: null
+          multiple: false
+          name: directory_mode
+          options:
+          - icon: ''
+            label:
+              en_US: No Subdirectory
+              ja_JP: No Subdirectory
+              pt_BR: Sem Subdiretório
+              zh_Hans: 无子目录
+            value: no_subdirectory
+          - icon: ''
+            label:
+              en_US: Year/Month/Day Hierarchy
+              ja_JP: Year/Month/Day Hierarchy
+              pt_BR: Hierarquia Ano/Mês/Dia
+              zh_Hans: 年月日层级子目录
+            value: yyyy_mm_dd_hierarchy
+          - icon: ''
+            label:
+              en_US: Combined Date Directory
+              ja_JP: Combined Date Directory
+              pt_BR: Diretório de Data Combinada
+              zh_Hans: 年月日一体子目录
+            value: yyyy_mm_dd_combined
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Whether to sign the URL (public access) (optional, no signature by default)
+            ja_JP: Whether to sign the URL (public access) (optional, no signature by default)
+            pt_BR: Se deve assinar a URL (acesso público) (opcional, sem assinatura por padrão)
+            zh_Hans: 是否对URL进行签名（公开访问）（可选，默认为不签名）
+          input_schema: null
+          label:
+            en_US: signed
+            ja_JP: signed
+            pt_BR: assinatura
+            zh_Hans: 签名
+          llm_description: Whether to sign the URL, if sign then the file can be public access (optional, no signature by
+            default)
+          max: null
+          min: null
+          multiple: false
+          name: signed
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            ja_JP: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            pt_BR: Período de validade da assinatura, unidade de segundos (opcional, o padrão é 3600 segundos)
+            zh_Hans: 签名有效期，单位秒（可选，默认为3600秒）
+          input_schema: null
+          label:
+            en_US: 'sign expired(private - non-public access - complete account permission control: only effective when these
+              three conditions are met, unit is second)'
+            ja_JP: 'sign expired(private - non-public access - complete account permission control: only effective when these
+              three conditions are met, unit is second)'
+            pt_BR: Validade da assinatura
+            zh_Hans: 签名有效期(私有-非公共访问-完全账号权限控制：满足这三个条件设置才有效，单位秒)
+          llm_description: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+          max: null
+          min: null
+          multiple: false
+          name: sign_expired
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        params:
+          directory: ''
+          directory_mode: ''
+          file: ''
+          filename: ''
+          filename_mode: ''
+          sign_expired: ''
+          signed: ''
+        plugin_id: sawyer-shi/aliyun_oss
+        plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=78e26e672247e140affa3a3cecde8908b721f8da33aac703bda47a176234c955.png
+        provider_icon_dark: null
+        provider_id: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_name: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_show_name: 阿里云OSS云存储
+        provider_type: builtin
+        selected: false
+        title: 上传最终成品到OSS
+        tool_configurations: {}
+        tool_description: 上传本地文件到阿里云OSS并返回文件URL
+        tool_label: 上传文件到OSS
+        tool_name: upload_file
+        tool_node_version: '2'
+        tool_parameters:
+          directory:
+            type: mixed
+            value: uploads/images
+          directory_mode:
+            type: constant
+            value: yyyy_mm_dd_combined
+          file:
+            type: variable
+            value:
+            - first_cropped_file
+            - first_record
+          filename:
+            type: mixed
+            value: null
+          filename_mode:
+            type: constant
+            value: filename
+          sign_expired:
+            type: constant
+            value: 3600
+          signed:
+            type: constant
+            value: false
+        type: tool
+      height: 96
+      id: upload_final_oss
+      parentId: fission_iteration
+      position:
+        x: 4108
+        y: 282.4
+      positionAbsolute:
+        x: 7586
+        y: 282.4
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 通过阿里云 OSS 插件将上传的源图转为公网 URL，供通用生图工具引用。
+        isInIteration: false
+        isInLoop: false
+        is_team_authorization: true
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The file to upload
+            ja_JP: The file to upload
+            pt_BR: O arquivo a ser enviado
+            zh_Hans: 要上传的文件
+          input_schema: null
+          label:
+            en_US: File
+            ja_JP: File
+            pt_BR: Arquivo
+            zh_Hans: 文件
+          llm_description: The file to upload
+          max: null
+          min: null
+          multiple: false
+          name: file
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The first-level directory name under the bucket
+            ja_JP: The first-level directory name under the bucket
+            pt_BR: O diretório de primeiro nível sob o bucket
+            zh_Hans: Bucket下的一级目录名称
+          input_schema: null
+          label:
+            en_US: Directory
+            ja_JP: Directory
+            pt_BR: Diretório
+            zh_Hans: 一级目录（例如：test）
+          llm_description: The first-level directory name under the bucket
+          max: null
+          min: null
+          multiple: false
+          name: directory
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded
+              file)
+            ja_JP: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded
+              file)
+            pt_BR: O nome do arquivo a ser usado ao armazenar o arquivo no OSS (opcional, o padrão é o nome original do arquivo
+              carregado)
+            zh_Hans: 在OSS中存储文件时使用的文件名（可选，默认为用户上传的原始文件名）
+          input_schema: null
+          label:
+            en_US: File Name
+            ja_JP: File Name
+            pt_BR: Nome do Arquivo
+            zh_Hans: 文件名
+          llm_description: The filename to use when storing the file in OSS, optional, default is the original filename of
+            the uploaded file
+          max: null
+          min: null
+          multiple: false
+          name: filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: filename
+          form: llm
+          human_description:
+            en_US: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'':
+              use the original filename plus timestamp'
+            ja_JP: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'':
+              use the original filename plus timestamp'
+            pt_BR: 'A forma de compor o nome do arquivo armazenado no OSS. ''filename'': usar o nome original do arquivo;
+              ''filename_timestamp'': usar o nome original do arquivo mais carimbo de data/hora'
+            zh_Hans: 存储在OSS上的文件名组成方式。'filename'：使用原始文件名；'filename_timestamp'：使用原始文件名加上时间戳
+          input_schema: null
+          label:
+            en_US: Filename Mode
+            ja_JP: Filename Mode
+            pt_BR: Modo de Nome do Arquivo
+            zh_Hans: 文件名组成
+          llm_description: The way to compose the filename stored in OSS
+          max: null
+          min: null
+          multiple: false
+          name: filename_mode
+          options:
+          - icon: ''
+            label:
+              en_US: Filename
+              ja_JP: Filename
+              pt_BR: Nome do Arquivo
+              zh_Hans: 纯文件名
+            value: filename
+          - icon: ''
+            label:
+              en_US: Filename + Timestamp
+              ja_JP: Filename + Timestamp
+              pt_BR: Nome do Arquivo + Carimbo de Data/Hora
+              zh_Hans: 文件名+时间戳数字
+            value: filename_timestamp
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: no_subdirectory
+          form: llm
+          human_description:
+            en_US: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory;
+              ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined
+              date directory (yyyymmdd)'
+            ja_JP: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory;
+              ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined
+              date directory (yyyymmdd)'
+            pt_BR: 'Modo de estrutura de diretório para armazenar arquivos. ''no_subdirectory'': armazenar diretamente no
+              diretório especificado; ''yyyy_mm_dd_hierarchy'': armazenar em hierarquia de data (ano/mês/dia); ''yyyy_mm_dd_combined'':
+              armazenar em diretório de data combinada (yyyymmdd)'
+            zh_Hans: 存储文件的目录结构模式。'no_subdirectory'：直接存储在指定目录；'yyyy_mm_dd_hierarchy'：按日期层级存储（年/月/日）；'yyyy_mm_dd_combined'：按合并日期目录存储（年月日）
+          input_schema: null
+          label:
+            en_US: Parent Directory Mode
+            ja_JP: Parent Directory Mode
+            pt_BR: Modo de Diretório Pai
+            zh_Hans: 文件上级目录结构
+          llm_description: Directory structure mode for storing files
+          max: null
+          min: null
+          multiple: false
+          name: directory_mode
+          options:
+          - icon: ''
+            label:
+              en_US: No Subdirectory
+              ja_JP: No Subdirectory
+              pt_BR: Sem Subdiretório
+              zh_Hans: 无子目录
+            value: no_subdirectory
+          - icon: ''
+            label:
+              en_US: Year/Month/Day Hierarchy
+              ja_JP: Year/Month/Day Hierarchy
+              pt_BR: Hierarquia Ano/Mês/Dia
+              zh_Hans: 年月日层级子目录
+            value: yyyy_mm_dd_hierarchy
+          - icon: ''
+            label:
+              en_US: Combined Date Directory
+              ja_JP: Combined Date Directory
+              pt_BR: Diretório de Data Combinada
+              zh_Hans: 年月日一体子目录
+            value: yyyy_mm_dd_combined
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Whether to sign the URL (public access) (optional, no signature by default)
+            ja_JP: Whether to sign the URL (public access) (optional, no signature by default)
+            pt_BR: Se deve assinar a URL (acesso público) (opcional, sem assinatura por padrão)
+            zh_Hans: 是否对URL进行签名（公开访问）（可选，默认为不签名）
+          input_schema: null
+          label:
+            en_US: signed
+            ja_JP: signed
+            pt_BR: assinatura
+            zh_Hans: 签名
+          llm_description: Whether to sign the URL, if sign then the file can be public access (optional, no signature by
+            default)
+          max: null
+          min: null
+          multiple: false
+          name: signed
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            ja_JP: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            pt_BR: Período de validade da assinatura, unidade de segundos (opcional, o padrão é 3600 segundos)
+            zh_Hans: 签名有效期，单位秒（可选，默认为3600秒）
+          input_schema: null
+          label:
+            en_US: 'sign expired(private - non-public access - complete account permission control: only effective when these
+              three conditions are met, unit is second)'
+            ja_JP: 'sign expired(private - non-public access - complete account permission control: only effective when these
+              three conditions are met, unit is second)'
+            pt_BR: Validade da assinatura
+            zh_Hans: 签名有效期(私有-非公共访问-完全账号权限控制：满足这三个条件设置才有效，单位秒)
+          llm_description: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+          max: null
+          min: null
+          multiple: false
+          name: sign_expired
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        params:
+          directory: ''
+          directory_mode: ''
+          file: ''
+          filename: ''
+          filename_mode: ''
+          sign_expired: ''
+          signed: ''
+        plugin_id: sawyer-shi/aliyun_oss
+        plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=78e26e672247e140affa3a3cecde8908b721f8da33aac703bda47a176234c955.png
+        provider_icon_dark: null
+        provider_id: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_name: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_show_name: 阿里云OSS云存储
+        provider_type: builtin
+        selected: false
+        title: 上传源图到OSS
+        tool_configurations: {}
+        tool_description: 上传本地文件到阿里云OSS并返回文件URL
+        tool_label: 上传文件到OSS
+        tool_name: upload_file
+        tool_node_version: '2'
+        tool_parameters:
+          directory:
+            type: constant
+            value: quiz/upload
+          directory_mode:
+            type: constant
+            value: no_subdirectory
+          file:
+            type: variable
+            value:
+            - '100001'
+            - image
+          filename:
+            type: mixed
+            value: null
+          filename_mode:
+            type: constant
+            value: filename_timestamp
+          sign_expired:
+            type: constant
+            value: 3600
+          signed:
+            type: constant
+            value: false
+        type: tool
+      height: 96
+      id: upload_source_oss
+      position:
+        x: 342
+        y: 365.3666666666667
+      positionAbsolute:
+        x: 342
+        y: 365.3666666666667
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import base64\nimport io\nimport ssl\nimport urllib.parse\nimport urllib.request\n\n\nMAX_BASE64_CHARS = 280000\n\
+          \n\ndef _download(url):\n    request = urllib.request.Request(\n        url,\n        headers={\n            \"\
+          User-Agent\": (\n                \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) \"\n                \"AppleWebKit/537.36\
+          \ Chrome/140.0.0.0 Safari/537.36\"\n            ),\n            \"Accept\": \"image/avif,image/webp,image/apng,image/*,*/*;q=0.8\"\
+          ,\n        },\n    )\n    with urllib.request.urlopen(\n        request,\n        context=ssl._create_unverified_context(),\n\
+          \        timeout=60,\n    ) as response:\n        return response.read(), str(response.headers.get(\"Content-Type\"\
+          ) or \"\")\n\n\ndef _mime(data, header):\n    if data.startswith(b\"\\x89PNG\\r\\n\\x1a\\n\"):\n        return \"\
+          image/png\"\n    if data.startswith(b\"\\xff\\xd8\\xff\"):\n        return \"image/jpeg\"\n    if data[:4] == b\"\
+          RIFF\" and data[8:12] == b\"WEBP\":\n        return \"image/webp\"\n    detected = header.split(\";\", 1)[0].strip().lower()\n\
+          \    return detected if detected.startswith(\"image/\") else \"image/jpeg\"\n\n\ndef _compress(raw_bytes, source_url,\
+          \ mime_type):\n    raw_b64 = base64.b64encode(raw_bytes).decode(\"ascii\")\n    if len(raw_b64) <= MAX_BASE64_CHARS\
+          \ and mime_type in {\"image/jpeg\", \"image/png\", \"image/webp\"}:\n        return raw_b64, mime_type\n\n    try:\n\
+          \        from PIL import Image, ImageOps\n\n        image = Image.open(io.BytesIO(raw_bytes))\n        if getattr(image,\
+          \ \"is_animated\", False):\n            image.seek(0)\n        try:\n            image = ImageOps.exif_transpose(image)\n\
+          \        except Exception:\n            pass\n        if image.mode in {\"RGBA\", \"LA\", \"PA\"} or (image.mode\
+          \ == \"P\" and \"transparency\" in image.info):\n            rgba = image.convert(\"RGBA\")\n            background\
+          \ = Image.new(\"RGB\", rgba.size, (255, 255, 255))\n            background.paste(rgba, mask=rgba.split()[-1])\n\
+          \            image = background\n        else:\n            image = image.convert(\"RGB\")\n\n        original_width,\
+          \ original_height = image.size\n        for max_edge in (1280, 1024, 896, 768, 640, 512):\n            current =\
+          \ image\n            if max(original_width, original_height) > max_edge:\n                scale = max_edge / float(max(original_width,\
+          \ original_height))\n                current = image.resize(\n                    (max(1, int(round(original_width\
+          \ * scale))), max(1, int(round(original_height * scale)))),\n                    Image.LANCZOS,\n              \
+          \  )\n            for quality in (85, 78, 70, 62, 55):\n                buffer = io.BytesIO()\n                current.save(buffer,\
+          \ format=\"JPEG\", quality=quality, optimize=True)\n                encoded = base64.b64encode(buffer.getvalue()).decode(\"\
+          ascii\")\n                if len(encoded) <= MAX_BASE64_CHARS:\n                    return encoded, \"image/jpeg\"\
+          \n    except Exception:\n        pass\n\n    if source_url.startswith((\"http://\", \"https://\")):\n        separator\
+          \ = \"&\" if \"?\" in source_url else \"?\"\n        for max_edge, quality in ((1024, 80), (800, 72), (640, 65),\
+          \ (512, 60)):\n            candidate = (\n                f\"{source_url}{separator}x-oss-process=\"\n         \
+          \       f\"image/resize,l_{max_edge},limit_1/format,jpg/quality,q_{quality}\"\n            )\n            try:\n\
+          \                data, header = _download(candidate)\n                encoded = base64.b64encode(data).decode(\"\
+          ascii\")\n                if len(encoded) <= MAX_BASE64_CHARS:\n                    return encoded, _mime(data,\
+          \ header)\n            except Exception:\n                pass\n\n        quoted = urllib.parse.quote(source_url,\
+          \ safe=\"\")\n        for max_edge, quality in ((1024, 80), (800, 72), (640, 65), (512, 60)):\n            candidate\
+          \ = (\n                f\"https://wsrv.nl/?url={quoted}\"\n                f\"&w={max_edge}&h={max_edge}&fit=inside&output=jpg&q={quality}\"\
+          \n            )\n            try:\n                data, header = _download(candidate)\n                encoded\
+          \ = base64.b64encode(data).decode(\"ascii\")\n                if len(encoded) <= MAX_BASE64_CHARS:\n           \
+          \         return encoded, _mime(data, header)\n            except Exception:\n                pass\n\n    raise\
+          \ RuntimeError(\"Reference image exceeds the Nano input limit after compression\")\n\n\ndef main(image_url=\"\"\
+          , fission_type=\"\"):\n    if str(fission_type or \"\").strip() == \"3\":\n        return {\n            \"image_base64\"\
+          : \"\",\n            \"mime_type\": \"image/jpeg\",\n        }\n    source_url = str(image_url or \"\").strip()\n\
+          \    if not source_url.startswith((\"http://\", \"https://\")):\n        return {\n            \"image_base64\"\
+          : \"\",\n            \"mime_type\": \"image/jpeg\",\n        }\n    raw_bytes, header = _download(source_url)\n\
+          \    mime_type = _mime(raw_bytes, header)\n    image_base64, final_mime = _compress(raw_bytes, source_url, mime_type)\n\
+          \    return {\n        \"image_base64\": image_base64,\n        \"mime_type\": final_mime,\n    }\n"
+        code_language: python3
+        desc: 下载并按 Nano Banana 2 Lite 输入上限压缩参考图（新创意模式跳过下载），供并行迭代复用。
+        outputs:
+          image_base64:
+            children: null
+            type: string
+          mime_type:
+            children: null
+            type: string
+        selected: false
+        title: 准备 Nano Banana 2 Lite 参考图
+        type: code
+        variables:
+        - value_selector:
+          - '100010'
+          - image_url
+          value_type: string
+          variable: image_url
+        - value_selector:
+          - '100010'
+          - type
+          value_type: string
+          variable: fission_type
+      height: 96
+      id: prepare_nano_reference
+      position:
+        x: 3138
+        y: 170
+      positionAbsolute:
+        x: 3138
+        y: 170
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        selected: false
+        title: 兜底生图 Base64 转图片文件
+        type: tool
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG
+              ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            ja_JP: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG
+              ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            pt_BR: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG
+              ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            zh_Hans: Base64 编码的图片字符串，默认转为PNG格式，支持PNG格式（data:image/png;base64开头）及JPG格式（data:image/jpeg;base64开头）, 支持使用分隔符分割多个文件
+          input_schema: null
+          label:
+            en_US: Base64 encoded Text
+            ja_JP: Base64 encoded Text
+            pt_BR: Base64 encoded Text
+            zh_Hans: 已 Base64 编码的图片字符串
+          llm_description: A tool for decoding Base64-encoded text to image file
+          max: null
+          min: null
+          multiple: false
+          name: encoded_text
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Optional output filename(s), one per line.
+            ja_JP: Optional output filename(s), one per line.
+            pt_BR: Optional output filename(s), one per line.
+            zh_Hans: 每行一个，非必填。
+          input_schema: null
+          label:
+            en_US: Filename of the output file
+            ja_JP: Filename of the output file
+            pt_BR: Filename of the output file
+            zh_Hans: 输出文件名
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: output_filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: '
+
+
+            '
+          form: llm
+          human_description:
+            en_US: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple
+              files sequentially
+            ja_JP: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple
+              files sequentially
+            pt_BR: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple
+              files sequentially
+            zh_Hans: 支持多段Base64编码文本，按分隔符拆分后依次解码为多个文件
+          input_schema: null
+          label:
+            en_US: Delimiter
+            ja_JP: Delimiter
+            pt_BR: Delimiter
+            zh_Hans: 分隔符
+          llm_description: A tool for decoding Base64-encoded text to file file
+          max: null
+          min: null
+          multiple: false
+          name: splitter_str
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        params:
+          encoded_text: ''
+          output_filename: ''
+          splitter_str: ''
+        plugin_id: bowenliang123/base64_codec
+        plugin_unique_identifier: bowenliang123/base64_codec:1.1.0@a55b4d8f09cbd85d2dd36631978f7fb0467170fa60eb6615ce58f850e0d35022
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=cebbda2083c25c484bb939ab05f656c605dfabd2f0ca9c42f767737052b4977a.png
+        provider_id: bowenliang123/base64_codec/base64_codec
+        provider_name: bowenliang123/base64_codec/base64_codec
+        provider_show_name: Base64 编码解码
+        provider_type: builtin
+        tool_configurations: {}
+        tool_description: 将 Base64 编码文本转为 图片文件
+        tool_label: Base64 ⮕ 图片文件
+        tool_name: base64_image_decoder
+        tool_node_version: '2'
+        tool_parameters:
+          encoded_text:
+            type: mixed
+            value: '{{#parse_gen_2.part_1#}}{{#parse_gen_2.part_2#}}{{#parse_gen_2.part_3#}}{{#parse_gen_2.part_4#}}{{#parse_gen_2.part_5#}}{{#parse_gen_2.part_6#}}{{#parse_gen_2.part_7#}}{{#parse_gen_2.part_8#}}{{#parse_gen_2.part_9#}}{{#parse_gen_2.part_10#}}'
+          output_filename:
+            type: mixed
+            value: '{{#parse_gen_2.suggested_filename#}}'
+          splitter_str:
+            type: constant
+            value: '
+
+
+              '
+        desc: 将兜底生图分片 Base64 还原为 Dify 图片文件。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+      height: 96
+      id: decode_gen_2
+      parentId: fission_iteration
+      position:
+        x: 2156
+        y: 120
+      positionAbsolute:
+        x: 5634
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        selected: false
+        title: 初次生图 Base64 转图片文件
+        type: tool
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG
+              ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            ja_JP: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG
+              ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            pt_BR: Base64 encoded image string, default convert to PNG, support PNG ("data:image/png;base64" prefix) and JPG
+              ("data:image/jpeg;base64" prefix), multiple output files are supported when using the delimiter
+            zh_Hans: Base64 编码的图片字符串，默认转为PNG格式，支持PNG格式（data:image/png;base64开头）及JPG格式（data:image/jpeg;base64开头）, 支持使用分隔符分割多个文件
+          input_schema: null
+          label:
+            en_US: Base64 encoded Text
+            ja_JP: Base64 encoded Text
+            pt_BR: Base64 encoded Text
+            zh_Hans: 已 Base64 编码的图片字符串
+          llm_description: A tool for decoding Base64-encoded text to image file
+          max: null
+          min: null
+          multiple: false
+          name: encoded_text
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Optional output filename(s), one per line.
+            ja_JP: Optional output filename(s), one per line.
+            pt_BR: Optional output filename(s), one per line.
+            zh_Hans: 每行一个，非必填。
+          input_schema: null
+          label:
+            en_US: Filename of the output file
+            ja_JP: Filename of the output file
+            pt_BR: Filename of the output file
+            zh_Hans: 输出文件名
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: output_filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: '
+
+
+            '
+          form: llm
+          human_description:
+            en_US: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple
+              files sequentially
+            ja_JP: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple
+              files sequentially
+            pt_BR: Support multiple segments of Base64 encoded text, split by the delimiter and decode them into multiple
+              files sequentially
+            zh_Hans: 支持多段Base64编码文本，按分隔符拆分后依次解码为多个文件
+          input_schema: null
+          label:
+            en_US: Delimiter
+            ja_JP: Delimiter
+            pt_BR: Delimiter
+            zh_Hans: 分隔符
+          llm_description: A tool for decoding Base64-encoded text to file file
+          max: null
+          min: null
+          multiple: false
+          name: splitter_str
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        params:
+          encoded_text: ''
+          output_filename: ''
+          splitter_str: ''
+        plugin_id: bowenliang123/base64_codec
+        plugin_unique_identifier: bowenliang123/base64_codec:1.1.0@a55b4d8f09cbd85d2dd36631978f7fb0467170fa60eb6615ce58f850e0d35022
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=cebbda2083c25c484bb939ab05f656c605dfabd2f0ca9c42f767737052b4977a.png
+        provider_id: bowenliang123/base64_codec/base64_codec
+        provider_name: bowenliang123/base64_codec/base64_codec
+        provider_show_name: Base64 编码解码
+        provider_type: builtin
+        tool_configurations: {}
+        tool_description: 将 Base64 编码文本转为 图片文件
+        tool_label: Base64 ⮕ 图片文件
+        tool_name: base64_image_decoder
+        tool_node_version: '2'
+        tool_parameters:
+          encoded_text:
+            type: mixed
+            value: '{{#parse_gen_1.part_1#}}{{#parse_gen_1.part_2#}}{{#parse_gen_1.part_3#}}{{#parse_gen_1.part_4#}}{{#parse_gen_1.part_5#}}{{#parse_gen_1.part_6#}}{{#parse_gen_1.part_7#}}{{#parse_gen_1.part_8#}}{{#parse_gen_1.part_9#}}{{#parse_gen_1.part_10#}}'
+          output_filename:
+            type: mixed
+            value: '{{#parse_gen_1.suggested_filename#}}'
+          splitter_str:
+            type: constant
+            value: '
+
+
+              '
+        desc: 将初次生图分片 Base64 还原为 Dify 图片文件。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+      height: 96
+      id: decode_gen_1
+      parentId: fission_iteration
+      position:
+        x: 2156
+        y: 290
+      positionAbsolute:
+        x: 5634
+        y: 290
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 汇聚兜底生图与初次生图还原后的图片文件列表。
+        isInIteration: true
+        isInLoop: false
+        iteration_id: fission_iteration
+        output_type: array[file]
+        selected: false
+        title: 合并待裁切图片文件
+        type: variable-aggregator
+        variables:
+        - - decode_gen_2
+          - files
+        - - decode_gen_1
+          - files
+      height: 162
+      id: merge_gen_files
+      parentId: fission_iteration
+      position:
+        x: 2650
+        y: 195
+      positionAbsolute:
+        x: 6128
+        y: 195
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    viewport:
+      x: -2631.9257522566927
+      y: 140.9822438589648
+      zoom: 0.7000000000000003
+  rag_pipeline_variables: []

@@ -1,0 +1,1829 @@
+app:
+  description: 图片生产 · A/B/C 模式与多语种（接入 Universal Image Generator 工作流工具 + 阿里云 OSS 与裁切插件）
+  icon: 🖼️
+  icon_background: '#E7F5EF'
+  icon_type: emoji
+  mode: workflow
+  name: abc_image
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: sawyer-shi/image_toolbox:0.0.1@06f0eec5ff2856570f35fa160014284c5b9cd7c4ebbfe3f6d8ae6dbade9023de
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions: []
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 1
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: code
+      id: 1811000000001-source-1811000000002-target
+      selected: false
+      source: '1811000000001'
+      sourceHandle: source
+      target: '1811000000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: 1811000000002-source-1811000000003-target
+      selected: false
+      source: '1811000000002'
+      sourceHandle: source
+      target: '1811000000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: 1811000000003-A-1811000000004-target
+      selected: false
+      source: '1811000000003'
+      sourceHandle: A
+      target: '1811000000004'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: 1811000000003-B-1811000000005-target
+      selected: false
+      source: '1811000000003'
+      sourceHandle: B
+      target: '1811000000005'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: 1811000000003-C-1811000000006-target
+      selected: false
+      source: '1811000000003'
+      sourceHandle: C
+      target: '1811000000006'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: 1811000000004-source-1811000000007-target
+      selected: false
+      source: '1811000000004'
+      sourceHandle: source
+      target: '1811000000007'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: 1811000000005-source-1811000000007-target
+      selected: false
+      source: '1811000000005'
+      sourceHandle: source
+      target: '1811000000007'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: variable-aggregator
+      id: 1811000000006-source-1811000000007-target
+      selected: false
+      source: '1811000000006'
+      sourceHandle: source
+      target: '1811000000007'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: variable-aggregator
+        targetType: code
+      id: 1811000000007-source-1811000000014-target
+      selected: false
+      source: '1811000000007'
+      sourceHandle: source
+      target: '1811000000014'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: iteration
+      id: 1811000000014-source-1811000000008-target
+      selected: false
+      source: '1811000000014'
+      sourceHandle: source
+      target: '1811000000008'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: iteration
+        targetType: code
+      id: 1811000000008-source-1811000000012-target
+      selected: false
+      source: '1811000000008'
+      sourceHandle: source
+      target: '1811000000012'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: end
+      id: 1811000000012-source-1811000000013-target
+      selected: false
+      source: '1811000000012'
+      sourceHandle: source
+      target: '1811000000013'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+        sourceType: iteration-start
+        targetType: code
+      id: 1811000000008start-source-unpack_job-target
+      selected: false
+      source: 1811000000008start
+      sourceHandle: source
+      target: unpack_job
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+        sourceType: code
+        targetType: tool
+      id: unpack_job-source-generate_image-target
+      selected: false
+      source: unpack_job
+      sourceHandle: source
+      target: generate_image
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+        sourceType: tool
+        targetType: code
+      id: generate_image-source-parse_gen_result-target
+      selected: false
+      source: generate_image
+      sourceHandle: source
+      target: parse_gen_result
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+        sourceType: code
+        targetType: tool
+      id: parse_gen_result-source-download_generated-target
+      selected: false
+      source: parse_gen_result
+      sourceHandle: source
+      target: download_generated
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+        sourceType: tool
+        targetType: list-operator
+      id: download_generated-source-first_generated_file-target
+      selected: false
+      source: download_generated
+      sourceHandle: source
+      target: first_generated_file
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+        sourceType: list-operator
+        targetType: tool
+      id: first_generated_file-source-crop_to_target-target
+      selected: false
+      source: first_generated_file
+      sourceHandle: source
+      target: crop_to_target
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+        sourceType: tool
+        targetType: list-operator
+      id: crop_to_target-source-first_cropped_file-target
+      selected: false
+      source: crop_to_target
+      sourceHandle: source
+      target: first_cropped_file
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+        sourceType: list-operator
+        targetType: tool
+      id: first_cropped_file-source-upload_final_oss-target
+      selected: false
+      source: first_cropped_file
+      sourceHandle: source
+      target: upload_final_oss
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+        sourceType: tool
+        targetType: code
+      id: upload_final_oss-source-1811000000011-target
+      selected: false
+      source: upload_final_oss
+      sourceHandle: source
+      target: '1811000000011'
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    nodes:
+    - data:
+        title: 开始
+        type: start
+        variables:
+        - label: Skill ID
+          variable: skill_id
+          type: text-input
+          required: true
+          default: quiz_memory_garden_frame
+          max_length: 128
+        - label: 生产模式
+          variable: mode
+          type: text-input
+          required: true
+          default: C
+          max_length: 1
+          placeholder: A / B / C
+        - label: 题目ID
+          variable: topic_id
+          type: text-input
+          required: true
+          max_length: 128
+        - label: 变化策略
+          variable: variation_strategy
+          type: text-input
+          required: true
+          default: mixed
+          max_length: 32
+          placeholder: copy_replace / style_scene / layout_composition / mixed
+        - label: 图片Prompt
+          variable: image_prompt
+          type: paragraph
+          required: true
+          max_length: 20000
+        - label: 参考图URL
+          variable: image_url
+          type: text-input
+          required: false
+          max_length: 2000
+        - label: 渠道
+          variable: channel
+          type: text-input
+          required: true
+          max_length: 32
+          placeholder: FB / TT / ADW
+        - label: 尺寸比例
+          variable: size
+          type: text-input
+          required: true
+          default: '1:1'
+          max_length: 16
+          placeholder: 1:1 / 9:16 / 4:5
+        - label: 目标语种
+          variable: language
+          type: text-input
+          required: true
+          default: EN
+          max_length: 32
+          placeholder: EN / DE / FR
+        - label: 生成数量
+          variable: generation_count
+          type: number
+          required: true
+          default: 10
+      height: 470
+      id: '1811000000001'
+      position:
+        x: 40
+        y: 300
+      positionAbsolute:
+        x: 40
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 260
+      zIndex: 0
+    - data:
+        title: 校验生产参数
+        type: code
+        code_language: python3
+        code: "import datetime\nimport uuid\n\n\nALLOWED_MODES = {\"A\", \"B\", \"C\"}\nALLOWED_SIZES = {\n    \"1:1\", \"3:2\", \"2:3\", \"3:4\", \"4:3\",\n    \"4:5\", \"5:4\", \"9:16\", \"16:9\", \"21:9\"\n}\nALLOWED_VARIATIONS = {\n    \"copy_replace\", \"style_scene\", \"layout_composition\", \"mixed\"\n}\n\n\ndef main(\n    mode_source: str,\n    image_prompt_source: str,\n    image_url_source: str,\n    channel_source: str,\n    size_source: str,\n    language_source: str,\n    variation_strategy_source: str,\n    generation_count_source\n) -> dict:\n    mode = str(mode_source or \"\").strip().upper()\n    image_prompt = str(image_prompt_source or \"\").strip()\n    image_url = str(image_url_source or \"\").strip()\n    channel = str(channel_source or \"\").strip().upper()\n    size = str(size_source or \"\").strip()\n    language = str(language_source or \"\").strip().lower()\n    variation_strategy = str(variation_strategy_source or \"\").strip().lower()\n    generation_count =\
+          \ int(generation_count_source or 0)\n\n    if mode not in ALLOWED_MODES:\n        raise ValueError(\"mode must be A, B or C\")\n    if not image_prompt:\n        raise ValueError(\"image_prompt is required\")\n    if mode in {\"A\", \"B\"} and not image_url:\n        raise ValueError(\"image_url is required in mode A/B\")\n    if not channel:\n        raise ValueError(\"channel is required\")\n    if size not in ALLOWED_SIZES:\n        raise ValueError(f\"Unsupported size: {size}\")\n    if generation_count not in {10, 15, 20}:\n        raise ValueError(\"generation_count must be 10, 15 or 20\")\n    if variation_strategy not in ALLOWED_VARIATIONS:\n        raise ValueError(f\"Unsupported variation_strategy: {variation_strategy}\")\n\n    timestamp = datetime.datetime.now(datetime.timezone.utc).strftime(\"%Y%m%d%H%M%S\")\n    run_id = f\"img_{timestamp}_{uuid.uuid4().hex[:8]}\"\n    generation_jobs = [\n        {\"idx\": idx, \"total\": generation_count, \"language\": language}\n\
+          \        for idx in range(1, generation_count + 1)\n    ]\n    return {\n        \"validated_mode\": mode,\n        \"validated_image_prompt\": image_prompt,\n        \"validated_image_url\": image_url if mode in {\"A\", \"B\"} else \"\",\n        \"validated_channel\": channel,\n        \"validated_size\": size,\n        \"validated_language\": language,\n        \"validated_variation_strategy\": variation_strategy,\n        \"validated_run_id\": run_id,\n        \"validated_generation_jobs\": generation_jobs,\n        \"expected_generation_count\": generation_count\n    }"
+        variables:
+        - value_selector:
+          - '1811000000001'
+          - mode
+          variable: mode_source
+        - value_selector:
+          - '1811000000001'
+          - image_prompt
+          variable: image_prompt_source
+        - value_selector:
+          - '1811000000001'
+          - image_url
+          variable: image_url_source
+        - value_selector:
+          - '1811000000001'
+          - channel
+          variable: channel_source
+        - value_selector:
+          - '1811000000001'
+          - size
+          variable: size_source
+        - value_selector:
+          - '1811000000001'
+          - language
+          variable: language_source
+        - value_selector:
+          - '1811000000001'
+          - variation_strategy
+          variable: variation_strategy_source
+        - value_selector:
+          - '1811000000001'
+          - generation_count
+          variable: generation_count_source
+        outputs:
+          validated_mode:
+            type: string
+          validated_image_prompt:
+            type: string
+          validated_image_url:
+            type: string
+          validated_channel:
+            type: string
+          validated_size:
+            type: string
+          validated_language:
+            type: string
+          validated_variation_strategy:
+            type: string
+          validated_run_id:
+            type: string
+          validated_generation_jobs:
+            type: array[object]
+          expected_generation_count:
+            type: number
+      height: 560
+      id: '1811000000002'
+      position:
+        x: 340
+        y: 300
+      positionAbsolute:
+        x: 340
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 260
+      zIndex: 0
+    - data:
+        title: 模式分支
+        type: if-else
+        cases:
+        - id: A
+          case_id: A
+          logical_operator: and
+          conditions:
+          - id: cond-A
+            variable_selector:
+            - '1811000000002'
+            - validated_mode
+            comparison_operator: is
+            value: A
+            varType: string
+        - id: B
+          case_id: B
+          logical_operator: and
+          conditions:
+          - id: cond-B
+            variable_selector:
+            - '1811000000002'
+            - validated_mode
+            comparison_operator: is
+            value: B
+            varType: string
+        - id: C
+          case_id: C
+          logical_operator: and
+          conditions:
+          - id: cond-C
+            variable_selector:
+            - '1811000000002'
+            - validated_mode
+            comparison_operator: is
+            value: C
+            varType: string
+      height: 190
+      id: '1811000000003'
+      position:
+        x: 650
+        y: 300
+      positionAbsolute:
+        x: 650
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 0
+    - data:
+        title: A · 参考图定向替换
+        type: code
+        code_language: python3
+        code: "def main(\n    ma_planned_jobs_source,\n    ma_base_prompt_source: str,\n    ma_image_url_source: str,\n    ma_size_source: str,\n    ma_variation_strategy_source: str\n) -> dict:\n    # A模式按参考图规则组装N条渠道成品请求。\n    planned_jobs = ma_planned_jobs_source\n    if not isinstance(planned_jobs, list):\n        raise ValueError(\"planned_jobs must be an array\")\n    base_prompt = str(ma_base_prompt_source or \"\").strip()\n    image_url = str(ma_image_url_source or \"\").strip()\n    size = str(ma_size_source or \"\").strip()\n    variation_strategy = str(ma_variation_strategy_source or \"\").strip().lower()\n    mode_rule = 'Use the reference image as the authoritative layout source. Preserve composition, subject position, visual hierarchy, typography placement and non-edited regions. Apply only the requested replacement.'\n    style_variants = [\n        \"bright clean daylight commercial photography\",\n        \"soft overcast natural light\",\n        \"high-contrast editorial\
+          \ lighting\",\n        \"warm golden-hour atmosphere\",\n        \"minimal premium studio treatment\"\n    ]\n    composition_variants = [\n        \"centered hero composition\",\n        \"left-weighted hero composition\",\n        \"right-weighted hero composition\",\n        \"low-angle close perspective\",\n        \"wide contextual composition\"\n    ]\n    jobs = []\n    total = len(planned_jobs)\n    for planned_job in planned_jobs:\n        idx = int(planned_job.get(\"idx\", 0))\n        language = str(planned_job.get(\"language\", \"\")).strip().lower()\n        style_variant = style_variants[(idx - 1) % len(style_variants)]\n        composition_variant = composition_variants[\n            ((idx - 1) // len(style_variants)) % len(composition_variants)\n        ]\n        if variation_strategy == \"copy_replace\":\n            variation_rule = (\n                \"Keep the reference layout and visual hierarchy unchanged. \"\n                \"Change only the copy or content\
+          \ explicitly requested in the creative brief.\"\n            )\n        elif variation_strategy == \"style_scene\":\n            variation_rule = (\n                f\"Keep the reference layout, but use {style_variant} and a distinct scene treatment.\"\n            )\n        elif variation_strategy == \"layout_composition\":\n            variation_rule = (\n                f\"Keep the core subject, but redesign the layout using {composition_variant}.\"\n            )\n        else:\n            variation_rule = (\n                f\"Create a clearly different visual variation using {style_variant} \"\n                f\"and {composition_variant} while preserving the Skill business constraints.\"\n            )\n        text_prompt = (\n            mode_rule\n            + \"\\n\\nCreative brief:\\n\"\n            + base_prompt\n            + \"\\n\\n\"\n            + variation_rule\n            + f\"\\nVariation {idx}/{total}.\"\n        )\n        if language:\n            text_prompt\
+          \ += (\n                f\" Render visible copy in language code {language}, \"\n                \"unless the creative brief explicitly fixes its text.\"\n            )\n        input_items = [{\"type\": \"text\", \"text\": text_prompt}]\n        if 'A' in (\"A\", \"B\") and image_url:\n            path = image_url.split(\"?\", 1)[0].lower()\n            mime_type = (\n                \"image/jpeg\" if path.endswith((\".jpg\", \".jpeg\"))\n                else \"image/webp\" if path.endswith(\".webp\")\n                else \"image/png\"\n            )\n            input_items.append({\n                \"type\": \"image\",\n                \"uri\": image_url,\n                \"mime_type\": mime_type\n            })\n        jobs.append({\n            \"idx\": idx,\n            \"language\": language,\n            \"scene_key\": f\"a_variation_{idx:02d}\",\n            \"request\": {\n                \"model\": \"gemini-3.1-flash-lite-image\",\n                \"input\": input_items,\n\
+          \                \"response_format\": {\n                    \"type\": \"image\",\n                    \"aspect_ratio\": size,\n                    \"image_size\": \"1K\"\n                }\n            }\n        })\n    return {\"ma_request_json\": jobs}"
+        variables:
+        - value_selector:
+          - '1811000000002'
+          - validated_generation_jobs
+          variable: ma_planned_jobs_source
+        - value_selector:
+          - '1811000000002'
+          - validated_image_prompt
+          variable: ma_base_prompt_source
+        - value_selector:
+          - '1811000000002'
+          - validated_image_url
+          variable: ma_image_url_source
+        - value_selector:
+          - '1811000000002'
+          - validated_size
+          variable: ma_size_source
+        - value_selector:
+          - '1811000000002'
+          - validated_variation_strategy
+          variable: ma_variation_strategy_source
+        outputs:
+          ma_request_json:
+            type: array[object]
+      height: 260
+      id: '1811000000004'
+      position:
+        x: 950
+        y: 120
+      positionAbsolute:
+        x: 950
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 280
+      zIndex: 0
+    - data:
+        title: B · 参考图创意裂变
+        type: code
+        code_language: python3
+        code: "def main(\n    mb_planned_jobs_source,\n    mb_base_prompt_source: str,\n    mb_image_url_source: str,\n    mb_size_source: str,\n    mb_variation_strategy_source: str\n) -> dict:\n    # B模式按参考图规则组装N条渠道成品请求。\n    planned_jobs = mb_planned_jobs_source\n    if not isinstance(planned_jobs, list):\n        raise ValueError(\"planned_jobs must be an array\")\n    base_prompt = str(mb_base_prompt_source or \"\").strip()\n    image_url = str(mb_image_url_source or \"\").strip()\n    size = str(mb_size_source or \"\").strip()\n    variation_strategy = str(mb_variation_strategy_source or \"\").strip().lower()\n    mode_rule = 'Use the reference image as the creative anchor. Preserve the core marketing concept and subject identity, but redesign composition, scene and visual arrangement.'\n    style_variants = [\n        \"bright clean daylight commercial photography\",\n        \"soft overcast natural light\",\n        \"high-contrast editorial lighting\",\n        \"warm golden-hour\
+          \ atmosphere\",\n        \"minimal premium studio treatment\"\n    ]\n    composition_variants = [\n        \"centered hero composition\",\n        \"left-weighted hero composition\",\n        \"right-weighted hero composition\",\n        \"low-angle close perspective\",\n        \"wide contextual composition\"\n    ]\n    jobs = []\n    total = len(planned_jobs)\n    for planned_job in planned_jobs:\n        idx = int(planned_job.get(\"idx\", 0))\n        language = str(planned_job.get(\"language\", \"\")).strip().lower()\n        style_variant = style_variants[(idx - 1) % len(style_variants)]\n        composition_variant = composition_variants[\n            ((idx - 1) // len(style_variants)) % len(composition_variants)\n        ]\n        if variation_strategy == \"copy_replace\":\n            variation_rule = (\n                \"Keep the reference layout and visual hierarchy unchanged. \"\n                \"Change only the copy or content explicitly requested in the creative\
+          \ brief.\"\n            )\n        elif variation_strategy == \"style_scene\":\n            variation_rule = (\n                f\"Keep the reference layout, but use {style_variant} and a distinct scene treatment.\"\n            )\n        elif variation_strategy == \"layout_composition\":\n            variation_rule = (\n                f\"Keep the core subject, but redesign the layout using {composition_variant}.\"\n            )\n        else:\n            variation_rule = (\n                f\"Create a clearly different visual variation using {style_variant} \"\n                f\"and {composition_variant} while preserving the Skill business constraints.\"\n            )\n        text_prompt = (\n            mode_rule\n            + \"\\n\\nCreative brief:\\n\"\n            + base_prompt\n            + \"\\n\\n\"\n            + variation_rule\n            + f\"\\nVariation {idx}/{total}.\"\n        )\n        if language:\n            text_prompt += (\n                f\" Render\
+          \ visible copy in language code {language}, \"\n                \"unless the creative brief explicitly fixes its text.\"\n            )\n        input_items = [{\"type\": \"text\", \"text\": text_prompt}]\n        if 'B' in (\"A\", \"B\") and image_url:\n            path = image_url.split(\"?\", 1)[0].lower()\n            mime_type = (\n                \"image/jpeg\" if path.endswith((\".jpg\", \".jpeg\"))\n                else \"image/webp\" if path.endswith(\".webp\")\n                else \"image/png\"\n            )\n            input_items.append({\n                \"type\": \"image\",\n                \"uri\": image_url,\n                \"mime_type\": mime_type\n            })\n        jobs.append({\n            \"idx\": idx,\n            \"language\": language,\n            \"scene_key\": f\"b_variation_{idx:02d}\",\n            \"request\": {\n                \"model\": \"gemini-3.1-flash-lite-image\",\n                \"input\": input_items,\n                \"response_format\"\
+          : {\n                    \"type\": \"image\",\n                    \"aspect_ratio\": size,\n                    \"image_size\": \"1K\"\n                }\n            }\n        })\n    return {\"mb_request_json\": jobs}"
+        variables:
+        - value_selector:
+          - '1811000000002'
+          - validated_generation_jobs
+          variable: mb_planned_jobs_source
+        - value_selector:
+          - '1811000000002'
+          - validated_image_prompt
+          variable: mb_base_prompt_source
+        - value_selector:
+          - '1811000000002'
+          - validated_image_url
+          variable: mb_image_url_source
+        - value_selector:
+          - '1811000000002'
+          - validated_size
+          variable: mb_size_source
+        - value_selector:
+          - '1811000000002'
+          - validated_variation_strategy
+          variable: mb_variation_strategy_source
+        outputs:
+          mb_request_json:
+            type: array[object]
+      height: 260
+      id: '1811000000005'
+      position:
+        x: 950
+        y: 300
+      positionAbsolute:
+        x: 950
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 280
+      zIndex: 0
+    - data:
+        title: C · Skill策略引擎
+        type: code
+        code_language: python3
+        code: "# ==============================================================================\n# 节点名称：Skill策略引擎 · 鉴权、词库抽样与Prompt组装\n# ------------------------------------------------------------------------------\n# 架构说明（方案一）：\n# 1. 图片中台只负责传标准业务提需单（skill_id、模式A/B/C、批次序号idx/total/version、文案与参考图URL），\n#    不需要维护任何具体的车型、园艺植物、人像身份或安全卫士弹窗模板。\n# 2. AI Lab 在本节点内掌控 5 大场景 Skill 的词库、确定性抽样算法与核心 Prompt 模板。\n# 3. 后续优化 Prompt、增删词库或新增第 6、第 7 个 Skill，直接修改下方 SKILL_REGISTRY 即可生效。\n# ==============================================================================\nimport hashlib\nimport json\nimport random\n\n# =========================\n# 五大场景专项 Skill 策略注册表与裂变词库\n# =========================\nSKILL_REGISTRY = {\n    # -------------------- 场景 1：二手车 ($1,000 USED CARS) --------------------\n    \"apk_used_car_1000\": {\n        \"skill_version\": \"1.2.0\",\n        \"supported_modes\": [\"A\", \"B\", \"C\"],\n        \"default_headline\": \"$1,000 USED CARS\",\n        # 车辆主体词库：覆盖美国市场常见品牌（Ford/Chevrolet/Jeep/Buick/Toyota等）、\n\
+          \        # 主流车型（皮卡/SUV/轿车）、常见车身颜色与易识别拍摄角度（正面/左45度/右45度/侧面）。\n        # 预先组合好差异化特征，确保同批次抽取的每张图至少有 2 个以上视觉元素不同，避免仅换颜色。\n        \"car_pool\": [\n            {\"brand\": \"Ford\", \"model\": \"F-150 Pickup Truck\", \"color\": \"Silver\", \"angle\": \"Left 45-degree front view\"},\n            {\"brand\": \"Chevrolet\", \"model\": \"Equinox SUV\", \"color\": \"Deep Blue\", \"angle\": \"Right 45-degree front view\"},\n            {\"brand\": \"Jeep\", \"model\": \"Grand Cherokee SUV\", \"color\": \"Charcoal Gray\", \"angle\": \"Front view\"},\n            {\"brand\": \"Buick\", \"model\": \"LaCrosse Sedan\", \"color\": \"Pearl White\", \"angle\": \"Side profile view\"},\n            {\"brand\": \"Toyota\", \"model\": \"Camry Sedan\", \"color\": \"Metallic Silver\", \"angle\": \"Left 45-degree front view\"},\n            {\"brand\": \"Ford\", \"model\": \"Explorer SUV\", \"color\": \"Black\", \"angle\": \"Right 45-degree front view\"},\n            {\"brand\": \"Chevrolet\", \"model\"\
+          : \"Silverado Pickup\", \"color\": \"White\", \"angle\": \"Front view\"},\n            {\"brand\": \"Volkswagen\", \"model\": \"Passat Sedan\", \"color\": \"Dark Gray\", \"angle\": \"Left 45-degree front view\"},\n            {\"brand\": \"Mercedes-Benz\", \"model\": \"E-Class Older Sedan\", \"color\": \"Silver\", \"angle\": \"Right 45-degree front view\"},\n            {\"brand\": \"Audi\", \"model\": \"Q5 Older SUV\", \"color\": \"Deep Blue\", \"angle\": \"Side profile view\"}\n        ],\n        # 真实美国二手车背景场景库（白天自然光、整体明亮、简洁不喧宾夺主）\n        \"backgrounds\": [\n            \"a sunny American residential driveway\",\n            \"an open-air American used car dealership lot\",\n            \"a clean suburban outdoor parking lot in daylight\"\n        ],\n        # 标题与价格视觉排版策略库（面向 50+ 中老年受众，大字号、高对比度、描边易读）\n        \"layouts\": [\n            \"Top bold yellow-stroked headline with bottom age-group buttons\",\n            \"Top high-contrast white headline on dark banner with clean\
+          \ price focus\",\n            \"Upper-left bold price tag badge with bottom structured CTA bar\"\n        ]\n    },\n\n    # -------------------- 场景 2：风格人像 + 文案 --------------------\n    \"quiz_style_portrait\": {\n        \"skill_version\": \"1.1.0\",\n        \"supported_modes\": [\"A\", \"B\"],\n        # 人像身份替换词库：默认白人（Caucasian），覆盖单人女/单人男/情侣、青年/中年及特定题材角色\n        \"identities\": [\n            {\"character\": \"Middle-aged Caucasian woman with warm expression\", \"role\": \"classic casual attire\"},\n            {\"character\": \"Young Caucasian man\", \"role\": \"American cowboy with denim and cowboy hat\"},\n            {\"character\": \"Middle-aged Caucasian couple smiling together\", \"role\": \"warm everyday clothing\"},\n            {\"character\": \"Young Caucasian couple\", \"role\": \"vintage 1950s attire\"},\n            {\"character\": \"Biblical Mary Magdalene figure (Caucasian)\", \"role\": \"historical linen robes\"},\n            {\"character\": \"Biblical Sarah\
+          \ figure (Caucasian)\", \"role\": \"traditional ancient robes\"},\n            {\"character\": \"Middle-aged Caucasian man\", \"role\": \"1940s industrial worker attire\"},\n            {\"character\": \"Young Caucasian woman\", \"role\": \"graceful vintage portrait attire\"},\n            {\"character\": \"Middle-aged Caucasian man\", \"role\": \"classic pirate captain attire\"},\n            {\"character\": \"Middle-aged Caucasian woman\", \"role\": \"gentle countryside attire\"}\n        ],\n        # 艺术风格词库：第 0 项为默认“保持参考图风格”，其余为素描/彩铅/炭笔/水彩/油画\n        \"styles\": [\n            \"match reference image style\",\n            \"detailed graphite pencil sketch\",\n            \"colored pencil illustration\",\n            \"expressive charcoal drawing\",\n            \"soft classic watercolor painting\",\n            \"textured oil painting\"\n        ]\n    },\n\n    # -------------------- 场景 3：Quiz - 生日月十二宫格版式 --------------------\n    \"quiz_birth_month_grid\": {\n        \"\
+          skill_version\": \"1.1.0\",\n        \"supported_modes\": [\"A\", \"B\", \"C\"],\n        \"default_headline\": \"Choose Your Birth Month Symbol\",\n        # 12 格同品类裂变主题库：内置背景与文案对比度规则（浅色/高亮物件配黑底白字，其余配浅底深字）\n        \"theme_categories\": [\n            {\"category\": \"Apples\", \"bg\": \"pure white background\", \"desc\": \"12 distinct varieties/colors/textures of apples\"},\n            {\"category\": \"Royal Crowns\", \"bg\": \"near-black dark luxury background\", \"desc\": \"12 distinct royal crowns with different gemstones and gold/silver filigree\"},\n            {\"category\": \"Coffee Cups\", \"bg\": \"soft light gray-white background\", \"desc\": \"12 distinct ceramic and glass coffee mugs with varied latte art\"},\n            {\"category\": \"Halloween Pumpkins\", \"bg\": \"near-black background\", \"desc\": \"12 distinct carved and painted pumpkins\"},\n            {\"category\": \"Birthstone Rings\", \"bg\": \"pure black background\", \"desc\": \"12 distinct gemstone\
+          \ rings corresponding to 12 months\"},\n            {\"category\": \"Teacups\", \"bg\": \"clean cream-white background\", \"desc\": \"12 distinct vintage porcelain teacups\"}\n        ]\n    },\n\n    # -------------------- 场景 4：Quiz - 记忆力相框（园艺环绕） --------------------\n    \"quiz_memory_garden_frame\": {\n        \"skill_version\": \"1.0.0\",\n        \"supported_modes\": [\"B\", \"C\"],\n        # 10 套不重复的园艺场景词库（环境 + 植物品种 + 园艺工具道具 + 天气光影）\n        \"scenes\": [\n            {\n                \"scene_key\": \"rain_garden_white_rose_copper_can\",\n                \"environment\": \"a rain-washed private garden with fresh water droplets on leaves\",\n                \"plants\": \"white wild roses, rosemary and mint\",\n                \"props\": \"a vintage copper watering can, clay pots and rope-tied gloves\",\n                \"lighting\": \"soft natural overcast light after rain\"\n            },\n            {\n                \"scene_key\": \"sunny_greenhouse_tomato_wicker_basket\"\
+          ,\n                \"environment\": \"a sunlit glass greenhouse table\",\n                \"plants\": \"ripe red cherry tomatoes on vines and green seedlings\",\n                \"props\": \"a wooden seedling box, wicker storage basket and hand trowel\",\n                \"lighting\": \"warm morning sunbeams\"\n            },\n            {\n                \"scene_key\": \"wooden_deck_sunflower_seed_cards\",\n                \"environment\": \"a rustic wooden patio workbench\",\n                \"plants\": \"potted young shoots and blooming yellow daisies\",\n                \"props\": \"sunflower seed packets, worn gardening gloves and terracotta pots\",\n                \"lighting\": \"bright natural daylight\"\n            },\n            {\n                \"scene_key\": \"morning_courtyard_herbs_iron_can\",\n                \"environment\": \"a quiet stone courtyard in early morning\",\n                \"plants\": \"fragrant rosemary, mint and lavender sprigs\",\n       \
+          \         \"props\": \"an iron watering can, small iron shovel and jute twine\",\n                \"lighting\": \"gentle golden morning light\"\n            },\n            {\n                \"scene_key\": \"shaded_table_wildflowers_twine\",\n                \"environment\": \"an outdoor wooden table under tree shade\",\n                \"plants\": \"colorful meadow wildflowers and potted sprouts\",\n                \"props\": \"twine-bound branches, clay seedling pots and wooden plant labels\",\n                \"lighting\": \"dappled natural shade light\"\n            },\n            {\n                \"scene_key\": \"spring_balcony_peat_pellets_daisies\",\n                \"environment\": \"a cozy spring balcony nursery corner\",\n                \"plants\": \"white daisy clusters and fresh green sprouts\",\n                \"props\": \"peat nursery pellets, wooden garden markers and woven basket\",\n                \"lighting\": \"soft diffused spring sunlight\"\n       \
+          \     },\n            {\n                \"scene_key\": \"cottage_porch_geraniums_secateurs\",\n                \"environment\": \"a country cottage wooden porch\",\n                \"plants\": \"pink geranium blossoms and trailing ivy\",\n                \"props\": \"vintage brass secateurs, terracotta saucers and linen seed bag\",\n                \"lighting\": \"warm afternoon natural light\"\n            },\n            {\n                \"scene_key\": \"garden_shed_lavender_seed_tray\",\n                \"environment\": \"a bright potting shed worktable\",\n                \"plants\": \"purple English lavender bundles and fern fronds\",\n                \"props\": \"wooden seed tray, small hand rake and ceramic flower pots\",\n                \"lighting\": \"soft window side-lighting\"\n            },\n            {\n                \"scene_key\": \"stone_ledge_chamomile_copper_mister\",\n                \"environment\": \"a weathered garden stone ledge\",\n             \
+          \   \"plants\": \"chamomile flowers, thyme and baby succulents\",\n                \"props\": \"a brass plant mister, twine spool and clay pots\",\n                \"lighting\": \"clear morning daylight\"\n            },\n            {\n                \"scene_key\": \"veranda_table_hydrangea_gloves\",\n                \"environment\": \"a sunlit veranda wooden table\",\n                \"plants\": \"pastel blue hydrangea blooms and green foliage\",\n                \"props\": \"canvas gardening gloves, wooden dibber and seed envelopes\",\n                \"lighting\": \"gentle natural backlight\"\n            }\n        ]\n    },\n\n    # -------------------- 场景 5：安全卫士（手机清理·系统警告弹窗） --------------------\n    \"apk_security_alert_ui\": {\n        \"skill_version\": \"1.1.0\",\n        \"supported_modes\": [\"B\", \"C\"],\n        \"default_headline\": \"Warning: Phone Storage & Virus Alert!\",\n        # 4 类固定 UI 版式模板（Type A/B/C/D），批量生成时按 (idx - 1) % 4 轮换分配\n        \"ui_templates\"\
+          : [\n            {\n                \"layout_type\": \"Type_A\",\n                \"structure\": \"Top question headline + horizontal divider line + huge bold red warning number (e.g. 98% or 14 Viruses) + bottom full-width green action button\",\n                \"icon\": \"red exclamation triangle warning badge\",\n                \"button_color\": \"vibrant green (#13A67A)\"\n            },\n            {\n                \"layout_type\": \"Type_B\",\n                \"structure\": \"Bold warning header + central red warning triangle icon + concise system risk body text + bottom bright red action button\",\n                \"icon\": \"large red warning triangle\",\n                \"button_color\": \"high-contrast red (#E53935)\"\n            },\n            {\n                \"layout_type\": \"Type_C\",\n                \"structure\": \"Clean mobile system modal card + urgent alert emoji icon + risk prompt text + dual Yes/No or Clean/Ignore rounded buttons at bottom\",\n  \
+          \              \"icon\": \"urgent alert emoji icon\",\n                \"button_color\": \"purple (#6C5CE7) and green (#13A67A) dual buttons\"\n            },\n            {\n                \"layout_type\": \"Type_D\",\n                \"structure\": \"Circular percentage progress sphere comparison (red high usage 99% arrow to green cleaned state) + bottom rounded action button\",\n                \"icon\": \"circular percentage gauge with left-to-right arrow\",\n                \"button_color\": \"orange (#FF7A00) or green (#13A67A) button\"\n            }\n        ],\n        # 随机大数字与存储百分比词库，模拟病毒数量/垃圾占比，强化视觉冲击感\n        \"numbers\": [\"99%\", \"97%\", \"96%\", \"12 Threats\", \"28 Junk Files\", \"98% Full\"]\n    }\n}\n\n\ndef deterministic_pick(seed_base: str, idx: int, pool: list):\n    \"\"\"\n    【核心算法：基于批次种子的确定性洗牌抽样（Deterministic Shuffling）】\n    作用：\n    1. 解决“并发撞图”：中台并发调用 10 次单图工作流（idx 从 1 到 10）时，\n       由于同一个批次的 parent_job_id 和 version 相同，生成的洗牌序列一致。\n       相同索引的结果可复现，但不保证所有视觉维度都成对唯一。\n\
+          \    2. 解决“单张重试换新”：当某张图审核不通过点击“重试”时，中台将 version + 1，\n       此时 seed_base 改变，洗牌序列重新打乱，重试的那张图会自动抽到全新的元素组合。\n    \"\"\"\n    seed_int = int(hashlib.md5(seed_base.encode(\"utf-8\")).hexdigest()[:8], 16)\n    rng = random.Random(seed_int)\n    copied = list(pool)\n    rng.shuffle(copied)\n    return copied[(idx - 1) % len(copied)]\n\n\ndef skill_engine_main(payload: dict) -> dict:\n    \"\"\"\n    Reuse the complete business-validated Skill registry and prompt compiler.\n    The adapter below supplies internally generated task identifiers.\n    \"\"\"\n\n# 3. 校验必传任务标识\n    job_id = str(payload.get(\"parent_job_id\", \"\")).strip()\n    candidate_id = str(payload.get(\"candidate_id\", \"\")).strip()\n    if not job_id or not candidate_id:\n        raise ValueError(\"parent_job_id and candidate_id are required\")\n\n    # 4. 提取批次游标：当前是第几张(idx)、本批共几张(total)、第几次生成版本(version，重试时递增)\n    cursor = payload.get(\"batch_cursor\") or {}\n    idx = int(cursor.get(\"idx\", 1))\n    total = int(cursor.get(\"\
+          total\", 10))\n    version = int(cursor.get(\"version\", 1))\n    if idx < 1 or total < 1 or idx > total or total > 20 or version < 1:\n        raise ValueError(\"Invalid batch_cursor: require 1 <= idx <= total <= 20 and version >= 1\")\n\n    # 5. 提取路由参数：专项 skill_id、生产模式（A:参考图定向替换 / B:参考图创意裂变 / C:文案驱动原创）、变化策略\n    routing = payload.get(\"routing\") or {}\n    skill_id = str(routing.get(\"skill_id\") or payload.get(\"skill_id\") or \"quiz_memory_garden_frame\").strip()\n    if skill_id not in SKILL_REGISTRY:\n        raise ValueError(f\"Unsupported skill_id: {skill_id}\")\n\n    skill_cfg = SKILL_REGISTRY[skill_id]\n    production_mode = str(routing.get(\"production_mode\") or payload.get(\"production_mode\") or \"C\").upper()\n    variation_strategy = str(routing.get(\"variation_strategy\") or \"mix\")\n    if production_mode not in skill_cfg[\"supported_modes\"]:\n        raise ValueError(\n            f\"Skill {skill_id} does not support production_mode {production_mode}; \"\
+          \n            f\"supported modes: {skill_cfg['supported_modes']}\"\n        )\n\n    # 6. 提取业务提需参数（题目ID、国家、语种、参考图URL、主文案、子文案/按钮列表、自定义补充提示词、审核驳回原因）\n    biz = payload.get(\"business_input\") or {}\n    topic_id = str(biz.get(\"topic_id\") or \"DEFAULT-TOPIC\")\n    country = str(biz.get(\"country\") or \"US\")\n    language = str(biz.get(\"language\") or \"EN\")\n    ref_url = str(biz.get(\"reference_image_url\") or \"\").strip()\n    copywriting = str(biz.get(\"copywriting\") or \"\").strip()\n    sub_copy_list = biz.get(\"sub_copy_list\") or []\n    if not isinstance(sub_copy_list, list):\n        raise ValueError(\"business_input.sub_copy_list must be a list\")\n    custom_prompt = str(biz.get(\"custom_prompt\") or \"\").strip()\n    reject_reason = str(biz.get(\"reject_reason\") or \"\").strip()\n\n    if production_mode in [\"A\", \"B\"] and not ref_url:\n        raise ValueError(\"business_input.reference_image_url is required for modes A and B\")\n\n    # 7. 提取多渠道交付规格（支持一次传入多个渠道尺寸，如\
+          \ FB 4:5、Adw 1:1 等）\n    delivery = payload.get(\"delivery_spec\") or {}\n    aspect_ratio = str(delivery.get(\"aspect_ratio\") or payload.get(\"aspect_ratio\") or \"1:1\")\n    channels = delivery.get(\"channels\") or []\n    if not channels:\n        out_legacy = payload.get(\"output\") or {}\n        channels = [{\n            \"channel\": \"DEFAULT\",\n            \"size_code\": f\"DEFAULT_{aspect_ratio.replace(':', '_')}\",\n            \"width\": int(out_legacy.get(\"width\", 1080)),\n            \"height\": int(out_legacy.get(\"height\", 1080)),\n            \"format\": str(out_legacy.get(\"format\", \"jpg\"))\n        }]\n    if not isinstance(channels, list) or not channels:\n        raise ValueError(\"delivery_spec.channels must be a non-empty list\")\n    allowed_ratios = {\n        \"1:1\", \"3:2\", \"2:3\", \"3:4\", \"4:3\",\n        \"4:5\", \"5:4\", \"9:16\", \"16:9\", \"21:9\"\n    }\n    if aspect_ratio not in allowed_ratios:\n        raise ValueError(f\"Unsupported\
+          \ aspect_ratio: {aspect_ratio}\")\n    for channel_spec in channels:\n        if not isinstance(channel_spec, dict):\n            raise ValueError(\"Each delivery_spec.channels item must be an object\")\n        channel_width = int(channel_spec.get(\"width\", 0))\n        channel_height = int(channel_spec.get(\"height\", 0))\n        if channel_width < 64 or channel_height < 64:\n            raise ValueError(\"Channel width and height must be at least 64 pixels\")\n\n    seed_base = f\"{job_id}_v{version}\"\n    variant_tags = {}\n    compiled_prompt = \"\"\n\n    # ==========================================================================\n    # 分支 1：二手车 Skill (apk_used_car_1000) —— 支持 A(定向替换) / B(创意裂变) / C(原创生图)\n    # ==========================================================================\n    if skill_id == \"apk_used_car_1000\":\n        car = deterministic_pick(seed_base + \"_car\", idx, skill_cfg[\"car_pool\"])\n        bg = deterministic_pick(seed_base + \"_bg\", idx,\
+          \ skill_cfg[\"backgrounds\"])\n        layout = deterministic_pick(seed_base + \"_layout\", idx, skill_cfg[\"layouts\"])\n        headline = copywriting or skill_cfg[\"default_headline\"]\n        age_btns = \", \".join(sub_copy_list) if sub_copy_list else \"50–65 | learn more, 65–85 | learn more, 85+ | learn more\"\n        scene_key = f\"{car['brand']}_{car['model']}_{car['color']}_{car['angle']}\".replace(\" \", \"_\").lower()\n\n        variant_tags = {\n            \"scene_key\": scene_key,\n            \"brand\": car[\"brand\"],\n            \"model\": car[\"model\"],\n            \"color\": car[\"color\"],\n            \"angle\": car[\"angle\"],\n            \"background\": bg,\n            \"layout\": layout\n        }\n\n        if production_mode == \"A\":\n            # 模式 A：锁定参考图版式与价格视觉层级，仅定向替换车型、颜色、角度、背景与指定标题\n            compiled_prompt = f\"\"\"You are a professional American used car feed ad designer. Based on the uploaded reference image, generate a brand-new US\
+          \ used car ad creative.\nRequirements:\n1. Preserve the core layout structure, visual hierarchy, and price highlighting style of the reference image.\n2. Replace the vehicle with a {car['color']} {car['brand']} {car['model']}, shot at a {car['angle']}.\n3. Replace the background with {bg}, keeping it realistic, bright, and natural daylight.\n4. Headline text must strictly read: \"{headline}\".\n5. Age group buttons (if present): strictly use \"{age_btns}\" without adding, deleting, or modifying any numbers.\n6. The vehicle must occupy 60%-70% of the frame, complete and clear, with accurate proportions and no wheel deformation or fake logos.\n7. Do not add any national flags, standalone car brand badges, watermarks, or unrequested text.\"\"\"\n        elif production_mode == \"B\":\n            # 模式 B：保留参考图“真车突出+价格醒目”爆款逻辑，但打破原版式，重设空间布局\n            compiled_prompt = f\"\"\"Analyze the uploaded US used car ad reference image and create a differentiated variation for US 50+ seniors.\n\
+          Requirements:\n1. Keep the core winning logic: realistic single used car centerpiece + high-contrast price headline + clean background.\n2. Do NOT copy the exact layout of the reference image; redesign the spatial arrangement using: {layout}.\n3. Feature one {car['color']} {car['brand']} {car['model']} at a {car['angle']} in {bg}.\n4. Headline text must strictly read: \"{headline}\". Optional age buttons: \"{age_btns}\".\n5. Output aspect ratio: {aspect_ratio}. Batch item {idx}/{total}.\"\"\"\n        else:\n            # 模式 C：无参考图，完全基于品类规则与抽样特征生成原创素材\n            compiled_prompt = f\"\"\"You are a professional US automotive feed ad designer. Generate a realistic, clear used car ad image tailored for US seniors aged 50+.\nHeadline: \"{headline}\"\nSub-buttons: \"{age_btns}\"\nRequirements:\n1. Centerpiece: One realistic {car['color']} {car['brand']} {car['model']}, occupying 60%-70% of the frame, shot from {car['angle']}.\n2. Background: {bg}, bright natural daylight, uncluttered.\n\
+          3. Typography & Layout: {layout}, large font size, high contrast with stroke for easy senior readability.\n4. Strictly no national flags, no standalone car logos, no deformed wheels, no extra text or watermarks.\n5. Output aspect ratio: {aspect_ratio}.\"\"\"\n\n    # ==========================================================================\n    # 分支 2：风格人像+文案 Skill (quiz_style_portrait) —— 保留文案与版式，仅换人物身份与画风\n    # ==========================================================================\n    elif skill_id == \"quiz_style_portrait\":\n        ident = deterministic_pick(seed_base + \"_ident\", idx, skill_cfg[\"identities\"])\n        style = skill_cfg[\"styles\"][0] if variation_strategy == \"text\" else deterministic_pick(seed_base + \"_style\", idx, skill_cfg[\"styles\"])\n        scene_key = f\"portrait_{ident['character'][:18]}_{style[:12]}\".replace(\" \", \"_\").lower()\n        variant_tags = {\n            \"scene_key\": scene_key,\n            \"character\": ident[\"character\"\
+          ],\n            \"role\": ident[\"role\"],\n            \"art_style\": style\n        }\n        compiled_prompt = f\"\"\"You are an ad portrait creative designer. Generate 1 new image based on the uploaded reference image.\n[MUST PRESERVE]\n- Keep ALL text from the reference image verbatim (exact content, position, color, and font feel).\n- Keep all buttons, borders, decorations, composition, and aspect ratio ({aspect_ratio}).\n[ONLY CHANGE]\n- Replace the person with: {ident['character']} ({ident['role']}).\n- Art style: {style}.\n[QUALITY & EXCLUSIONS]\n- Distinct person from the original image, well-proportioned facial features, natural attire matching the role.\n- No baldness; for color styles, no pure red hair or pure white hair.\n- Strictly do NOT add, delete, translate, or rewrite any text, buttons, or watermarks.\n[BATCH]\n- Item {idx}/{total}; pose and appearance must be distinct from other items in the batch.\"\"\"\n\n    # ==========================================================================\n\
+          \    # 分支 3：Quiz-生日月十二宫格版式 (quiz_birth_month_grid) —— 顶部标题 + 3x4 十二月份网格\n    # ==========================================================================\n    elif skill_id == \"quiz_birth_month_grid\":\n        theme = deterministic_pick(seed_base + \"_grid\", idx, skill_cfg[\"theme_categories\"])\n        headline = copywriting or skill_cfg[\"default_headline\"]\n        scene_key = f\"grid12_{theme['category']}_{language}_v{idx}\".replace(\" \", \"_\").lower()\n        variant_tags = {\n            \"scene_key\": scene_key,\n            \"theme_category\": theme[\"category\"],\n            \"month_language\": language,\n            \"batch_idx\": idx\n        }\n        if production_mode in [\"A\", \"B\"] and ref_url:\n            compiled_prompt = f\"\"\"You are an interactive quiz ad designer. Generate 1 new image based on the uploaded reference image.\n[MUST PRESERVE - LAYOUT & TEXT]\n- Top headline area + bottom 3x4 grid (12 cells total).\n- Keep the exact headline text\
+          \ and 12 month labels verbatim from the reference image.\n- Preserve grid alignment, spacing, and aspect ratio ({aspect_ratio}).\n[ONLY CHANGE - OBJECT VARIATION]\n- Keep the same object category as the reference image (or use {theme['category']}: {theme['desc']}).\n- Create fresh variations in shape, color, angle, and material for all 12 items within this single category.\n- Strictly do NOT mix unrelated object categories. Batch item {idx}/{total}.\"\"\"\n        else:\n            compiled_prompt = f\"\"\"You are an interactive quiz ad designer. Generate 1 birth-month 12-grid image ({aspect_ratio}).\n[FIXED LAYOUT]\n- Top headline area + bottom 3x4 neat grid (12 cells).\n- Each cell has 1 themed object on top and 1 month label centered below.\n- Background: {theme['bg']}.\n[EXACT TEXT]\n- Top Headline verbatim: \"{headline}\" (large, high-contrast, legible).\n- 12 Month labels in language [{language}], ordered January through December (full names, no typos, no missing or duplicate\
+          \ months).\n[OBJECT VARIATION]\n- Unified category across all 12 cells: {theme['category']} ({theme['desc']}).\n- Commercial still-life photography with soft shadows. Batch item {idx}/{total}.\"\"\"\n\n    # ==========================================================================\n    # 分支 4：Quiz-记忆力相框 (quiz_memory_garden_frame) —— 1:1 中心空白画框 + 四周园艺道具环绕\n    # ==========================================================================\n    elif skill_id == \"quiz_memory_garden_frame\":\n        legacy_v = payload.get(\"variant\") or {}\n        picked = deterministic_pick(seed_base + \"_garden\", idx, skill_cfg[\"scenes\"])\n        environment = str(legacy_v.get(\"environment\") or picked[\"environment\"])\n        plants = str(legacy_v.get(\"plants\") or picked[\"plants\"])\n        props = str(legacy_v.get(\"props\") or picked[\"props\"])\n        lighting = str(legacy_v.get(\"lighting\") or picked[\"lighting\"])\n        scene_key = str(legacy_v.get(\"scene_key\") or picked[\"\
+          scene_key\"])\n        variant_tags = {\n            \"scene_key\": scene_key,\n            \"environment\": environment,\n            \"plants\": plants,\n            \"props\": props,\n            \"lighting\": lighting\n        }\n        compiled_prompt = f\"\"\"Create one realistic square still-life advertising background for a memory-photo frame quiz.\nComposition:\n- Exact 1:1 square composition.\n- A large, clean, cream-colored paper photo frame in the exact center with a thin decorative border.\n- The entire center of the paper frame must remain empty, flat and unobstructed for later multilingual text overlay.\n- Surround the central frame with a natural ring of gardening props and flowers.\nEnvironment:\n- {environment}\n- Plants: {plants}\n- Props: {props}\n- Lighting: {lighting}\nVisual direction:\n- Realistic still-life photography, natural daylight, fine botanical texture, gentle film-like color grading for 50+ audience.\n- Strict exclusions: No cartoon, no illustration,\
+          \ no Chinese-style decoration, no text, no numbers, no logos, no objects intruding into the central blank frame.\"\"\"\n\n    # ==========================================================================\n    # 分支 5：安全卫士弹窗 (apk_security_alert_ui) —— 4 种扁平化手机系统告警 UI 模板轮换\n    # ==========================================================================\n    elif skill_id == \"apk_security_alert_ui\":\n        tpl = skill_cfg[\"ui_templates\"][(idx - 1) % len(skill_cfg[\"ui_templates\"])]\n        num_val = deterministic_pick(seed_base + \"_num\", idx, skill_cfg[\"numbers\"])\n        headline = copywriting or skill_cfg[\"default_headline\"]\n        cta_text = sub_copy_list[0] if sub_copy_list else \"Clean Now / Delete All\"\n        scene_key = f\"security_{tpl['layout_type']}_{num_val}_{language}\".replace(\" \", \"_\").replace(\"%\", \"pct\").lower()\n        variant_tags = {\n            \"scene_key\": scene_key,\n            \"layout_type\": tpl[\"layout_type\"],\n          \
+          \  \"alert_number\": num_val,\n            \"button_color\": tpl[\"button_color\"],\n            \"language\": language\n        }\n        compiled_prompt = f\"\"\"Create a 1:1 square flat 2D mobile system security alert popup UI ad graphic.\n[LAYOUT TEMPLATE - {tpl['layout_type']}]\n- Structure: {tpl['structure']}\n- Visual component: {tpl['icon']}\n- Button style: {tpl['button_color']}\n[COPYWRITING ({language})]\n- Alert Headline: \"{headline}\"\n- Highlighted Risk Number: \"{num_val}\" (extra bold, oversized sans-serif system font)\n- Bottom Action Button Text: \"{cta_text}\"\n[STYLE & EXCLUSIONS]\n- Clean white/light-gray minimalist background, high-contrast warning red (#E53935) and safe green (#13A67A), subtle 2D UI elevation.\n- Strictly NO 3D complex scenes, NO real humans, NO landscapes, NO flowers, NO cartoon hand-drawn elements, NO Chinese characters (unless language=ZH), NO watermarks.\"\"\"\n\n    # 8. 追加用户自定义补充提示词与审核驳回修复指令\n    if custom_prompt:\n        compiled_prompt\
+          \ += f\"\\n\\nAdditional user instructions: {custom_prompt}\"\n    if reject_reason:\n        compiled_prompt += f\"\\n\\nFix previous review rejection issue: {reject_reason}\"\n\n    # 9. 组装图片生成网关请求。由受控网关完成参考图读取、\n    #    Gemini Interactions API 请求、Base64 解码与临时资产落库。\n    generation_request = {\n        \"parent_job_id\": job_id,\n        \"candidate_id\": candidate_id,\n        \"trace_id\": job_id,\n        \"model\": \"gemini-3.1-flash-lite-image\",\n        \"skill_id\": skill_id,\n        \"skill_version\": skill_cfg[\"skill_version\"],\n        \"production_mode\": production_mode,\n        \"aspect_ratio\": aspect_ratio,\n        \"image_size\": \"1024px\",\n        \"reference_image_url\": ref_url if production_mode in [\"A\", \"B\"] else \"\",\n        \"prompt\": compiled_prompt.strip(),\n        \"negative_instructions\": \"No watermark, no unrequested logos, no malformed objects, no extra text.\"\n    }\n\n    return {\n        \"sp_compiled_prompt_text\": compiled_prompt.strip(),\n\
+          \        \"sp_generation_request_json\": json.dumps(generation_request, ensure_ascii=False, separators=(\",\", \":\")),\n        \"sp_generation_job_id\": job_id,\n        \"sp_generation_candidate_id\": candidate_id,\n        \"sp_skill_id\": skill_id,\n        \"sp_skill_version\": skill_cfg[\"skill_version\"],\n        \"sp_production_mode\": production_mode,\n        \"sp_topic_id\": topic_id,\n        \"sp_language\": language,\n        \"sp_generation_ratio\": aspect_ratio,\n        \"sp_channels_json\": json.dumps(channels, ensure_ascii=False, separators=(\",\", \":\")),\n        \"sp_generation_scene_key\": variant_tags.get(\"scene_key\", \"default_scene\"),\n        \"sp_variant_tags_json\": json.dumps(variant_tags, ensure_ascii=False, separators=(\",\", \":\")),\n        \"sp_batch_version\": version,\n    }\nimport datetime\nimport uuid\n\n\nTARGET_PIXELS = {\n    \"1:1\": (1080, 1080),\n    \"3:2\": (1620, 1080),\n    \"2:3\": (1080, 1620),\n    \"3:4\": (1080, 1440),\n\
+          \    \"4:3\": (1440, 1080),\n    \"4:5\": (1080, 1350),\n    \"5:4\": (1350, 1080),\n    \"9:16\": (1080, 1920),\n    \"16:9\": (1920, 1080),\n    \"21:9\": (2520, 1080),\n}\n\nVARIATION_MAP = {\n    \"copy_replace\": \"text\",\n    \"style_scene\": \"style\",\n    \"layout_composition\": \"layout\",\n    \"mixed\": \"mix\"\n}\n\n\ndef ensure_memory_scene_capacity(required_count: int) -> None:\n    scenes = SKILL_REGISTRY[\"quiz_memory_garden_frame\"][\"scenes\"]\n    used_keys = {scene[\"scene_key\"] for scene in scenes}\n    base = list(scenes)\n    base_size = len(base)\n    round_index = 1\n    while len(scenes) < required_count:\n        for base_index in range(base_size):\n            if len(scenes) >= required_count:\n                break\n            scene = {\n                \"environment\": base[base_index][\"environment\"],\n                \"plants\": base[(base_index + round_index) % base_size][\"plants\"],\n                \"props\": base[(base_index + 2 * round_index)\
+          \ % base_size][\"props\"],\n                \"lighting\": base[(base_index + 3 * round_index) % base_size][\"lighting\"]\n            }\n            scene[\"scene_key\"] = (\n                f\"{base[base_index]['scene_key']}_combo_{round_index:02d}\"\n            )\n            if scene[\"scene_key\"] not in used_keys:\n                scenes.append(scene)\n                used_keys.add(scene[\"scene_key\"])\n        round_index += 1\n\n\ndef main(\n    mc_skill_id_source: str,\n    mc_topic_id_source: str,\n    mc_image_prompt_source: str,\n    mc_channel_source: str,\n    mc_size_source: str,\n    mc_language_source: str,\n    mc_variation_strategy_source: str,\n    mc_generation_count_source\n) -> dict:\n    skill_id = str(mc_skill_id_source or \"\").strip()\n    topic_id = str(mc_topic_id_source or \"\").strip()\n    image_prompt = str(mc_image_prompt_source or \"\").strip()\n    channel = str(mc_channel_source or \"\").strip().upper()\n    size = str(mc_size_source or \"\"\
+          ).strip()\n    language = str(mc_language_source or \"\").strip().lower()\n    variation_strategy = str(mc_variation_strategy_source or \"\").strip().lower()\n    generation_count = int(mc_generation_count_source or 0)\n\n    if skill_id not in SKILL_REGISTRY:\n        raise ValueError(f\"Unsupported skill_id: {skill_id}\")\n    if not topic_id or not image_prompt:\n        raise ValueError(\"topic_id and image_prompt are required\")\n    if size not in TARGET_PIXELS:\n        raise ValueError(f\"Unsupported size: {size}\")\n    if variation_strategy not in VARIATION_MAP:\n        raise ValueError(f\"Unsupported variation_strategy: {variation_strategy}\")\n    if generation_count not in {10, 15, 20}:\n        raise ValueError(\"generation_count must be 10, 15 or 20\")\n    if skill_id == \"quiz_memory_garden_frame\":\n        ensure_memory_scene_capacity(generation_count)\n\n    if skill_id in {\"quiz_memory_garden_frame\", \"quiz_style_portrait\"}:\n        language_variant_mode\
+          \ = \"none\"\n    elif skill_id == \"quiz_birth_month_grid\" and \"C\" in {\"A\", \"B\"}:\n        language_variant_mode = \"none\"\n    else:\n        language_variant_mode = \"model_text\"\n\n    timestamp = datetime.datetime.now(datetime.timezone.utc).strftime(\"%Y%m%d%H%M%S\")\n    run_id = f\"img_{timestamp}_{uuid.uuid4().hex[:8]}\"\n    width, height = TARGET_PIXELS[size]\n    language_rule = (\n        f\"\\n\\nRender all visible copy in language code {language}. \"\n        \"Use natural spelling and grammar. Keep the same layout, typography hierarchy, \"\n        \"font size relationships, colors, spacing and element positions.\"\n    )\n    jobs = []\n    for idx in range(1, generation_count + 1):\n        payload = {\n            \"parent_job_id\": run_id,\n            \"candidate_id\": run_id,\n            \"routing\": {\n                \"skill_id\": skill_id,\n                \"production_mode\": \"C\",\n                \"variation_strategy\": VARIATION_MAP[variation_strategy]\n\
+          \            },\n            \"batch_cursor\": {\"idx\": idx, \"total\": generation_count, \"version\": 1},\n            \"business_input\": {\n                \"topic_id\": topic_id,\n                \"country\": \"\",\n                \"language\": language,\n                \"copywriting\": \"\",\n                \"sub_copy_list\": [],\n                \"reference_image_url\": \"\",\n                \"custom_prompt\": image_prompt,\n                \"reject_reason\": \"\"\n            },\n            \"delivery_spec\": {\n                \"aspect_ratio\": size,\n                \"channels\": [{\n                    \"channel\": channel,\n                    \"size_code\": size,\n                    \"width\": width,\n                    \"height\": height,\n                    \"format\": \"jpg\"\n                }]\n            }\n        }\n        engine_result = skill_engine_main(payload)\n        prompt = engine_result[\"sp_compiled_prompt_text\"]\n        if language_variant_mode\
+          \ == \"model_text\":\n            prompt += language_rule\n        jobs.append({\n            \"idx\": idx,\n            \"language\": language if language_variant_mode == \"model_text\" else \"\",\n            \"scene_key\": engine_result.get(\"sp_generation_scene_key\", \"\"),\n            \"request\": {\n                \"model\": \"gemini-3.1-flash-lite-image\",\n                \"input\": [{\"type\": \"text\", \"text\": prompt}],\n                \"response_format\": {\n                    \"type\": \"image\",\n                    \"aspect_ratio\": size,\n                    \"image_size\": \"1K\"\n                }\n            }\n        })\n    return {\"mc_request_json\": jobs}"
+        variables:
+        - value_selector:
+          - '1811000000001'
+          - skill_id
+          variable: mc_skill_id_source
+        - value_selector:
+          - '1811000000001'
+          - topic_id
+          variable: mc_topic_id_source
+        - value_selector:
+          - '1811000000001'
+          - image_prompt
+          variable: mc_image_prompt_source
+        - value_selector:
+          - '1811000000001'
+          - channel
+          variable: mc_channel_source
+        - value_selector:
+          - '1811000000001'
+          - size
+          variable: mc_size_source
+        - value_selector:
+          - '1811000000001'
+          - language
+          variable: mc_language_source
+        - value_selector:
+          - '1811000000001'
+          - variation_strategy
+          variable: mc_variation_strategy_source
+        - value_selector:
+          - '1811000000001'
+          - generation_count
+          variable: mc_generation_count_source
+        outputs:
+          mc_request_json:
+            type: array[object]
+      height: 760
+      id: '1811000000006'
+      position:
+        x: 950
+        y: 480
+      positionAbsolute:
+        x: 950
+        y: 480
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 280
+      zIndex: 0
+    - data:
+        title: 汇总所选模式
+        type: variable-aggregator
+        output_type: array[object]
+        variables:
+        - - '1811000000004'
+          - ma_request_json
+        - - '1811000000005'
+          - mb_request_json
+        - - '1811000000006'
+          - mc_request_json
+      height: 90
+      id: '1811000000007'
+      position:
+        x: 1270
+        y: 300
+      positionAbsolute:
+        x: 1270
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 0
+    - data:
+        title: 规范化创意任务数组
+        type: code
+        code_language: python3
+        code: "import json\n\n\ndef main(aggregated_jobs_source) -> dict:\n    # Variable Aggregator可能返回array[object]或array[array[object]]。\n    value = aggregated_jobs_source\n    if isinstance(value, str):\n        value = json.loads(value)\n    if not isinstance(value, list):\n        raise ValueError(\"Aggregated generation jobs must be a list\")\n    flattened = []\n    for item in value:\n        if isinstance(item, dict):\n            flattened.append(item)\n        elif isinstance(item, list):\n            for nested_item in item:\n                if not isinstance(nested_item, dict):\n                    raise ValueError(\"Each generation job must be an object\")\n                flattened.append(nested_item)\n        else:\n            raise ValueError(\"Invalid generation job item type\")\n    if not flattened:\n        raise ValueError(\"No generation jobs were produced\")\n    flattened.sort(key=lambda item: int(item.get(\"idx\", 0)))\n    return {\"normalized_generation_jobs\"\
+          : flattened}"
+        variables:
+        - value_selector:
+          - '1811000000007'
+          - output
+          variable: aggregated_jobs_source
+        outputs:
+          normalized_generation_jobs:
+            type: array[object]
+      height: 160
+      id: '1811000000014'
+      position:
+        x: 1530
+        y: 300
+      positionAbsolute:
+        x: 1530
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 270
+      zIndex: 0
+    - data:
+        title: 遍历目标语种
+        type: iteration
+        iterator_input_type: array[object]
+        iterator_selector:
+        - '1811000000014'
+        - normalized_generation_jobs
+        output_selector:
+        - '1811000000011'
+        - lp_language_result_json
+        output_type: array[string]
+        is_parallel: true
+        parallel_nums: 3
+        start_node_id: 1811000000008start
+        error_handle_mode: continue-on-error
+        width: 2540
+        height: 360
+      height: 360
+      id: '1811000000008'
+      position:
+        x: 1840
+        y: 300
+      positionAbsolute:
+        x: 1840
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 2540
+      zIndex: 1
+    - data:
+        title: ''
+        type: iteration-start
+        isInIteration: true
+        selected: false
+      draggable: false
+      height: 48
+      id: 1811000000008start
+      parentId: '1811000000008'
+      position:
+        x: 40
+        y: 130
+      positionAbsolute:
+        x: 1880
+        y: 430
+      selectable: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1002
+    - data:
+        title: 组装返回结果
+        type: code
+        code_language: python3
+        code: "import json\n\n\ndef main(\n    result_items_source,\n    result_mode_source: str,\n    result_channel_source: str,\n    result_size_source: str,\n    result_language_source: str,\n    result_expected_count_source\n) -> dict:\n    items = []\n    failed_count = 0\n    for item in result_items_source or []:\n        if isinstance(item, str):\n            items.append(json.loads(item))\n        elif isinstance(item, dict):\n            items.append(item)\n        else:\n            failed_count += 1\n    expected_count = int(result_expected_count_source or 0)\n    failed_count += max(0, expected_count - len(items) - failed_count)\n    code = 200 if failed_count == 0 else 502\n    msg = \"success\" if code == 200 else f\"{failed_count} generation task(s) failed\"\n    data = {\n        \"mode\": result_mode_source,\n        \"channel\": result_channel_source,\n        \"size\": result_size_source,\n        \"language\": result_language_source,\n        \"requested_count\": expected_count,\n\
+          \        \"delivered_count\": len(items),\n        \"failed_count\": failed_count,\n        \"items\": items\n    }\n    return {\n        \"result_code\": code,\n        \"result_msg\": msg,\n        \"result_data\": data\n    }"
+        variables:
+        - value_selector:
+          - '1811000000008'
+          - output
+          variable: result_items_source
+        - value_selector:
+          - '1811000000002'
+          - validated_mode
+          variable: result_mode_source
+        - value_selector:
+          - '1811000000002'
+          - validated_channel
+          variable: result_channel_source
+        - value_selector:
+          - '1811000000002'
+          - validated_size
+          variable: result_size_source
+        - value_selector:
+          - '1811000000002'
+          - validated_language
+          variable: result_language_source
+        - value_selector:
+          - '1811000000002'
+          - expected_generation_count
+          variable: result_expected_count_source
+        outputs:
+          result_code:
+            type: number
+          result_msg:
+            type: string
+          result_data:
+            type: object
+      height: 260
+      id: '1811000000012'
+      position:
+        x: 4390
+        y: 300
+      positionAbsolute:
+        x: 4390
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 260
+      zIndex: 0
+    - data:
+        title: 结束
+        type: end
+        outputs:
+        - variable: code
+          value_selector:
+          - '1811000000012'
+          - result_code
+          value_type: number
+        - variable: msg
+          value_selector:
+          - '1811000000012'
+          - result_msg
+          value_type: string
+        - variable: data
+          value_selector:
+          - '1811000000012'
+          - result_data
+          value_type: object
+      height: 160
+      id: '1811000000013'
+      position:
+        x: 4690
+        y: 300
+      positionAbsolute:
+        x: 4690
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 0
+    - data:
+        code: "import json\n\n\nTARGET_DIMENSIONS = {\n    \"1:1\": (1080, 1080),\n    \"3:2\": (1620, 1080),\n    \"2:3\": (1080, 1620),\n    \"3:4\": (1080, 1440),\n    \"4:3\": (1440, 1080),\n    \"4:5\": (1080, 1350),\n    \"5:4\": (1350, 1080),\n    \"9:16\": (1080, 1920),\n    \"16:9\": (1920, 1080),\n    \"21:9\": (2520, 1080),\n}\n\n\ndef main(item=None, size_source=\"1:1\") -> dict:\n    if isinstance(item, dict):\n        job = item\n    elif isinstance(item, list) and len(item) == 1 and isinstance(item[0], dict):\n        job = item[0]\n    elif isinstance(item, str):\n        job = json.loads(item)\n    else:\n        raise ValueError(\"Iteration item must be a generation job object\")\n\n    req = job.get(\"request\") or {}\n    inputs = req.get(\"input\") or []\n    prompts = []\n    refs = []\n    for entry in inputs:\n        if not isinstance(entry, dict):\n            continue\n        if entry.get(\"type\") == \"text\" and entry.get(\"text\"):\n            prompts.append(str(entry[\"\
+          text\"]).strip())\n        elif entry.get(\"type\") == \"image\" and entry.get(\"uri\"):\n            refs.append(str(entry[\"uri\"]).strip())\n\n    resp_fmt = req.get(\"response_format\") or {}\n    size = str(size_source or resp_fmt.get(\"aspect_ratio\") or \"1:1\").strip()\n    aspect_ratio = str(resp_fmt.get(\"aspect_ratio\") or size or \"1:1\").strip()\n    if size not in TARGET_DIMENSIONS:\n        raise ValueError(f\"Unsupported size: {size}\")\n    width, height = TARGET_DIMENSIONS[size]\n\n    return {\n        \"prompt\": \"\\n\\n\".join(prompts),\n        \"ref_urls\": \"\\n\".join(refs),\n        \"aspect_ratio\": aspect_ratio,\n        \"width\": width,\n        \"height\": height,\n        \"language\": str(job.get(\"language\") or \"\").strip(),\n        \"idx\": int(job.get(\"idx\") or 0),\n    }\n"
+        code_language: python3
+        desc: 拆包 A/B/C 模式生成的任务对象，提取提示词、参考图 URL、画幅比例与目标像素。
+        outputs:
+          aspect_ratio:
+            children: null
+            type: string
+          height:
+            children: null
+            type: number
+          idx:
+            children: null
+            type: number
+          language:
+            children: null
+            type: string
+          prompt:
+            children: null
+            type: string
+          ref_urls:
+            children: null
+            type: string
+          width:
+            children: null
+            type: number
+        selected: false
+        title: 拆包创意生图任务
+        type: code
+        variables:
+        - value_selector:
+          - '1811000000008'
+          - item
+          value_type: object
+          variable: item
+        - value_selector:
+          - '1811000000002'
+          - validated_size
+          value_type: string
+          variable: size_source
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+      height: 88
+      id: unpack_job
+      parentId: '1811000000008'
+      position:
+        x: 140
+        y: 120
+      positionAbsolute:
+        x: 1980
+        y: 420
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        selected: false
+        type: tool
+        title: 生成当前语种图片 (Universal Image Generator)
+        desc: 调用 Universal Image Generator 生成目标比例图片并上传 OSS。
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: Prompt
+            ja_JP: Prompt
+            pt_BR: Prompt
+            zh_Hans: Prompt
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: prompt
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: 参考图 URLs
+            ja_JP: 参考图 URLs
+            pt_BR: 参考图 URLs
+            zh_Hans: 参考图 URLs
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: reference_image_urls
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: '1:1'
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: 画幅比例
+            ja_JP: 画幅比例
+            pt_BR: 画幅比例
+            zh_Hans: 画幅比例
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: aspect_ratio
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: false
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: 允许生成文字
+            ja_JP: 允许生成文字
+            pt_BR: 允许生成文字
+            zh_Hans: 允许生成文字
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: include_text
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: 额外约束
+            ja_JP: 额外约束
+            pt_BR: 额外约束
+            zh_Hans: 额外约束
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: extra_requirements
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: false
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: 生成私有签名链接
+            ja_JP: 生成私有签名链接
+            pt_BR: 生成私有签名链接
+            zh_Hans: 生成私有签名链接
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: signed_url
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        params:
+          aspect_ratio: ''
+          extra_requirements: ''
+          include_text: ''
+          prompt: ''
+          reference_image_urls: ''
+          signed_url: ''
+        plugin_id: null
+        plugin_unique_identifier: null
+        provider_icon:
+          background: '#FFEAD5'
+          content: 🤖
+        provider_icon_dark: null
+        provider_id: f461395b-f5f9-492b-8dad-f22758dd314c
+        provider_name: Universal Image Generator
+        provider_show_name: Universal Image Generator
+        provider_type: workflow
+        tool_configurations:
+          aspect_ratio:
+            type: variable
+            value:
+            - unpack_job
+            - aspect_ratio
+          include_text:
+            type: constant
+            value: true
+          prompt:
+            type: variable
+            value:
+            - unpack_job
+            - prompt
+          reference_image_urls:
+            type: variable
+            value:
+            - unpack_job
+            - ref_urls
+          signed_url:
+            type: constant
+            value: false
+        tool_description: 通用生图工具。Code 节点调用 Gemini Nano Banana 2 Lite，Base64 插件转换 File/Blob，再通过阿里云 OSS 插件上传。
+        tool_label: Universal Image Generator
+        tool_name: Image_Generator
+        tool_node_version: '2'
+        tool_parameters: {}
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+      height: 88
+      id: generate_image
+      parentId: '1811000000008'
+      position:
+        x: 430
+        y: 120
+      positionAbsolute:
+        x: 2270
+        y: 420
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\n\n\ndef _find_url(value) -> str:\n    if isinstance(value, dict):\n        for key in (\"image_url\", \"file_url\", \"url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"http://\", \"https://\")):\n                return item.strip()\n        for item in value.values():\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")):\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_url(json.loads(text))\n            except Exception:\n                return \"\"\n    return \"\"\n\n\ndef main(imggen_json=None, imggen_text=\"\") -> dict:\n    url =\
+          \ _find_url(imggen_json) or _find_url(imggen_text)\n    if not url:\n        raise RuntimeError(\"Universal Image Generator returned no valid image_url\")\n    return {\"source_url\": url}\n"
+        code_language: python3
+        desc: 提取 Universal Image Generator 返回的生图 OSS URL。
+        outputs:
+          source_url:
+            children: null
+            type: string
+        selected: false
+        title: 解析生图URL
+        type: code
+        variables:
+        - value_selector:
+          - generate_image
+          - json
+          value_type: array[object]
+          variable: imggen_json
+        - value_selector:
+          - generate_image
+          - text
+          value_type: string
+          variable: imggen_text
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+      height: 88
+      id: parse_gen_result
+      parentId: '1811000000008'
+      position:
+        x: 720
+        y: 120
+      positionAbsolute:
+        x: 2560
+        y: 420
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        selected: false
+        type: tool
+        title: 下载生图OSS文件
+        desc: 通过 OSS 插件下载生图文件用于精确裁切到目标渠道尺寸。
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The URL of the file in Alibaba Cloud OSS
+            ja_JP: The URL of the file in Alibaba Cloud OSS
+            pt_BR: A URL do arquivo no Alibaba Cloud OSS
+            zh_Hans: 阿里云OSS中文件的URL
+          input_schema: null
+          label:
+            en_US: OSS File URL
+            ja_JP: OSS File URL
+            pt_BR: URL do Arquivo OSS
+            zh_Hans: OSS文件URL
+          llm_description: The URL of the file in Alibaba Cloud OSS
+          max: null
+          min: null
+          multiple: false
+          name: file_url
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        params:
+          file_url: ''
+        plugin_id: sawyer-shi/aliyun_oss
+        plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=78e26e672247e140affa3a3cecde8908b721f8da33aac703bda47a176234c955.png
+        provider_id: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_name: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_show_name: 阿里云OSS云存储
+        provider_type: builtin
+        tool_configurations: {}
+        tool_description: 通过URL获取阿里云OSS中的文件内容
+        tool_label: 下载OSS文件
+        tool_name: get_file_by_url
+        tool_node_version: '2'
+        tool_parameters:
+          file_url:
+            type: mixed
+            value: '{{#parse_gen_result.source_url#}}'
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+      height: 88
+      id: download_generated
+      parentId: '1811000000008'
+      position:
+        x: 1010
+        y: 120
+      positionAbsolute:
+        x: 2850
+        y: 420
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 取下载结果中的第一张图片文件。
+        extract_by:
+          enabled: true
+          serial: '1'
+        filter_by:
+          enabled: false
+        limit:
+          enabled: false
+          size: 10
+        order_by:
+          enabled: false
+        selected: false
+        title: 取生图首文件
+        type: list-operator
+        var_type: array[file]
+        variable:
+        - download_generated
+        - files
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+      height: 88
+      id: first_generated_file
+      parentId: '1811000000008'
+      position:
+        x: 1280
+        y: 120
+      positionAbsolute:
+        x: 3120
+        y: 420
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 170
+      zIndex: 1001
+    - data:
+        selected: false
+        type: tool
+        title: 按目标尺寸精确裁切
+        desc: 按渠道目标像素宽高精确裁切。
+        provider_id: sawyer-shi/image_toolbox/image_toolbox
+        provider_name: sawyer-shi/image_toolbox/image_toolbox
+        provider_type: builtin
+        plugin_id: sawyer-shi/image_toolbox
+        plugin_unique_identifier: sawyer-shi/image_toolbox:0.0.1@06f0eec5ff2856570f35fa160014284c5b9cd7c4ebbfe3f6d8ae6dbade9023de
+        tool_node_version: '2'
+        tool_name: image_resize_crop
+        tool_label: 图片裁剪调整
+        tool_description: 使用裁剪策略将图片调整为指定宽高。
+        tool_configurations: {}
+        tool_parameters:
+          custom_height:
+            type: variable
+            value:
+            - unpack_job
+            - height
+          custom_width:
+            type: variable
+            value:
+            - unpack_job
+            - width
+          image_file:
+            type: variable
+            value:
+            - first_generated_file
+            - first_record
+          preset_size:
+            type: constant
+            value: none
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+      height: 88
+      id: crop_to_target
+      parentId: '1811000000008'
+      position:
+        x: 1490
+        y: 120
+      positionAbsolute:
+        x: 3330
+        y: 420
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 取裁切结果中的第一张图片文件。
+        extract_by:
+          enabled: true
+          serial: '1'
+        filter_by:
+          enabled: false
+        limit:
+          enabled: false
+          size: 10
+        order_by:
+          enabled: false
+        selected: false
+        title: 取裁切首文件
+        type: list-operator
+        var_type: array[file]
+        variable:
+        - crop_to_target
+        - files
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+      height: 88
+      id: first_cropped_file
+      parentId: '1811000000008'
+      position:
+        x: 1760
+        y: 120
+      positionAbsolute:
+        x: 3600
+        y: 420
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 170
+      zIndex: 1001
+    - data:
+        selected: false
+        is_team_authorization: true
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The file to upload
+            ja_JP: The file to upload
+            pt_BR: O arquivo a ser enviado
+            zh_Hans: 要上传的文件
+          input_schema: null
+          label:
+            en_US: File
+            ja_JP: File
+            pt_BR: Arquivo
+            zh_Hans: 文件
+          llm_description: The file to upload
+          max: null
+          min: null
+          multiple: false
+          name: file
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The first-level directory name under the bucket
+            ja_JP: The first-level directory name under the bucket
+            pt_BR: O diretório de primeiro nível sob o bucket
+            zh_Hans: Bucket下的一级目录名称
+          input_schema: null
+          label:
+            en_US: Directory
+            ja_JP: Directory
+            pt_BR: Diretório
+            zh_Hans: 一级目录（例如：test）
+          llm_description: The first-level directory name under the bucket
+          max: null
+          min: null
+          multiple: false
+          name: directory
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            ja_JP: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            pt_BR: O nome do arquivo a ser usado ao armazenar o arquivo no OSS (opcional, o padrão é o nome original do arquivo carregado)
+            zh_Hans: 在OSS中存储文件时使用的文件名（可选，默认为用户上传的原始文件名）
+          input_schema: null
+          label:
+            en_US: File Name
+            ja_JP: File Name
+            pt_BR: Nome do Arquivo
+            zh_Hans: 文件名
+          llm_description: The filename to use when storing the file in OSS, optional, default is the original filename of the uploaded file
+          max: null
+          min: null
+          multiple: false
+          name: filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: filename
+          form: llm
+          human_description:
+            en_US: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            ja_JP: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            pt_BR: 'A forma de compor o nome do arquivo armazenado no OSS. ''filename'': usar o nome original do arquivo; ''filename_timestamp'': usar o nome original do arquivo mais carimbo de data/hora'
+            zh_Hans: 存储在OSS上的文件名组成方式。'filename'：使用原始文件名；'filename_timestamp'：使用原始文件名加上时间戳
+          input_schema: null
+          label:
+            en_US: Filename Mode
+            ja_JP: Filename Mode
+            pt_BR: Modo de Nome do Arquivo
+            zh_Hans: 文件名组成
+          llm_description: The way to compose the filename stored in OSS
+          max: null
+          min: null
+          multiple: false
+          name: filename_mode
+          options:
+          - icon: ''
+            label:
+              en_US: Filename
+              ja_JP: Filename
+              pt_BR: Nome do Arquivo
+              zh_Hans: 纯文件名
+            value: filename
+          - icon: ''
+            label:
+              en_US: Filename + Timestamp
+              ja_JP: Filename + Timestamp
+              pt_BR: Nome do Arquivo + Carimbo de Data/Hora
+              zh_Hans: 文件名+时间戳数字
+            value: filename_timestamp
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: no_subdirectory
+          form: llm
+          human_description:
+            en_US: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            ja_JP: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            pt_BR: 'Modo de estrutura de diretório para armazenar arquivos. ''no_subdirectory'': armazenar diretamente no diretório especificado; ''yyyy_mm_dd_hierarchy'': armazenar em hierarquia de data (ano/mês/dia); ''yyyy_mm_dd_combined'': armazenar em diretório de data combinada (yyyymmdd)'
+            zh_Hans: 存储文件的目录结构模式。'no_subdirectory'：直接存储在指定目录；'yyyy_mm_dd_hierarchy'：按日期层级存储（年/月/日）；'yyyy_mm_dd_combined'：按合并日期目录存储（年月日）
+          input_schema: null
+          label:
+            en_US: Parent Directory Mode
+            ja_JP: Parent Directory Mode
+            pt_BR: Modo de Diretório Pai
+            zh_Hans: 文件上级目录结构
+          llm_description: Directory structure mode for storing files
+          max: null
+          min: null
+          multiple: false
+          name: directory_mode
+          options:
+          - icon: ''
+            label:
+              en_US: No Subdirectory
+              ja_JP: No Subdirectory
+              pt_BR: Sem Subdiretório
+              zh_Hans: 无子目录
+            value: no_subdirectory
+          - icon: ''
+            label:
+              en_US: Year/Month/Day Hierarchy
+              ja_JP: Year/Month/Day Hierarchy
+              pt_BR: Hierarquia Ano/Mês/Dia
+              zh_Hans: 年月日层级子目录
+            value: yyyy_mm_dd_hierarchy
+          - icon: ''
+            label:
+              en_US: Combined Date Directory
+              ja_JP: Combined Date Directory
+              pt_BR: Diretório de Data Combinada
+              zh_Hans: 年月日一体子目录
+            value: yyyy_mm_dd_combined
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Whether to sign the URL (public access) (optional, no signature by default)
+            ja_JP: Whether to sign the URL (public access) (optional, no signature by default)
+            pt_BR: Se deve assinar a URL (acesso público) (opcional, sem assinatura por padrão)
+            zh_Hans: 是否对URL进行签名（公开访问）（可选，默认为不签名）
+          input_schema: null
+          label:
+            en_US: signed
+            ja_JP: signed
+            pt_BR: assinatura
+            zh_Hans: 签名
+          llm_description: Whether to sign the URL, if sign then the file can be public access (optional, no signature by default)
+          max: null
+          min: null
+          multiple: false
+          name: signed
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            ja_JP: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            pt_BR: Período de validade da assinatura, unidade de segundos (opcional, o padrão é 3600 segundos)
+            zh_Hans: 签名有效期，单位秒（可选，默认为3600秒）
+          input_schema: null
+          label:
+            en_US: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            ja_JP: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            pt_BR: Validade da assinatura
+            zh_Hans: 签名有效期(私有-非公共访问-完全账号权限控制：满足这三个条件设置才有效，单位秒)
+          llm_description: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+          max: null
+          min: null
+          multiple: false
+          name: sign_expired
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        params:
+          directory: ''
+          directory_mode: ''
+          file: ''
+          filename: ''
+          filename_mode: ''
+          sign_expired: ''
+          signed: ''
+        plugin_id: sawyer-shi/aliyun_oss
+        plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=78e26e672247e140affa3a3cecde8908b721f8da33aac703bda47a176234c955.png
+        provider_icon_dark: null
+        provider_id: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_name: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_show_name: 阿里云OSS云存储
+        provider_type: builtin
+        title: 上传成品到OSS
+        tool_configurations: {}
+        tool_description: 上传本地文件到阿里云OSS并返回文件URL
+        tool_label: 上传文件到OSS
+        tool_name: upload_file
+        tool_node_version: '2'
+        tool_parameters:
+          directory:
+            type: constant
+            value: quiz/upload/image
+          directory_mode:
+            type: constant
+            value: yyyy_mm_dd_combined
+          file:
+            type: variable
+            value:
+            - first_cropped_file
+            - first_record
+          filename:
+            type: mixed
+            value: null
+          filename_mode:
+            type: constant
+            value: filename_timestamp
+          sign_expired:
+            type: constant
+            value: 3600
+          signed:
+            type: constant
+            value: false
+        type: tool
+        isInIteration: true
+        desc: 通过阿里云 OSS 插件上传最终渠道成品图。
+        isInLoop: false
+        iteration_id: '1811000000008'
+      height: 88
+      id: upload_final_oss
+      parentId: '1811000000008'
+      position:
+        x: 1970
+        y: 120
+      positionAbsolute:
+        x: 3810
+        y: 420
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\n\n\ndef _find_url(value) -> str:\n    if isinstance(value, dict):\n        for key in (\"file_url\", \"image_url\", \"url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"http://\", \"https://\")):\n                return item.strip()\n        for item in value.values():\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")):\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_url(json.loads(text))\n            except Exception:\n                return \"\"\n    return \"\"\n\n\ndef main(\n    oss_json=None,\n    oss_text=\"\",\n    lp_language_source=\"\
+          \",\n    lp_channel_source=\"\",\n    lp_size_source=\"\",\n    width=0,\n    height=0,\n) -> dict:\n    final_url = _find_url(oss_json) or _find_url(oss_text)\n    if not final_url:\n        raise RuntimeError(\"OSS upload returned no valid final URL\")\n    result = {\n        \"channel\": str(lp_channel_source or \"\"),\n        \"size\": str(lp_size_source or \"\"),\n        \"width\": int(width or 0),\n        \"height\": int(height or 0),\n        \"format\": \"jpg\",\n        \"url\": final_url,\n    }\n    lang = str(lp_language_source or \"\").strip()\n    if lang:\n        result[\"language\"] = lang\n    return {\"lp_language_result_json\": json.dumps(result, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 提取 OSS 插件上传后的成品 URL，保持原下游组装节点契约。
+        outputs:
+          lp_language_result_json:
+            children: null
+            type: string
+        selected: false
+        title: 整理渠道成品结果
+        type: code
+        variables:
+        - value_selector:
+          - upload_final_oss
+          - json
+          value_type: array[object]
+          variable: oss_json
+        - value_selector:
+          - upload_final_oss
+          - text
+          value_type: string
+          variable: oss_text
+        - value_selector:
+          - unpack_job
+          - language
+          value_type: string
+          variable: lp_language_source
+        - value_selector:
+          - '1811000000002'
+          - validated_channel
+          value_type: string
+          variable: lp_channel_source
+        - value_selector:
+          - '1811000000002'
+          - validated_size
+          value_type: string
+          variable: lp_size_source
+        - value_selector:
+          - unpack_job
+          - width
+          value_type: number
+          variable: width
+        - value_selector:
+          - unpack_job
+          - height
+          value_type: number
+          variable: height
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1811000000008'
+      height: 88
+      id: '1811000000011'
+      parentId: '1811000000008'
+      position:
+        x: 2240
+        y: 120
+      positionAbsolute:
+        x: 4080
+        y: 420
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    viewport:
+      x: 0
+      y: 180
+      zoom: 0.55

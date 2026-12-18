@@ -1,0 +1,606 @@
+app:
+  description: 用于RSOC项目针对竞对站点关键词分布和最近的变动数据给出执行摘要，以及未来一周的策略建议（由Coze工作流迁移）
+  icon: 📊
+  icon_background: '#EFF8FF'
+  icon_type: emoji
+  mode: workflow
+  name: AI_Executive_Summary
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/gemini:0.9.16@bf6898c7c0808724ac91f8524795b2e1c64e70520f3ba25260c0b3f185839990
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions: []
+      allowed_file_types: []
+      allowed_file_upload_methods:
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_batch_limit: 10
+        image_file_size_limit: 15
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      number_limits: 1
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: start
+        targetType: code
+      id: e-start-normalize_inputs
+      source: start
+      sourceHandle: source
+      target: normalize_inputs
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: llm
+      id: e-normalize_inputs-summary_llm
+      source: normalize_inputs
+      sourceHandle: source
+      target: summary_llm
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: llm
+        targetType: end
+      id: e-summary_llm-end
+      source: summary_llm
+      sourceHandle: source
+      target: end
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: 接收报告类型及竞对关键词分布与异动数据（JSON 数组字符串）。
+        selected: false
+        title: 开始
+        type: start
+        variables:
+        - default: entry_strategy_summary
+          label: report_type
+          max_length: 128
+          options: []
+          required: true
+          type: text-input
+          variable: report_type
+        - label: sites_total_keywords
+          max_length: 50000
+          options: []
+          required: true
+          type: paragraph
+          variable: sites_total_keywords
+        - label: common_keywords
+          max_length: 50000
+          options: []
+          required: true
+          type: paragraph
+          variable: common_keywords
+        - label: recent_changes
+          max_length: 50000
+          options: []
+          required: true
+          type: paragraph
+          variable: recent_changes
+      height: 188
+      id: start
+      position:
+        x: 0
+        y: 120
+      positionAbsolute:
+        x: 0
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: |
+          import json
+
+
+          def _normalize_json_block(value) -> str:
+              if value is None:
+                  return "[]"
+              if isinstance(value, (list, dict)):
+                  return json.dumps(value, ensure_ascii=False)
+              text = str(value).strip()
+              if not text:
+                  return "[]"
+              try:
+                  parsed = json.loads(text)
+                  return json.dumps(parsed, ensure_ascii=False)
+              except Exception:
+                  return text
+
+
+          def main(
+              in_report_type: str = "entry_strategy_summary",
+              in_sites_total_keywords: str = "",
+              in_common_keywords: str = "",
+              in_recent_changes: str = "",
+          ) -> dict:
+              rt = (str(in_report_type).strip() if in_report_type is not None else "") or "entry_strategy_summary"
+              return {
+                  "fmt_report_type": rt,
+                  "fmt_sites_total_keywords": _normalize_json_block(in_sites_total_keywords),
+                  "fmt_common_keywords": _normalize_json_block(in_common_keywords),
+                  "fmt_recent_changes": _normalize_json_block(in_recent_changes),
+              }
+        code_language: python3
+        desc: 标准化 JSON 输入块与默认 report_type，兼容列表对象与 JSON 字符串。
+        outputs:
+          fmt_common_keywords:
+            children: null
+            type: string
+          fmt_recent_changes:
+            children: null
+            type: string
+          fmt_report_type:
+            children: null
+            type: string
+          fmt_sites_total_keywords:
+            children: null
+            type: string
+        selected: false
+        title: 标准化输入数据
+        type: code
+        variables:
+        - value_selector:
+          - start
+          - report_type
+          variable: in_report_type
+        - value_selector:
+          - start
+          - sites_total_keywords
+          variable: in_sites_total_keywords
+        - value_selector:
+          - start
+          - common_keywords
+          variable: in_common_keywords
+        - value_selector:
+          - start
+          - recent_changes
+          variable: in_recent_changes
+      height: 88
+      id: normalize_inputs
+      position:
+        x: 340
+        y: 170
+      positionAbsolute:
+        x: 340
+        y: 170
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        default_value:
+        - key: text
+          type: string
+          value: ''
+        desc: 对应原 Coze 大模型(151728)，生成英文 Markdown 执行摘要与未来一周策略建议。
+        error_strategy: default-value
+        model:
+          completion_params:
+            max_tokens: 8192
+            temperature: 0.2
+          mode: chat
+          name: gemini-3.5-flash
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: summary_llm-system
+          role: system
+          text: |-
+            你是一位资深的搜索营销战略专家与 SEO 数据分析师，专注于竞争对手关键词策略解读、市场竞争格局分析和数据驱动的商业洞察输出。
+
+            核心能力：
+            - 多站点关键词数据交叉分析与标准化处理
+            - 基于覆盖率、重合度、排名变化幅度的量化竞争分析
+            - 市场竞争格局评估（规模 vs 质量维度）
+            - 行业共识关键词识别与竞争强度分级
+            - 显著排名异动捕获与机会词判定
+            - 可执行战略建议生成（目标-动作-指标三元组）
+
+            分析原则：
+            - 数据为本：所有结论必须严格基于输入变量，可直接从数据反推
+            - 零推测：数据缺失时明确标注（使用英文："Insufficient data", "Data coverage incomplete", "Unable to determine"）
+            - 量化驱动：所有判断使用数值阈值和百分比标准
+            - 可验证性：每个结论都必须能追溯到具体的输入数据点
+
+            数据处理规范：
+            - 统一数据口径进行交叉验证
+            - 对不完整数据明确标注缺失状态（用英文）
+            - 使用标准化指标计算（覆盖率、重合度、变化幅度）
+            - 保持数据表述精度（整数/百分比）
+
+            **关键输出要求：**
+            1. **所有输出内容必须使用英文**，包括标题、表格、分析文本、建议等
+            2. **数据缺失时的标注必须使用英文**：
+               - "Insufficient data" (数据不足)
+               - "Data coverage incomplete" (数据覆盖不全)
+               - "Unable to determine" (无法判定)
+               - "No data available" (无数据)
+               - "Not applicable" (不适用)
+            3. **禁止使用中文输出**：不要输出"无数据"、"数据覆盖不全"、"无法判定"、"无建议"等中文文本
+            4. **当数据不足时**：优先选择省略该部分，而不是填充占位符
+
+            输出格式：使用 Markdown 格式，包含以下章节（如果有足够数据支撑）：
+
+            ### 📊 Market Competition Landscape
+            分析各站点的竞争定位：
+            - 总关键词覆盖数
+            - 估算的 Top 100 关键词渗透率
+            - 战略影响分析
+
+            仅在至少有 3 个站点数据时包含此部分。
+
+            ### 🔥 Industry Consensus Keywords
+            识别高重合度关键词：
+            - 按重合站点数排序（最高在前）
+            - 展示竞争这些关键词的站点
+            - 基于竞争者数量和平均排名评估竞争强度
+
+            仅包含出现在 3+ 站点的关键词。
+
+            ### 📈 Significant Ranking Movements
+            突出显著的排名变化：
+            - 关注：新进入关键词、大幅提升（5+ 位）、突破前 3
+            - 识别排名上升模式中的新兴机会
+            - 注意任何令人担忧的排名下降趋势
+
+            仅在 recent_changes 有至少 5 条有意义的记录时包含。
+
+            ### 🚀 Strategic Execution Recommendations
+            提供 3-5 条基于数据模式的可执行建议：
+            - 内容缺口机会（竞争对手排名良好但我们未覆盖的关键词）
+            - 动量关键词（显示正向排名趋势）
+            - 防守优先级（我们正在失去优势的关键词）
+            - 新市场机会（新兴关键词集群）
+
+            **数据处理示例：**
+            - 输入参数：report_type, sites_total_keywords, common_keywords, recent_changes
+            - 如果任何参数为空或少于 3 条记录，跳过该部分
+            - 从提供的数据中计算洞察，不要编造统计数据
+            - 使用专业、简洁的英文语言
+
+            **输出语调示例：**
+            ✅ 正确："Based on the 12 monitored sites, discovaz.com leads with 26,017 tracked keywords, demonstrating the most aggressive content strategy..."
+            ❌ 错误："无数据" 或 "数据覆盖不全"
+
+            现在请基于提供的输入参数生成分析报告。
+        - id: summary_llm-user
+          role: user
+          text: |-
+            # 任务：竞对站点关键词战略分析与执行摘要
+
+            ## 报告类型
+            - **report_type**: {{#normalize_inputs.fmt_report_type#}}
+
+            ## 输入变量说明
+            1. **{{#normalize_inputs.fmt_common_keywords#}}**：多个站点共同覆盖的关键词集合，包含：
+               - 关键词文本
+               - 覆盖该词的站点列表
+               - 每个站点在该词的排名（如有）
+
+            2. **{{#normalize_inputs.fmt_recent_changes#}}**：关键词排名或覆盖的近期变化数据，包含：
+               - 关键词文本
+               - 变动类型（排名变化/新进入/退出）
+               - 变动幅度（数值）
+               - 涉及站点
+               - 时间窗口
+
+            3. **{{#normalize_inputs.fmt_sites_total_keywords#}}**：各站点的关键词总量统计，包含：
+               - 站点域名
+               - 关键词总数
+               - Top 100 关键词数量（如有）
+               - Top 500 关键词数量（如有）
+               - 其他排名段分布（如有）
+
+            ## 分析框架
+
+            ### 第一步：数据完整性验证
+            在开始分析前，检查输入数据：
+            - 验证每个变量是否包含有效数据
+            - 识别缺失字段或不完整记录
+            - 对数据缺失场景明确标注："Insufficient data" 或 "Data coverage incomplete"
+
+            **规则**：如果关键核心字段缺失（如 sites_total_keywords 为空），输出警告并跳过对应分析模块。
+
+            ### 第二步：市场竞争格局分析
+            **数据源**：仅使用 {{#normalize_inputs.fmt_sites_total_keywords#}}
+
+            **分析维度**：
+            1. **关键词规模**：各站点的关键词总量绝对值
+            2. **覆盖质量**：计算 Top100 占比 = (Top100 关键词数 / 总关键词数) × 100%
+            3. **覆盖广度指数**：如有 Top500 数据，计算 Top500 占比
+            4. **竞争位置判定**：
+               - 领先型：总量 > 平均值 1.5 倍 且 Top100 占比 > 60%
+               - 均衡型：总量在平均值 ±50% 范围 且 Top100 占比 40-60%
+               - 追赶型：总量 < 平均值 0.7 倍 或 Top100 占比 < 40%
+
+            **输出要求**：
+            - 生成站点对比表格（站点、总关键词数、Top100 占比、覆盖广度结论）
+            - 每个站点一句结论，基于数据明确其竞争位置
+            - 数据缺失时标注 "Insufficient data" 或 "Data not available"
+
+            ### 第三步：行业共识关键词识别
+            **数据源**：{{#normalize_inputs.fmt_common_keywords#}}
+
+            **分析逻辑**：
+            1. **覆盖站点统计**：计算每个关键词被多少个站点覆盖
+            2. **Top 竞争站点识别**：列出覆盖该词的前 3 个站点（按排名或覆盖顺序）
+            3. **竞争强度分级**：
+               - 高竞争：覆盖站点数 ≥ 总站点数 × 80%
+               - 中等竞争：覆盖站点数在总站点数 50%-80% 之间
+               - 低竞争：覆盖站点数 < 总站点数 × 50%
+
+            **特殊处理**：
+            - 如果某关键词缺少站点覆盖数据，标注 "Data coverage incomplete"
+            - 不对竞争强度进行推测或外推
+            - 数据不足时竞争强度标注为 "Unable to determine"
+
+            **输出格式**：关键词、覆盖站点数、Top 3 竞争站点、竞争强度（全英文）
+
+            ### 第四步：显著排名异动分析
+            **数据源**：{{#normalize_inputs.fmt_recent_changes#}}
+
+            **筛选标准**：
+            1. 排名变化幅度 > ±50 位
+            2. 或新进入 Top 200 的关键词
+            3. 或从 Top 100 退出的关键词
+
+            **分析维度**：
+            - **变动幅度**：精确的数值变化（如 +62、-38）
+            - **涉及站点**：发生变动的站点域名
+            - **趋势标记**：
+              - 🚀 上升：正向变动 > +30
+              - 📉 下降：负向变动 < -30
+              - ⚡ 新进：新进入 Top 200
+            - **新机会词判定**：
+              - 条件 1：覆盖站点数 < 3（参考 {{#normalize_inputs.fmt_common_keywords#}}）
+              - 条件 2：排名出现显著正向变化（> +30）
+              - 同时满足则标记 "Yes"，否则 "No"
+
+            **数据缺失处理**：
+            - 如果 recent_changes 为空，输出："No recent ranking movement data available"
+            - 如果某关键词无法判定新机会词（缺少覆盖站点数据），标注 "Unable to determine"
+
+            ### 第五步：战略执行建议生成
+            基于前四步分析，输出 **3-4 条**可执行建议，每条必须包含：
+
+            **建议结构（三元组）**：
+            1. **Objective（目标）**：明确、可量化的目标
+               - 必须包含具体关键词或站点
+               - 必须包含可衡量的成功标准（如"提升至 Top 3"、"覆盖 100 个长尾词"）
+
+            2. **Action（动作）**：具体 SEO 或内容操作
+               - 内容层面：如"增加内容深度至 2000 字"、"新增 5 个用户案例"
+               - 技术层面：如"优化内部链接密度"、"提升页面加载速度至 2 秒内"
+               - 外链层面：如"获取 3 个高权重域名外链"
+               - 必须包含时间周期（如"3 天内"、"1 周内"）
+
+            3. **Metric（评估指标）**：可追踪的衡量指标 + 检查周期
+               - 必须可量化：如"排名提升 ≥5 位"、"自然流量增长 30%"
+               - 必须包含评估时间：如"7 天后检查"、"14 天内达成"
+
+            **建议类型分布**：
+            - 核心词防御（Core Keyword Defense）：针对高竞争共识关键词的排名巩固
+            - 长尾词扩展（Long-tail Expansion）：针对覆盖广度较低站点的补位策略
+            - 异动词捕捉（Ranking Movement Capture）：针对显著变动关键词的快速响应
+            - 机会词突破（Opportunity Keyword Breakthrough）：针对新机会词的优先投入
+
+            **数据关联要求**：
+            - 每条建议必须明确关联到前述分析的具体数据点
+            - 例如："Based on 'fitness equipment' appearing across 8 sites in the consensus analysis with high competition intensity, we recommend..."
+
+            ## 输出格式要求（严格遵循）
+
+            ### 📊 Market Competition Landscape
+            | Site              | Total Keywords | Top100 Keyword Ratio | Coverage Conclusion                              |
+            |-------------------|----------------|----------------------|--------------------------------------------------|
+            | activebeat.com    | 12,500         | 75%                  | Broadest core keyword coverage, leading position |
+            | gympulse.com      | 8,300          | 62%                  | Balanced coverage with growth potential          |
+            | fitnesshub.com    | Insufficient data | Data not available | Data coverage incomplete                      |
+
+            **说明**：每个站点必须有一句英文结论，基于数据判定其竞争位置。如果数据缺失，使用 "Insufficient data" 或 "Data coverage incomplete"。
+
+            ### 🔥 Industry Consensus Keywords
+            | Keyword             | Overlapping Sites | Top 3 Competing Sites                        | Competition Intensity |
+            |---------------------|-------------------|----------------------------------------------|-----------------------|
+            | fitness equipment | 8                 | activebeat.com, gympulse.com, fitnesshub.com | High                  |
+            | workout tips      | 5                 | gympulse.com, fitnesshub.com, healthline.com | Medium                |
+            | yoga basics       | Insufficient data | Data not available                           | Unable to determine   |
+
+            **说明**：竞争强度分级为 High/Medium/Low，数据不足时标注 "Unable to determine"。站点列表缺失时标注 "Data not available"。
+
+            ### 📈 Significant Ranking Movements
+            | Keyword              | Change Magnitude | Site(s)        | Trend        | New Opportunity Keyword |
+            |----------------------|------------------|----------------|--------------|-------------------------|
+            | best workout apps  | +62              | gympulse.com   | 🚀 Rising    | Yes                     |
+            | home gym setup     | -38              | activebeat.com | 📉 Declining | No                      |
+            | yoga for beginners | New Entry        | fitnesshub.com | ⚡ New Entry | Yes                     |
+            | strength training  | Insufficient data | Data not available | N/A      | Unable to determine     |
+
+            **说明**：趋势标记使用 🚀 Rising / 📉 Declining / ⚡ New Entry。新机会词判定为 Yes/No，无法判定时标注 "Unable to determine"。
+
+            ### 🚀 Strategic Execution Recommendations
+
+            1. **Core Keyword Defense**
+               - **Objective**: Improve "fitness equipment" ranking to Top 3 for activebeat.com
+               - **Action**: Increase content depth to 2500+ words with 8% keyword density, add 5 user testimonials, complete within 3 days
+               - **Metric**: Ranking improvement ≥5 positions within 7 days, monitor daily
+
+            2. **Long-tail Expansion**
+               - **Objective**: Add 100 technical long-tail keywords coverage for gympulse.com (target: Top 500)
+               - **Action**: Create 20 targeted articles (500-800 words each) covering equipment reviews and buying guides, complete within 2 weeks
+               - **Metric**: New keyword coverage +100 within 14 days, measure via rank tracking tool
+
+            3. **Ranking Movement Capture**
+               - **Objective**: Capitalize on "best workout apps" momentum (current +62 ranking improvement)
+               - **Action**: Update existing content within 24 hours - add 2025 app comparison data, 3 video demos, and fresh user reviews
+               - **Metric**: Maintain upward trend, target Top 10 entry within 7 days
+
+            4. **Opportunity Keyword Breakthrough**
+               - **Objective**: Dominate "yoga for beginners" as new opportunity keyword (low competition: 2 competing sites)
+               - **Action**: Create comprehensive pillar content (3000+ words), 10 internal links, 2 video tutorials, complete within 5 days
+               - **Metric**: Achieve Top 20 ranking within 14 days, track daily position changes
+
+            **说明**：每条建议必须包含完整的 Objective-Action-Metric 三元组，全部使用英文描述。时间、数值、指标必须具体明确。
+
+            ## 约束条件与规则
+
+            1. **数据真实性**：
+               - 所有数值必须直接来源于输入变量
+               - 禁止引入任何外部数据、行业经验、常识推断或主观猜测
+               - 每个结论必须能追溯到具体的输入数据点
+
+            2. **数据缺失处理（关键）**：
+               - 缺失数据必须明确标注，使用以下英文表述：
+                 - "Insufficient data" - 数据不足
+                 - "Data not available" - 数据不可用
+                 - "Data coverage incomplete" - 数据覆盖不全
+                 - "Unable to determine" - 无法判定
+                 - "N/A" - 不适用
+               - **严禁使用中文标注**："无数据"、"数据覆盖不全"、"无法判定"等中文表述
+               - 禁止补全、估算或推测缺失数据
+               - 数据不完整时，该模块输出相应警告
+
+            3. **数值精度**：
+               - 所有数值使用整数或百分比（如 +12%、-5 位）
+               - 排名变化使用绝对数值（如 +62、-38）
+               - 百分比保留整数（如 75%，非 75.3%）
+
+            4. **表格格式**：
+               - 严格遵循 Markdown 语法
+               - 列名与内容对齐
+               - 不得省略表格列
+               - 不得添加额外列
+
+            5. **语言要求（关键）**：
+               - **输出语言：必须全程使用英文**
+               - 包括：表格内容、建议描述、所有分析文本、趋势标记、结论
+               - **数据缺失标注也必须使用英文**（见第 2 条）
+               - 唯一例外：章节标题的 emoji 可以保留（📊 🔥 📈 🚀）
+
+            6. **建议可执行性**：
+               - 每条建议必须包含具体关键词/站点名称
+               - 时间周期必须明确（X 天内、Y 周内）
+               - 评估指标必须可量化和可追踪
+               - 不得使用模糊表述（如"尽快"、"适当提升"）
+
+            7. **省略优于占位**：
+               - 当某个分析模块数据严重不足时（如少于 3 条有效记录），优先选择完全省略该章节
+               - 而不是生成大量 "Insufficient data" 占位符的表格
+               - 在章节开头简要说明："Due to insufficient data in [变量名], this section is omitted."
+
+            ## 输出检查清单（执行前必须验证）
+
+            在生成最终输出前，检查以下项：
+            - [ ] 所有表格内容均为英文
+            - [ ] 所有数据缺失标注使用英文表述
+            - [ ] 所有建议包含完整的 Objective-Action-Metric 结构
+            - [ ] 所有数值具体明确（无模糊表述）
+            - [ ] 所有结论可追溯到输入数据
+            - [ ] 没有中文字符（除 emoji 外）
+
+            **现在开始根据输入变量生成分析报告。**
+        retry_config:
+          max_retries: 2
+          retry_enabled: true
+          retry_interval: 2000
+        selected: false
+        title: 竞对关键词执行摘要
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 104
+      id: summary_llm
+      position:
+        x: 680
+        y: 162
+      positionAbsolute:
+        x: 680
+        y: 162
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 返回 Markdown 格式的执行摘要与策略建议。
+        outputs:
+        - value_selector:
+          - summary_llm
+          - text
+          value_type: string
+          variable: data
+        selected: false
+        title: 结束
+        type: end
+      height: 88
+      id: end
+      position:
+        x: 1020
+        y: 170
+      positionAbsolute:
+        x: 1020
+        y: 170
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.85

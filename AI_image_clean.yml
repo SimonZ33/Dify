@@ -1,0 +1,1978 @@
+app:
+  description: 广告图片资产提取与多渠道尺寸洗图（接入 Gemini 视觉节点 + Universal Image Generator 工作流工具 + 阿里云 OSS 插件 + 精确裁切）
+  icon: 🪄
+  icon_background: '#E7F5EF'
+  icon_type: emoji
+  mode: workflow
+  name: AI_image_clean
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/gemini:0.9.16@bf6898c7c0808724ac91f8524795b2e1c64e70520f3ba25260c0b3f185839990
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: sawyer-shi/image_toolbox:0.0.1@06f0eec5ff2856570f35fa160014284c5b9cd7c4ebbfe3f6d8ae6dbade9023de
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .WEBP
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: true
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      number_limits: 1
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: llm
+      id: 1812000000001-source-1812000000008-target
+      selected: false
+      source: '1812000000001'
+      sourceHandle: source
+      target: '1812000000008'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: 1812000000008-source-1812000000009-target
+      selected: false
+      source: '1812000000008'
+      sourceHandle: source
+      target: '1812000000009'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: 1812000000009-source-1812000000010-target
+      selected: false
+      source: '1812000000009'
+      sourceHandle: source
+      target: '1812000000010'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: 1812000000010-false-1812000000011-target
+      selected: false
+      source: '1812000000010'
+      sourceHandle: 'false'
+      target: '1812000000011'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: end
+      id: 1812000000011-source-1812000000012-target
+      selected: false
+      source: '1812000000011'
+      sourceHandle: source
+      target: '1812000000012'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: tool
+      id: 1812000000010-clean-upload_source_oss-target
+      selected: false
+      source: '1812000000010'
+      sourceHandle: clean
+      target: upload_source_oss
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+      id: upload_source_oss-source-1812000000002-target
+      selected: false
+      source: upload_source_oss
+      sourceHandle: source
+      target: '1812000000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: iteration
+      id: 1812000000002-source-1812000000003-target
+      selected: false
+      source: '1812000000002'
+      sourceHandle: source
+      target: '1812000000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: iteration
+        targetType: code
+      id: 1812000000003-source-1812000000006-target
+      selected: false
+      source: '1812000000003'
+      sourceHandle: source
+      target: '1812000000006'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: end
+      id: 1812000000006-source-1812000000007-target
+      selected: false
+      source: '1812000000006'
+      sourceHandle: source
+      target: '1812000000007'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: iteration-start
+        targetType: code
+        iteration_id: '1812000000003'
+      id: 1812000000003start-source-unpack_job-target
+      selected: false
+      source: 1812000000003start
+      sourceHandle: source
+      target: unpack_job
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: code
+        targetType: tool
+        iteration_id: '1812000000003'
+      id: unpack_job-source-generate_clean_image-target
+      selected: false
+      source: unpack_job
+      sourceHandle: source
+      target: generate_clean_image
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+        iteration_id: '1812000000003'
+      id: generate_clean_image-source-parse_gen_result-target
+      selected: false
+      source: generate_clean_image
+      sourceHandle: source
+      target: parse_gen_result
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: code
+        targetType: tool
+        iteration_id: '1812000000003'
+      id: parse_gen_result-source-download_generated-target
+      selected: false
+      source: parse_gen_result
+      sourceHandle: source
+      target: download_generated
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: tool
+        targetType: list-operator
+        iteration_id: '1812000000003'
+      id: download_generated-source-first_generated_file-target
+      selected: false
+      source: download_generated
+      sourceHandle: source
+      target: first_generated_file
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: list-operator
+        targetType: tool
+        iteration_id: '1812000000003'
+      id: first_generated_file-source-crop_to_channel_size-target
+      selected: false
+      source: first_generated_file
+      sourceHandle: source
+      target: crop_to_channel_size
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: tool
+        targetType: list-operator
+        iteration_id: '1812000000003'
+      id: crop_to_channel_size-source-first_cropped_file-target
+      selected: false
+      source: crop_to_channel_size
+      sourceHandle: source
+      target: first_cropped_file
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: list-operator
+        targetType: tool
+        iteration_id: '1812000000003'
+      id: first_cropped_file-source-upload_final_oss-target
+      selected: false
+      source: first_cropped_file
+      sourceHandle: source
+      target: upload_final_oss
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+        iteration_id: '1812000000003'
+      id: upload_final_oss-source-1812000000005-target
+      selected: false
+      source: upload_final_oss
+      sourceHandle: source
+      target: '1812000000005'
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    nodes:
+    - data:
+        selected: false
+        title: 开始
+        type: start
+        variables:
+        - allowed_file_extensions:
+          - .JPG
+          - .JPEG
+          - .PNG
+          - .WEBP
+          allowed_file_types:
+          - image
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          label: 广告截图URL
+          max_length: 48
+          options: []
+          required: true
+          type: file
+          variable: image_url
+        - default: adw
+          label: 投放渠道
+          max_length: 32
+          placeholder: adw / fb / sc
+          required: true
+          type: text-input
+          variable: channel
+      height: 135
+      id: '1812000000001'
+      position:
+        x: 0
+        y: 232.68333333333334
+      positionAbsolute:
+        x: 0
+        y: 232.68333333333334
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 使用 Gemini 视觉模型判断上传图片是否包含有效广告图并定位边界。
+        model:
+          completion_params:
+            max_tokens: 1200
+            temperature: 0.0
+            top_p: 0.1
+          mode: chat
+          name: gemini-3.5-flash-lite
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: preflight-user-prompt
+          role: user
+          text: "You locate the actual advertising image asset inside the supplied upload.\n\nThe goal is NOT to preserve the full web page or an entire advertising layout.\nThe goal is to extract the raster/banner/image asset itself, together with text or CTAs that are already painted inside that image asset. Text, headings, descriptions, badges, buttons, and UI copy OUTSIDE the image asset must be discarded.\n\nAccept any visible advertising image type:\n- single photo or product image\n- illustration, game scene, character art, or poster\n- icon-led image\n- image collage consisting of multiple panels or thumbnails\n- product image combined with a screenshot inside one image asset\n- bordered banner/coupon image with its own embedded text and CTA\n- collapsed/expanded responsive ad documentation containing one or more real ad images\n\nDecision rules:\n1. Set has_ad_image=true whenever an actual advertising image asset is visible.\n2. Set should_clean=false only when there is no advertising\
+            \ image at all, the image is blank/corrupt, or only a loader/placeholder/empty frame is visible.\n3. A collage is valid. If the source asset itself is a collage, preserve the complete collage board, every tile, and its arrangement. Its bounds must include the complete collage grid but exclude headers, captions, and any domain/footer strip outside the grid.\n4. For a collapsed/expanded or multi-state screenshot, choose the single most complete real ad image asset. Do not output page labels or unrelated surrounding copy.\n5. Outer page elements are NOT part of the image asset: site domain, browser/app header, page title, description, ratings, stars, \"Sponsored\", \"Visit Site\", \"Download\", external CTA buttons, responsive-state labels, and page metadata.\n6. Text, logos, and CTAs remain in scope only when they are visibly painted inside the selected image pixels. Never create extra headline, description, CTA, button, logo, or watermark.\n7. Return a normalized bounding box\
+            \ around the exact ad image asset. Use numbers from 0 to 1 relative to the full uploaded image: {\"x\": 0.0, \"y\": 0.0, \"width\": 1.0, \"height\": 1.0}. Website names, URLs, domain text such as apk1a.com, and footer strips are never part of the image asset bounds.\n8. If the ad image asset is the entire uploaded image, use the full bounds above.\n\nReturn ONLY valid JSON without Markdown fences:\n{\n  \"should_clean\": true | false,\n  \"has_ad_image\": true | false,\n  \"asset_type\": \"image | collage | icon | illustration | poster | embedded_image | product_screenshot | multi_state_ad | none\",\n  \"source_scope\": \"extract_image_asset | preserve_full_collage | extract_best_embedded_ad\",\n  \"ad_asset_bounds\": {\n    \"x\": 0.0,\n    \"y\": 0.0,\n    \"width\": 1.0,\n    \"height\": 1.0\n  },\n  \"contains_outer_page_copy\": true | false,\n  \"baked_text_present\": true | false,\n  \"is_blank\": true | false,\n  \"is_corrupt\": true | false,\n  \"is_placeholder_only\"\
+            : true | false,\n  \"confidence\": 0.0,\n  \"reason\": \"one concise Chinese sentence\"\n}"
+        selected: false
+        title: 洗图前置判断
+        type: llm
+        variables: []
+        vision:
+          configs:
+            detail: high
+            variable_selector:
+            - '1812000000001'
+            - image_url
+          enabled: true
+      height: 98
+      id: '1812000000008'
+      position:
+        x: 342
+        y: 258
+      positionAbsolute:
+        x: 342
+        y: 258
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\n\n\nVALID_ASSET_TYPES = {\n    \"image\",\n    \"collage\",\n    \"icon\",\n    \"illustration\",\n    \"poster\",\n    \"embedded_image\",\n    \"product_screenshot\",\n    \"multi_state_ad\",\n    \"none\",\n}\n\n\ndef _parse_json(raw):\n    text = re.sub(r\"<think>[\\s\\S]*?</think>\", \"\", str(raw or \"\"), flags=re.I).strip()\n    fence = re.search(r\"```(?:json)?\\s*([\\s\\S]*?)```\", text, re.I)\n    if fence:\n        text = fence.group(1).strip()\n    start = text.find(\"{\")\n    end = text.rfind(\"}\")\n    if start >= 0 and end >= start:\n        text = text[start:end + 1]\n    return json.loads(text, strict=False)\n\n\ndef _as_bool(value, default=False):\n    if isinstance(value, bool):\n        return value\n    if value is None:\n        return default\n    return str(value).strip().lower() in {\"1\", \"true\", \"yes\", \"y\", \"on\"}\n\n\ndef _normalize(value):\n    return str(value or \"\").strip().lower().replace(\"-\", \"_\").replace(\"\
+          \ \", \"_\")\n\n\ndef _as_float(value, default=0.0):\n    try:\n        return float(value)\n    except (TypeError, ValueError):\n        return default\n\n\ndef _normalize_bounds(value):\n    if not isinstance(value, dict):\n        return {\"x\": 0.0, \"y\": 0.0, \"width\": 1.0, \"height\": 1.0}\n    x = max(0.0, min(1.0, _as_float(value.get(\"x\"))))\n    y = max(0.0, min(1.0, _as_float(value.get(\"y\"))))\n    width = max(0.01, min(1.0 - x, _as_float(value.get(\"width\"), 1.0 - x)))\n    height = max(0.01, min(1.0 - y, _as_float(value.get(\"height\"), 1.0 - y)))\n    return {\n        \"x\": round(x, 4),\n        \"y\": round(y, 4),\n        \"width\": round(width, 4),\n        \"height\": round(height, 4),\n    }\n\n\ndef main(\n    raw: str,\n    channel: str,\n    image_url_source: str,\n    image_mime_type_source: str,\n) -> dict:\n    parse_error = \"\"\n    try:\n        payload = _parse_json(raw)\n        if not isinstance(payload, dict):\n            raise ValueError(\"\
+          preflight response is not a JSON object\")\n    except Exception as exc:\n        payload = {}\n        parse_error = f\"{type(exc).__name__}: {exc}\"\n\n    has_ad_image = _as_bool(payload.get(\"has_ad_image\"))\n    is_blank = _as_bool(payload.get(\"is_blank\"))\n    is_corrupt = _as_bool(payload.get(\"is_corrupt\"))\n    is_placeholder_only = _as_bool(payload.get(\"is_placeholder_only\"))\n    contains_outer_page_copy = _as_bool(payload.get(\"contains_outer_page_copy\"))\n    baked_text_present = _as_bool(payload.get(\"baked_text_present\"))\n    asset_type = _normalize(payload.get(\"asset_type\")) or \"none\"\n    source_scope = _normalize(payload.get(\"source_scope\")) or \"extract_image_asset\"\n    bounds = _normalize_bounds(payload.get(\"ad_asset_bounds\"))\n    confidence = _as_float(payload.get(\"confidence\"))\n    if confidence > 1 and confidence <= 100:\n        confidence /= 100.0\n    confidence = max(0.0, min(1.0, confidence))\n    model_reason = str(payload.get(\"\
+          reason\") or \"\").strip()\n\n    if asset_type not in VALID_ASSET_TYPES:\n        asset_type = \"embedded_image\" if has_ad_image else \"none\"\n\n    if asset_type == \"collage\":\n        source_scope = \"preserve_full_collage\"\n    elif asset_type == \"multi_state_ad\":\n        source_scope = \"extract_best_embedded_ad\"\n    elif source_scope not in {\n        \"extract_image_asset\",\n        \"preserve_full_collage\",\n        \"extract_best_embedded_ad\",\n    }:\n        source_scope = \"extract_image_asset\"\n\n    rejection_reasons = []\n    if parse_error:\n        rejection_reasons.append(f\"前置判断输出解析失败：{parse_error}\")\n    if is_blank:\n        rejection_reasons.append(\"图片为空白图\")\n    if is_corrupt:\n        rejection_reasons.append(\"图片损坏或无法读取\")\n    if is_placeholder_only:\n        rejection_reasons.append(\"图片仅包含加载占位或空框\")\n    if not has_ad_image:\n        rejection_reasons.append(\"未找到实际广告图片\")\n\n    should_clean = not rejection_reasons\n    reason = (\n\
+          \        model_reason\n        if should_clean and model_reason\n        else \"；\".join(dict.fromkeys(rejection_reasons))\n    )\n    decision = {\n        \"should_clean\": should_clean,\n        \"has_ad_image\": has_ad_image,\n        \"asset_type\": asset_type,\n        \"source_scope\": source_scope,\n        \"ad_asset_bounds\": bounds,\n        \"contains_outer_page_copy\": contains_outer_page_copy,\n        \"baked_text_present\": baked_text_present,\n        \"is_blank\": is_blank,\n        \"is_corrupt\": is_corrupt,\n        \"is_placeholder_only\": is_placeholder_only,\n        \"confidence\": confidence,\n        \"reason\": reason,\n        \"channel\": str(channel or \"\"),\n        \"input\": {\n            \"url\": str(image_url_source or \"\").strip(),\n            \"mime_type\": str(image_mime_type_source or \"\").strip(),\n        },\n    }\n    return {\n        \"should_clean\": should_clean,\n        \"reason\": reason,\n        \"asset_type\": asset_type,\n\
+          \        \"source_scope\": source_scope,\n        \"ad_asset_bounds_json\": json.dumps(bounds, ensure_ascii=False),\n        \"input_preview_url\": decision[\"input\"][\"url\"],\n        \"decision_json\": json.dumps(decision, ensure_ascii=False),\n    }\n"
+        code_language: python3
+        desc: 解析广告图片资产判断；仅空白、损坏、纯占位或完全无广告图片时拒绝。
+        outputs:
+          ad_asset_bounds_json:
+            type: string
+          asset_type:
+            type: string
+          decision_json:
+            type: string
+          input_preview_url:
+            type: string
+          reason:
+            type: string
+          should_clean:
+            type: boolean
+          source_scope:
+            type: string
+        selected: false
+        title: 解析前置判断
+        type: code
+        variables:
+        - value_selector:
+          - '1812000000008'
+          - text
+          variable: raw
+        - value_selector:
+          - '1812000000001'
+          - channel
+          variable: channel
+        - value_selector:
+          - '1812000000001'
+          - image_url
+          - url
+          variable: image_url_source
+        - value_selector:
+          - '1812000000001'
+          - image_url
+          - mime_type
+          variable: image_mime_type_source
+      height: 96
+      id: '1812000000009'
+      position:
+        x: 684
+        y: 296.01666666666665
+      positionAbsolute:
+        x: 684
+        y: 296.01666666666665
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: clean
+          conditions:
+          - comparison_operator: is
+            id: preflight-allow-clean
+            value: 'true'
+            varType: boolean
+            variable_selector:
+            - '1812000000009'
+            - should_clean
+          id: clean
+          logical_operator: and
+        desc: 只有前置判断通过时才进入原有 Nano Banana 洗图流程。
+        logical_operator: and
+        selected: false
+        title: 是否需要洗图
+        type: if-else
+      height: 192
+      id: '1812000000010'
+      position:
+        x: 1026
+        y: 264.01666666666665
+      positionAbsolute:
+        x: 1026
+        y: 264.01666666666665
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        selected: false
+        is_team_authorization: true
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The file to upload
+            ja_JP: The file to upload
+            pt_BR: O arquivo a ser enviado
+            zh_Hans: 要上传的文件
+          input_schema: null
+          label:
+            en_US: File
+            ja_JP: File
+            pt_BR: Arquivo
+            zh_Hans: 文件
+          llm_description: The file to upload
+          max: null
+          min: null
+          multiple: false
+          name: file
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The first-level directory name under the bucket
+            ja_JP: The first-level directory name under the bucket
+            pt_BR: O diretório de primeiro nível sob o bucket
+            zh_Hans: Bucket下的一级目录名称
+          input_schema: null
+          label:
+            en_US: Directory
+            ja_JP: Directory
+            pt_BR: Diretório
+            zh_Hans: 一级目录（例如：test）
+          llm_description: The first-level directory name under the bucket
+          max: null
+          min: null
+          multiple: false
+          name: directory
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            ja_JP: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            pt_BR: O nome do arquivo a ser usado ao armazenar o arquivo no OSS (opcional, o padrão é o nome original do arquivo carregado)
+            zh_Hans: 在OSS中存储文件时使用的文件名（可选，默认为用户上传的原始文件名）
+          input_schema: null
+          label:
+            en_US: File Name
+            ja_JP: File Name
+            pt_BR: Nome do Arquivo
+            zh_Hans: 文件名
+          llm_description: The filename to use when storing the file in OSS, optional, default is the original filename of the uploaded file
+          max: null
+          min: null
+          multiple: false
+          name: filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: filename
+          form: llm
+          human_description:
+            en_US: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            ja_JP: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            pt_BR: 'A forma de compor o nome do arquivo armazenado no OSS. ''filename'': usar o nome original do arquivo; ''filename_timestamp'': usar o nome original do arquivo mais carimbo de data/hora'
+            zh_Hans: 存储在OSS上的文件名组成方式。'filename'：使用原始文件名；'filename_timestamp'：使用原始文件名加上时间戳
+          input_schema: null
+          label:
+            en_US: Filename Mode
+            ja_JP: Filename Mode
+            pt_BR: Modo de Nome do Arquivo
+            zh_Hans: 文件名组成
+          llm_description: The way to compose the filename stored in OSS
+          max: null
+          min: null
+          multiple: false
+          name: filename_mode
+          options:
+          - icon: ''
+            label:
+              en_US: Filename
+              ja_JP: Filename
+              pt_BR: Nome do Arquivo
+              zh_Hans: 纯文件名
+            value: filename
+          - icon: ''
+            label:
+              en_US: Filename + Timestamp
+              ja_JP: Filename + Timestamp
+              pt_BR: Nome do Arquivo + Carimbo de Data/Hora
+              zh_Hans: 文件名+时间戳数字
+            value: filename_timestamp
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: no_subdirectory
+          form: llm
+          human_description:
+            en_US: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            ja_JP: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            pt_BR: 'Modo de estrutura de diretório para armazenar arquivos. ''no_subdirectory'': armazenar diretamente no diretório especificado; ''yyyy_mm_dd_hierarchy'': armazenar em hierarquia de data (ano/mês/dia); ''yyyy_mm_dd_combined'': armazenar em diretório de data combinada (yyyymmdd)'
+            zh_Hans: 存储文件的目录结构模式。'no_subdirectory'：直接存储在指定目录；'yyyy_mm_dd_hierarchy'：按日期层级存储（年/月/日）；'yyyy_mm_dd_combined'：按合并日期目录存储（年月日）
+          input_schema: null
+          label:
+            en_US: Parent Directory Mode
+            ja_JP: Parent Directory Mode
+            pt_BR: Modo de Diretório Pai
+            zh_Hans: 文件上级目录结构
+          llm_description: Directory structure mode for storing files
+          max: null
+          min: null
+          multiple: false
+          name: directory_mode
+          options:
+          - icon: ''
+            label:
+              en_US: No Subdirectory
+              ja_JP: No Subdirectory
+              pt_BR: Sem Subdiretório
+              zh_Hans: 无子目录
+            value: no_subdirectory
+          - icon: ''
+            label:
+              en_US: Year/Month/Day Hierarchy
+              ja_JP: Year/Month/Day Hierarchy
+              pt_BR: Hierarquia Ano/Mês/Dia
+              zh_Hans: 年月日层级子目录
+            value: yyyy_mm_dd_hierarchy
+          - icon: ''
+            label:
+              en_US: Combined Date Directory
+              ja_JP: Combined Date Directory
+              pt_BR: Diretório de Data Combinada
+              zh_Hans: 年月日一体子目录
+            value: yyyy_mm_dd_combined
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Whether to sign the URL (public access) (optional, no signature by default)
+            ja_JP: Whether to sign the URL (public access) (optional, no signature by default)
+            pt_BR: Se deve assinar a URL (acesso público) (opcional, sem assinatura por padrão)
+            zh_Hans: 是否对URL进行签名（公开访问）（可选，默认为不签名）
+          input_schema: null
+          label:
+            en_US: signed
+            ja_JP: signed
+            pt_BR: assinatura
+            zh_Hans: 签名
+          llm_description: Whether to sign the URL, if sign then the file can be public access (optional, no signature by default)
+          max: null
+          min: null
+          multiple: false
+          name: signed
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            ja_JP: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            pt_BR: Período de validade da assinatura, unidade de segundos (opcional, o padrão é 3600 segundos)
+            zh_Hans: 签名有效期，单位秒（可选，默认为3600秒）
+          input_schema: null
+          label:
+            en_US: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            ja_JP: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            pt_BR: Validade da assinatura
+            zh_Hans: 签名有效期(私有-非公共访问-完全账号权限控制：满足这三个条件设置才有效，单位秒)
+          llm_description: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+          max: null
+          min: null
+          multiple: false
+          name: sign_expired
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        params:
+          directory: ''
+          directory_mode: ''
+          file: ''
+          filename: ''
+          filename_mode: ''
+          sign_expired: ''
+          signed: ''
+        plugin_id: sawyer-shi/aliyun_oss
+        plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=78e26e672247e140affa3a3cecde8908b721f8da33aac703bda47a176234c955.png
+        provider_icon_dark: null
+        provider_id: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_name: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_show_name: 阿里云OSS云存储
+        provider_type: builtin
+        title: 上传源图到OSS
+        tool_configurations: {}
+        tool_description: 上传本地文件到阿里云OSS并返回文件URL
+        tool_label: 上传文件到OSS
+        tool_name: upload_file
+        tool_node_version: '2'
+        tool_parameters:
+          directory:
+            type: constant
+            value: quiz/upload
+          directory_mode:
+            type: constant
+            value: no_subdirectory
+          file:
+            type: variable
+            value:
+            - '1812000000001'
+            - image_url
+          filename:
+            type: mixed
+            value: null
+          filename_mode:
+            type: constant
+            value: filename_timestamp
+          sign_expired:
+            type: constant
+            value: 3600
+          signed:
+            type: constant
+            value: false
+        type: tool
+        desc: 通过阿里云 OSS 插件将上传的源图转为公网可访问 URL，供生图工具引用。
+        isInIteration: false
+        isInLoop: false
+      height: 88
+      id: upload_source_oss
+      position:
+        x: 1388
+        y: 170
+      positionAbsolute:
+        x: 1388
+        y: 170
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import datetime\nimport json\nimport uuid\n\n\nCHANNEL_DIMENSIONS = {\n    \"adw\": [\n        {\"size\": \"800*800\", \"width\": 800, \"height\": 800, \"aspect_ratio\": \"1:1\"},\n        {\"size\": \"1200*628\", \"width\": 1200, \"height\": 628, \"aspect_ratio\": \"16:9\"},\n        {\"size\": \"960*1200\", \"width\": 960, \"height\": 1200, \"aspect_ratio\": \"4:5\"},\n        {\"size\": \"1080*1920\", \"width\": 1080, \"height\": 1920, \"aspect_ratio\": \"9:16\"},\n    ],\n    \"fb\": [\n        {\"size\": \"800*800\", \"width\": 800, \"height\": 800, \"aspect_ratio\": \"1:1\"},\n        {\"size\": \"1200*628\", \"width\": 1200, \"height\": 628, \"aspect_ratio\": \"16:9\"},\n        {\"size\": \"960*1200\", \"width\": 960, \"height\": 1200, \"aspect_ratio\": \"4:5\"},\n        {\"size\": \"1080*1920\", \"width\": 1080, \"height\": 1920, \"aspect_ratio\": \"9:16\"},\n    ],\n    \"sc\": [\n        {\"size\": \"1080*1920\", \"width\": 1080, \"height\": 1920, \"aspect_ratio\"\
+          : \"9:16\"},\n    ],\n}\n\nASSET_PROMPT = \"\"\"You are extracting ONE actual advertising image asset from the uploaded reference and adapting it to the requested channel aspect ratio.\n\nSOURCE BOUNDARY\n- Output only the advertising image itself, never the surrounding web page or advertising layout documentation.\n- Exclude site domain, browser/app chrome, navigation, page title, page description, ratings, stars, sponsored labels, platform metadata, and any CTA outside the image.\n- Always discard any domain, URL, site name, or footer strip outside the actual image asset. This includes text such as \"apk1a.com\" beneath a collage or any equivalent website identifier.\n- Preserve text, logos, labels, and CTAs only when they are visibly painted inside the selected image pixels.\n- Never add, invent, rewrite, translate, or reposition headlines, descriptions, CTAs, logos, watermarks, borders, or interface elements.\n- Never output screenshot chrome, a webpage preview, or a full-page\
+          \ capture.\n\nWHAT COUNTS AS THE AD IMAGE\n- It may be a photo, illustration, game scene, icon-led graphic, poster, product/image composite, static banner, coupon artwork, or an image collage.\n- It does not need to contain a photographic panel.\n- Do not require a single photographic subject if the source is an icon, text-heavy banner, or collage.\n\nSPECIAL COLLAGE RULE\n- If source_scope is preserve_full_collage, preserve the ENTIRE collage board as one asset.\n- Keep every tile, the tile count, the exact arrangement, all imagery, embedded labels, and any CTA painted inside the collage.\n- Do not select only one tile and do not replace the collage with a single scene.\n- The collage board boundary excludes page headers, captions, and domain/footer strips outside the grid.\n\nOUTPUT\n- Fill the requested dimensions edge-to-edge; no letterboxing, white bars, borders, or blank margins.\n- Extend the image background or scene naturally when the aspect ratio changes.\n- Keep all\
+          \ baked-in text and logos inside the central 90% safe area when possible.\n\"\"\"\n\n\ndef _find_url(value) -> str:\n    if isinstance(value, dict):\n        for key in (\"file_url\", \"image_url\", \"url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"http://\", \"https://\")):\n                return item.strip()\n        for item in value.values():\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")):\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_url(json.loads(text))\n            except Exception:\n                return \"\"\n    return \"\"\n\n\n\
+          def _load_preflight(value):\n    if isinstance(value, dict):\n        return value\n    try:\n        parsed = json.loads(value or \"{}\")\n        return parsed if isinstance(parsed, dict) else {}\n    except Exception:\n        return {}\n\n\ndef build_clean_prompt(preflight, spec):\n    scope = str((preflight or {}).get(\"source_scope\") or \"extract_image_asset\")\n    asset_type = str((preflight or {}).get(\"asset_type\") or \"image\")\n    bounds = (preflight or {}).get(\"ad_asset_bounds\") or {}\n    x = float(bounds.get(\"x\") or 0)\n    y = float(bounds.get(\"y\") or 0)\n    width = float(bounds.get(\"width\") or 1)\n    height = float(bounds.get(\"height\") or 1)\n\n    if scope == \"preserve_full_collage\":\n        scope_rule = (\n            \"SOURCE SCOPE: The source image is a collage. Preserve the full collage board, \"\n            \"all tiles, their order and arrangement. Never collapse it into one hero scene.\"\n        )\n    elif scope == \"extract_best_embedded_ad\"\
+          :\n        scope_rule = (\n            \"SOURCE SCOPE: The upload is a multi-state or documentation screenshot. Extract only \"\n            \"the single most complete actual advertising image; ignore repeated collapsed/expanded \"\n            \"states and all document labels.\"\n        )\n    else:\n        scope_rule = (\n            \"SOURCE SCOPE: Extract only the actual advertising image asset from the upload; \"\n            \"discard all surrounding page copy and controls.\"\n        )\n\n    return (\n        ASSET_PROMPT\n        + \"\\n\\nASSET TYPE: \" + asset_type\n        + \"\\n\" + scope_rule\n        + \"\\nNORMALIZED IMAGE BOUNDS: \"\n        + f\"x={x:.4f}, y={y:.4f}, width={width:.4f}, height={height:.4f}.\"\n        + \" If these bounds are imperfect, prefer the complete actual image asset without including external page copy.\"\n        + f\"\\n\\nTARGET OUTPUT: {spec['aspect_ratio']} aspect ratio, {spec['size']} final delivery size.\"\n        + \" Build\
+          \ a full-bleed ad image for this exact ratio using natural extension rather than padding.\"\n    )\n\n\ndef main(\n    oss_json=None,\n    oss_text: str = \"\",\n    fallback_image_url: str = \"\",\n    channel_source: str = \"adw\",\n    preflight_decision_source: str = \"{}\",\n) -> dict:\n    channel = str(channel_source or \"\").strip().lower()\n    if channel not in CHANNEL_DIMENSIONS:\n        raise ValueError(f\"Unsupported channel '{channel_source}'. Allowed channels: adw, fb, sc\")\n\n    image_url = _find_url(oss_json) or _find_url(oss_text) or _find_url(fallback_image_url)\n    if not image_url:\n        raise ValueError(\"Failed to obtain public OSS URL for source image\")\n\n    preflight = _load_preflight(preflight_decision_source)\n    timestamp = datetime.datetime.now(datetime.timezone.utc).strftime(\"%Y%m%d%H%M%S\")\n    run_id = f\"clean_{timestamp}_{uuid.uuid4().hex[:8]}\"\n\n    specs = CHANNEL_DIMENSIONS[channel]\n    size_jobs = []\n    for idx, spec in enumerate(specs,\
+          \ start=1):\n        size_jobs.append({\n            \"idx\": idx,\n            \"channel\": channel,\n            \"size\": spec[\"size\"],\n            \"width\": spec[\"width\"],\n            \"height\": spec[\"height\"],\n            \"aspect_ratio\": spec[\"aspect_ratio\"],\n            \"source_image_url\": image_url,\n            \"prompt\": build_clean_prompt(preflight, spec),\n        })\n\n    return {\n        \"validated_image_url\": image_url,\n        \"validated_channel\": channel,\n        \"validated_run_id\": run_id,\n        \"validated_size_jobs\": size_jobs,\n        \"expected_generation_count\": len(size_jobs),\n    }\n"
+        code_language: python3
+        outputs:
+          expected_generation_count:
+            type: number
+          validated_channel:
+            type: string
+          validated_image_url:
+            type: string
+          validated_run_id:
+            type: string
+          validated_size_jobs:
+            type: array[object]
+        selected: false
+        title: 校验参数与构建渠道尺寸任务
+        type: code
+        variables:
+        - value_selector:
+          - upload_source_oss
+          - json
+          value_type: array[object]
+          variable: oss_json
+        - value_selector:
+          - upload_source_oss
+          - text
+          value_type: string
+          variable: oss_text
+        - value_selector:
+          - '1812000000001'
+          - image_url
+          - url
+          value_type: string
+          variable: fallback_image_url
+        - value_selector:
+          - '1812000000001'
+          - channel
+          value_type: string
+          variable: channel_source
+        - value_selector:
+          - '1812000000009'
+          - decision_json
+          value_type: string
+          variable: preflight_decision_source
+      height: 52
+      id: '1812000000002'
+      position:
+        x: 1730
+        y: 170
+      positionAbsolute:
+        x: 1730
+        y: 170
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        error_handle_mode: continue-on-error
+        height: 360
+        is_parallel: true
+        iterator_input_type: array[object]
+        iterator_selector:
+        - '1812000000002'
+        - validated_size_jobs
+        output_selector:
+        - '1812000000005'
+        - lp_size_result_json
+        output_type: array[string]
+        parallel_nums: 4
+        selected: false
+        start_node_id: 1812000000003start
+        title: 并行生成各尺寸广告图
+        type: iteration
+        width: 2520
+      height: 360
+      id: '1812000000003'
+      position:
+        x: 2070
+        y: 0
+      positionAbsolute:
+        x: 2070
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 2520
+      zIndex: 0
+    - data:
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: 1812000000003start
+      parentId: '1812000000003'
+      position:
+        x: 40
+        y: 130
+      positionAbsolute:
+        x: 2110
+        y: 130
+      selectable: false
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1001
+    - data:
+        code: "def main(item=None):\n    job = item if isinstance(item, dict) else {}\n    return {\n        \"idx\": int(job.get(\"idx\") or 0),\n        \"channel\": str(job.get(\"channel\") or \"adw\"),\n        \"size\": str(job.get(\"size\") or \"\"),\n        \"width\": int(job.get(\"width\") or 800),\n        \"height\": int(job.get(\"height\") or 800),\n        \"aspect_ratio\": str(job.get(\"aspect_ratio\") or \"1:1\"),\n        \"source_image_url\": str(job.get(\"source_image_url\") or \"\"),\n        \"prompt\": str(job.get(\"prompt\") or \"\"),\n    }\n"
+        code_language: python3
+        desc: 拆包单条渠道尺寸任务参数。
+        outputs:
+          aspect_ratio:
+            children: null
+            type: string
+          channel:
+            children: null
+            type: string
+          height:
+            children: null
+            type: number
+          idx:
+            children: null
+            type: number
+          prompt:
+            children: null
+            type: string
+          size:
+            children: null
+            type: string
+          source_image_url:
+            children: null
+            type: string
+          width:
+            children: null
+            type: number
+        selected: false
+        title: 拆包渠道尺寸任务
+        type: code
+        variables:
+        - value_selector:
+          - '1812000000003'
+          - item
+          value_type: object
+          variable: item
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1812000000003'
+      height: 88
+      id: unpack_job
+      parentId: '1812000000003'
+      position:
+        x: 140
+        y: 120
+      positionAbsolute:
+        x: 2210
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        selected: false
+        type: tool
+        title: 提取主视觉并洗图 (Universal Image Generator)
+        desc: 调用通用生图工作流工具提取广告主视觉并按比例洗图上传 OSS。
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: Prompt
+            ja_JP: Prompt
+            pt_BR: Prompt
+            zh_Hans: Prompt
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: prompt
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: 参考图 URLs
+            ja_JP: 参考图 URLs
+            pt_BR: 参考图 URLs
+            zh_Hans: 参考图 URLs
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: reference_image_urls
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: '1:1'
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: 画幅比例
+            ja_JP: 画幅比例
+            pt_BR: 画幅比例
+            zh_Hans: 画幅比例
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: aspect_ratio
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: false
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: 允许生成文字
+            ja_JP: 允许生成文字
+            pt_BR: 允许生成文字
+            zh_Hans: 允许生成文字
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: include_text
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: 额外约束
+            ja_JP: 额外约束
+            pt_BR: 额外约束
+            zh_Hans: 额外约束
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: extra_requirements
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: false
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: 生成私有签名链接
+            ja_JP: 生成私有签名链接
+            pt_BR: 生成私有签名链接
+            zh_Hans: 生成私有签名链接
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: signed_url
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        params:
+          aspect_ratio: ''
+          extra_requirements: ''
+          include_text: ''
+          prompt: ''
+          reference_image_urls: ''
+          signed_url: ''
+        plugin_id: null
+        plugin_unique_identifier: null
+        provider_icon:
+          background: '#FFEAD5'
+          content: 🤖
+        provider_icon_dark: null
+        provider_id: f461395b-f5f9-492b-8dad-f22758dd314c
+        provider_name: Universal Image Generator
+        provider_show_name: Universal Image Generator
+        provider_type: workflow
+        tool_configurations:
+          aspect_ratio:
+            type: variable
+            value:
+            - unpack_job
+            - aspect_ratio
+          include_text:
+            type: constant
+            value: true
+          prompt:
+            type: variable
+            value:
+            - unpack_job
+            - prompt
+          reference_image_urls:
+            type: variable
+            value:
+            - unpack_job
+            - source_image_url
+          signed_url:
+            type: constant
+            value: false
+        tool_description: 通用生图工具。Code 节点调用 Gemini Nano Banana 2 Lite，Base64 插件转换 File/Blob，再通过阿里云 OSS 插件上传。
+        tool_label: Universal Image Generator
+        tool_name: Image_Generator
+        tool_node_version: '2'
+        tool_parameters: {}
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1812000000003'
+      height: 88
+      id: generate_clean_image
+      parentId: '1812000000003'
+      position:
+        x: 430
+        y: 120
+      positionAbsolute:
+        x: 2500
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\n\n\ndef _find_url(value) -> str:\n    if isinstance(value, dict):\n        for key in (\"image_url\", \"file_url\", \"url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"http://\", \"https://\")):\n                return item.strip()\n        for item in value.values():\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")):\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_url(json.loads(text))\n            except Exception:\n                return \"\"\n    return \"\"\n\n\ndef main(imggen_json=None, imggen_text=\"\"):\n    url = _find_url(imggen_json)\
+          \ or _find_url(imggen_text)\n    if not url:\n        raise RuntimeError(\"Universal Image Generator returned no valid image_url\")\n    return {\"source_url\": url}\n"
+        code_language: python3
+        desc: 提取通用生图工具返回的洗图 OSS URL。
+        outputs:
+          source_url:
+            children: null
+            type: string
+        selected: false
+        title: 解析洗图URL
+        type: code
+        variables:
+        - value_selector:
+          - generate_clean_image
+          - json
+          value_type: array[object]
+          variable: imggen_json
+        - value_selector:
+          - generate_clean_image
+          - text
+          value_type: string
+          variable: imggen_text
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1812000000003'
+      height: 88
+      id: parse_gen_result
+      parentId: '1812000000003'
+      position:
+        x: 720
+        y: 120
+      positionAbsolute:
+        x: 2790
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        selected: false
+        type: tool
+        title: 下载洗图OSS文件
+        desc: 通过 OSS 插件下载洗图文件用于按渠道像素精确裁切。
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The URL of the file in Alibaba Cloud OSS
+            ja_JP: The URL of the file in Alibaba Cloud OSS
+            pt_BR: A URL do arquivo no Alibaba Cloud OSS
+            zh_Hans: 阿里云OSS中文件的URL
+          input_schema: null
+          label:
+            en_US: OSS File URL
+            ja_JP: OSS File URL
+            pt_BR: URL do Arquivo OSS
+            zh_Hans: OSS文件URL
+          llm_description: The URL of the file in Alibaba Cloud OSS
+          max: null
+          min: null
+          multiple: false
+          name: file_url
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        params:
+          file_url: ''
+        plugin_id: sawyer-shi/aliyun_oss
+        plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=78e26e672247e140affa3a3cecde8908b721f8da33aac703bda47a176234c955.png
+        provider_id: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_name: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_show_name: 阿里云OSS云存储
+        provider_type: builtin
+        tool_configurations: {}
+        tool_description: 通过URL获取阿里云OSS中的文件内容
+        tool_label: 下载OSS文件
+        tool_name: get_file_by_url
+        tool_node_version: '2'
+        tool_parameters:
+          file_url:
+            type: mixed
+            value: '{{#parse_gen_result.source_url#}}'
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1812000000003'
+      height: 88
+      id: download_generated
+      parentId: '1812000000003'
+      position:
+        x: 1010
+        y: 120
+      positionAbsolute:
+        x: 3080
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 取下载结果中的第一张图片文件。
+        extract_by:
+          enabled: true
+          serial: '1'
+        filter_by:
+          enabled: false
+        limit:
+          enabled: false
+          size: 10
+        order_by:
+          enabled: false
+        selected: false
+        title: 取洗图首文件
+        type: list-operator
+        var_type: array[file]
+        variable:
+        - download_generated
+        - files
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1812000000003'
+      height: 88
+      id: first_generated_file
+      parentId: '1812000000003'
+      position:
+        x: 1280
+        y: 120
+      positionAbsolute:
+        x: 3350
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 170
+      zIndex: 1001
+    - data:
+        selected: false
+        type: tool
+        title: 按渠道尺寸精确裁切
+        desc: 按渠道目标像素（800*800 / 1200*628 / 960*1200 / 1080*1920）精确裁切。
+        provider_id: sawyer-shi/image_toolbox/image_toolbox
+        provider_name: sawyer-shi/image_toolbox/image_toolbox
+        provider_type: builtin
+        plugin_id: sawyer-shi/image_toolbox
+        plugin_unique_identifier: sawyer-shi/image_toolbox:0.0.1@06f0eec5ff2856570f35fa160014284c5b9cd7c4ebbfe3f6d8ae6dbade9023de
+        tool_node_version: '2'
+        tool_name: image_resize_crop
+        tool_label: 图片裁剪调整
+        tool_description: 使用裁剪策略将图片调整为指定宽高。
+        tool_configurations: {}
+        tool_parameters:
+          custom_height:
+            type: variable
+            value:
+            - unpack_job
+            - height
+          custom_width:
+            type: variable
+            value:
+            - unpack_job
+            - width
+          image_file:
+            type: variable
+            value:
+            - first_generated_file
+            - first_record
+          preset_size:
+            type: constant
+            value: none
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1812000000003'
+      height: 88
+      id: crop_to_channel_size
+      parentId: '1812000000003'
+      position:
+        x: 1490
+        y: 120
+      positionAbsolute:
+        x: 3560
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 取裁切结果中的第一张图片文件。
+        extract_by:
+          enabled: true
+          serial: '1'
+        filter_by:
+          enabled: false
+        limit:
+          enabled: false
+          size: 10
+        order_by:
+          enabled: false
+        selected: false
+        title: 取裁切首文件
+        type: list-operator
+        var_type: array[file]
+        variable:
+        - crop_to_channel_size
+        - files
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1812000000003'
+      height: 88
+      id: first_cropped_file
+      parentId: '1812000000003'
+      position:
+        x: 1760
+        y: 120
+      positionAbsolute:
+        x: 3830
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 170
+      zIndex: 1001
+    - data:
+        selected: false
+        is_team_authorization: true
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The file to upload
+            ja_JP: The file to upload
+            pt_BR: O arquivo a ser enviado
+            zh_Hans: 要上传的文件
+          input_schema: null
+          label:
+            en_US: File
+            ja_JP: File
+            pt_BR: Arquivo
+            zh_Hans: 文件
+          llm_description: The file to upload
+          max: null
+          min: null
+          multiple: false
+          name: file
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The first-level directory name under the bucket
+            ja_JP: The first-level directory name under the bucket
+            pt_BR: O diretório de primeiro nível sob o bucket
+            zh_Hans: Bucket下的一级目录名称
+          input_schema: null
+          label:
+            en_US: Directory
+            ja_JP: Directory
+            pt_BR: Diretório
+            zh_Hans: 一级目录（例如：test）
+          llm_description: The first-level directory name under the bucket
+          max: null
+          min: null
+          multiple: false
+          name: directory
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            ja_JP: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded file)
+            pt_BR: O nome do arquivo a ser usado ao armazenar o arquivo no OSS (opcional, o padrão é o nome original do arquivo carregado)
+            zh_Hans: 在OSS中存储文件时使用的文件名（可选，默认为用户上传的原始文件名）
+          input_schema: null
+          label:
+            en_US: File Name
+            ja_JP: File Name
+            pt_BR: Nome do Arquivo
+            zh_Hans: 文件名
+          llm_description: The filename to use when storing the file in OSS, optional, default is the original filename of the uploaded file
+          max: null
+          min: null
+          multiple: false
+          name: filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: filename
+          form: llm
+          human_description:
+            en_US: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            ja_JP: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'': use the original filename plus timestamp'
+            pt_BR: 'A forma de compor o nome do arquivo armazenado no OSS. ''filename'': usar o nome original do arquivo; ''filename_timestamp'': usar o nome original do arquivo mais carimbo de data/hora'
+            zh_Hans: 存储在OSS上的文件名组成方式。'filename'：使用原始文件名；'filename_timestamp'：使用原始文件名加上时间戳
+          input_schema: null
+          label:
+            en_US: Filename Mode
+            ja_JP: Filename Mode
+            pt_BR: Modo de Nome do Arquivo
+            zh_Hans: 文件名组成
+          llm_description: The way to compose the filename stored in OSS
+          max: null
+          min: null
+          multiple: false
+          name: filename_mode
+          options:
+          - icon: ''
+            label:
+              en_US: Filename
+              ja_JP: Filename
+              pt_BR: Nome do Arquivo
+              zh_Hans: 纯文件名
+            value: filename
+          - icon: ''
+            label:
+              en_US: Filename + Timestamp
+              ja_JP: Filename + Timestamp
+              pt_BR: Nome do Arquivo + Carimbo de Data/Hora
+              zh_Hans: 文件名+时间戳数字
+            value: filename_timestamp
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: no_subdirectory
+          form: llm
+          human_description:
+            en_US: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            ja_JP: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory; ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined date directory (yyyymmdd)'
+            pt_BR: 'Modo de estrutura de diretório para armazenar arquivos. ''no_subdirectory'': armazenar diretamente no diretório especificado; ''yyyy_mm_dd_hierarchy'': armazenar em hierarquia de data (ano/mês/dia); ''yyyy_mm_dd_combined'': armazenar em diretório de data combinada (yyyymmdd)'
+            zh_Hans: 存储文件的目录结构模式。'no_subdirectory'：直接存储在指定目录；'yyyy_mm_dd_hierarchy'：按日期层级存储（年/月/日）；'yyyy_mm_dd_combined'：按合并日期目录存储（年月日）
+          input_schema: null
+          label:
+            en_US: Parent Directory Mode
+            ja_JP: Parent Directory Mode
+            pt_BR: Modo de Diretório Pai
+            zh_Hans: 文件上级目录结构
+          llm_description: Directory structure mode for storing files
+          max: null
+          min: null
+          multiple: false
+          name: directory_mode
+          options:
+          - icon: ''
+            label:
+              en_US: No Subdirectory
+              ja_JP: No Subdirectory
+              pt_BR: Sem Subdiretório
+              zh_Hans: 无子目录
+            value: no_subdirectory
+          - icon: ''
+            label:
+              en_US: Year/Month/Day Hierarchy
+              ja_JP: Year/Month/Day Hierarchy
+              pt_BR: Hierarquia Ano/Mês/Dia
+              zh_Hans: 年月日层级子目录
+            value: yyyy_mm_dd_hierarchy
+          - icon: ''
+            label:
+              en_US: Combined Date Directory
+              ja_JP: Combined Date Directory
+              pt_BR: Diretório de Data Combinada
+              zh_Hans: 年月日一体子目录
+            value: yyyy_mm_dd_combined
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Whether to sign the URL (public access) (optional, no signature by default)
+            ja_JP: Whether to sign the URL (public access) (optional, no signature by default)
+            pt_BR: Se deve assinar a URL (acesso público) (opcional, sem assinatura por padrão)
+            zh_Hans: 是否对URL进行签名（公开访问）（可选，默认为不签名）
+          input_schema: null
+          label:
+            en_US: signed
+            ja_JP: signed
+            pt_BR: assinatura
+            zh_Hans: 签名
+          llm_description: Whether to sign the URL, if sign then the file can be public access (optional, no signature by default)
+          max: null
+          min: null
+          multiple: false
+          name: signed
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            ja_JP: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            pt_BR: Período de validade da assinatura, unidade de segundos (opcional, o padrão é 3600 segundos)
+            zh_Hans: 签名有效期，单位秒（可选，默认为3600秒）
+          input_schema: null
+          label:
+            en_US: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            ja_JP: 'sign expired(private - non-public access - complete account permission control: only effective when these three conditions are met, unit is second)'
+            pt_BR: Validade da assinatura
+            zh_Hans: 签名有效期(私有-非公共访问-完全账号权限控制：满足这三个条件设置才有效，单位秒)
+          llm_description: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+          max: null
+          min: null
+          multiple: false
+          name: sign_expired
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        params:
+          directory: ''
+          directory_mode: ''
+          file: ''
+          filename: ''
+          filename_mode: ''
+          sign_expired: ''
+          signed: ''
+        plugin_id: sawyer-shi/aliyun_oss
+        plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=78e26e672247e140affa3a3cecde8908b721f8da33aac703bda47a176234c955.png
+        provider_icon_dark: null
+        provider_id: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_name: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_show_name: 阿里云OSS云存储
+        provider_type: builtin
+        title: 上传渠道成品到OSS
+        tool_configurations: {}
+        tool_description: 上传本地文件到阿里云OSS并返回文件URL
+        tool_label: 上传文件到OSS
+        tool_name: upload_file
+        tool_node_version: '2'
+        tool_parameters:
+          directory:
+            type: constant
+            value: quiz/upload
+          directory_mode:
+            type: constant
+            value: no_subdirectory
+          file:
+            type: variable
+            value:
+            - first_cropped_file
+            - first_record
+          filename:
+            type: mixed
+            value: null
+          filename_mode:
+            type: constant
+            value: filename_timestamp
+          sign_expired:
+            type: constant
+            value: 3600
+          signed:
+            type: constant
+            value: false
+        type: tool
+        isInIteration: true
+        desc: 通过阿里云 OSS 插件上传裁切后的最终渠道成品图。
+        isInLoop: false
+        iteration_id: '1812000000003'
+      height: 88
+      id: upload_final_oss
+      parentId: '1812000000003'
+      position:
+        x: 1970
+        y: 120
+      positionAbsolute:
+        x: 4040
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\n\n\ndef _find_url(value) -> str:\n    if isinstance(value, dict):\n        for key in (\"file_url\", \"image_url\", \"url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"http://\", \"https://\")):\n                return item.strip()\n        for item in value.values():\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")):\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_url(json.loads(text))\n            except Exception:\n                return \"\"\n    return \"\"\n\n\ndef main(\n    oss_json=None,\n    oss_text: str = \"\",\n    source_url:\
+          \ str = \"\",\n    idx=0,\n    channel: str = \"adw\",\n    size: str = \"\",\n    aspect_ratio: str = \"1:1\",\n    width=0,\n    height=0,\n) -> dict:\n    final_url = _find_url(oss_json) or _find_url(oss_text)\n    if not final_url:\n        raise RuntimeError(\"OSS upload returned no valid final URL\")\n    result = {\n        \"idx\": int(idx or 0),\n        \"channel\": str(channel or \"\"),\n        \"size\": str(size or \"\"),\n        \"aspect_ratio\": str(aspect_ratio or \"\"),\n        \"width\": int(width or 0),\n        \"height\": int(height or 0),\n        \"format\": \"jpg\",\n        \"source_url\": str(source_url or \"\"),\n        \"url\": final_url,\n    }\n    return {\"lp_size_result_json\": json.dumps(result, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 提取 OSS 插件上传后的成品 URL，并按原契约输出单尺寸结果 JSON。
+        outputs:
+          lp_size_result_json:
+            type: string
+        selected: false
+        title: 整理渠道成品结果
+        type: code
+        variables:
+        - value_selector:
+          - upload_final_oss
+          - json
+          value_type: array[object]
+          variable: oss_json
+        - value_selector:
+          - upload_final_oss
+          - text
+          value_type: string
+          variable: oss_text
+        - value_selector:
+          - parse_gen_result
+          - source_url
+          value_type: string
+          variable: source_url
+        - value_selector:
+          - unpack_job
+          - idx
+          value_type: number
+          variable: idx
+        - value_selector:
+          - unpack_job
+          - channel
+          value_type: string
+          variable: channel
+        - value_selector:
+          - unpack_job
+          - size
+          value_type: string
+          variable: size
+        - value_selector:
+          - unpack_job
+          - aspect_ratio
+          value_type: string
+          variable: aspect_ratio
+        - value_selector:
+          - unpack_job
+          - width
+          value_type: number
+          variable: width
+        - value_selector:
+          - unpack_job
+          - height
+          value_type: number
+          variable: height
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1812000000003'
+      height: 88
+      id: '1812000000005'
+      parentId: '1812000000003'
+      position:
+        x: 2240
+        y: 120
+      positionAbsolute:
+        x: 4310
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\n\n\ndef main(\n    result_items_source,\n    result_image_url_source: str,\n    result_channel_source: str,\n    result_expected_count_source,\n    result_preflight_decision_source: str,\n) -> dict:\n    items = []\n    failed_count = 0\n    for item in result_items_source or []:\n        if isinstance(item, str):\n            if item.strip():\n                items.append(json.loads(item))\n            else:\n                failed_count += 1\n        elif isinstance(item, dict):\n            items.append(item)\n        else:\n            failed_count += 1\n\n    items.sort(key=lambda x: int(x.get(\"idx\", 0)))\n    expected_count = int(result_expected_count_source or 0)\n    failed_count += max(0, expected_count - len(items) - failed_count)\n    code = 200 if failed_count == 0 else 502\n    msg = \"success\" if code == 200 else f\"{failed_count} size generation task(s) failed\"\n    try:\n        preflight = (\n            result_preflight_decision_source\n\
+          \            if isinstance(result_preflight_decision_source, dict)\n            else json.loads(result_preflight_decision_source or \"{}\")\n        )\n    except Exception:\n        preflight = {}\n    data = {\n        \"channel\": result_channel_source,\n        \"source_image_url\": result_image_url_source,\n        \"preflight\": preflight,\n        \"requested_count\": expected_count,\n        \"delivered_count\": len(items),\n        \"failed_count\": failed_count,\n        \"items\": items,\n    }\n    return {\n        \"result_code\": code,\n        \"result_msg\": msg,\n        \"result_data\": data,\n    }\n"
+        code_language: python3
+        outputs:
+          result_code:
+            type: number
+          result_data:
+            type: object
+          result_msg:
+            type: string
+        selected: false
+        title: 组装返回结果
+        type: code
+        variables:
+        - value_selector:
+          - '1812000000003'
+          - output
+          variable: result_items_source
+        - value_selector:
+          - '1812000000002'
+          - validated_image_url
+          variable: result_image_url_source
+        - value_selector:
+          - '1812000000002'
+          - validated_channel
+          variable: result_channel_source
+        - value_selector:
+          - '1812000000002'
+          - expected_generation_count
+          variable: result_expected_count_source
+        - value_selector:
+          - '1812000000009'
+          - decision_json
+          variable: result_preflight_decision_source
+      height: 52
+      id: '1812000000006'
+      position:
+        x: 4690
+        y: 170
+      positionAbsolute:
+        x: 4690
+        y: 170
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        outputs:
+        - value_selector:
+          - '1812000000006'
+          - result_code
+          value_type: number
+          variable: code
+        - value_selector:
+          - '1812000000006'
+          - result_msg
+          value_type: string
+          variable: msg
+        - value_selector:
+          - '1812000000006'
+          - result_data
+          value_type: object
+          variable: data
+        selected: false
+        title: 结束
+        type: end
+      height: 140
+      id: '1812000000007'
+      position:
+        x: 5030
+        y: 140
+      positionAbsolute:
+        x: 5030
+        y: 140
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(\n    reject_decision_json_source: str,\n    reject_reason_source: str,\n    reject_input_preview_url_source: str,\n) -> dict:\n    try:\n        preflight = (\n            reject_decision_json_source\n            if isinstance(reject_decision_json_source, dict)\n            else json.loads(reject_decision_json_source or \"{}\")\n        )\n    except Exception:\n        preflight = {}\n\n    reason = str(reject_reason_source or preflight.get(\"reason\") or \"\").strip()\n    data = {\n        \"status\": \"rejected\",\n        \"reason\": reason,\n        \"preflight\": preflight,\n        \"channel\": str(preflight.get(\"channel\") or \"\"),\n        \"source_image_url\": str(reject_input_preview_url_source or \"\"),\n        \"requested_count\": 0,\n        \"delivered_count\": 0,\n        \"failed_count\": 0,\n        \"items\": [],\n    }\n    return {\n        \"reject_code\": 422,\n        \"reject_msg\": \"NO_CLEAN_NEEDED\",\n        \"reject_data\"\
+          : data,\n    }\n"
+        code_language: python3
+        desc: 前置判断未通过时直接组装 422 响应，不执行 OSS 上传和图像生成。
+        outputs:
+          reject_code:
+            type: number
+          reject_data:
+            type: object
+          reject_msg:
+            type: string
+        selected: false
+        title: 组装不需洗图响应
+        type: code
+        variables:
+        - value_selector:
+          - '1812000000009'
+          - decision_json
+          variable: reject_decision_json_source
+        - value_selector:
+          - '1812000000009'
+          - reason
+          variable: reject_reason_source
+        - value_selector:
+          - '1812000000009'
+          - input_preview_url
+          variable: reject_input_preview_url_source
+      height: 96
+      id: '1812000000011'
+      position:
+        x: 1388
+        y: 541
+      positionAbsolute:
+        x: 1388
+        y: 541
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 前置判断不通过时返回 422 NO_CLEAN_NEEDED。
+        outputs:
+        - value_selector:
+          - '1812000000011'
+          - reject_code
+          value_type: number
+          variable: reject_code
+        - value_selector:
+          - '1812000000011'
+          - reject_msg
+          value_type: string
+          variable: reject_msg
+        - value_selector:
+          - '1812000000011'
+          - reject_data
+          value_type: object
+          variable: reject_data
+        selected: false
+        title: 结束（无需洗图）
+        type: end
+      height: 184
+      id: '1812000000012'
+      position:
+        x: 1730
+        y: 513
+      positionAbsolute:
+        x: 1730
+        y: 513
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    viewport:
+      x: -677.026395958098
+      y: 124.66564842074735
+      zoom: 0.8040888484979246
+  rag_pipeline_variables: []

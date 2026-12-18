@@ -1,0 +1,2105 @@
+app:
+  description: 素材中台图片提需全自动化主工作流（全 IF 路由：基础参数校验 → type 1~5 → RSOC creativity 判断 → 子工作流状态判断；优雅错误返回）。
+  icon: 🎨
+  icon_background: '#E7F5EF'
+  icon_type: emoji
+  mode: workflow
+  name: image_clone_aigc
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .WEBP
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: true
+      number_limits: 5
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: iteration
+        targetType: variable-aggregator
+      id: e-ai_image_iter-source-branch_merge
+      source: ai_image_iter
+      sourceHandle: source
+      target: branch_merge
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: ai_image_iter
+        loop_id: null
+        sourceType: http-request
+        targetType: list-operator
+      id: e-ai_image_iter_dl_oss-source-ai_image_iter_first_file
+      source: ai_image_iter_dl_oss
+      sourceHandle: source
+      target: ai_image_iter_first_file
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: ai_image_iter
+        loop_id: null
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-ai_image_iter_extract-source-ai_image_iter_merge
+      source: ai_image_iter_extract
+      sourceHandle: source
+      target: ai_image_iter_merge
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: ai_image_iter
+        loop_id: null
+        sourceType: list-operator
+        targetType: tool
+      id: e-ai_image_iter_first_file-source-ai_image_iter_tool
+      source: ai_image_iter_first_file
+      sourceHandle: source
+      target: ai_image_iter_tool
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: ai_image_iter
+        loop_id: null
+        sourceType: iteration-start
+        targetType: code
+      id: e-ai_image_iter_start-source-ai_image_iter_unpack
+      source: ai_image_iter_start
+      sourceHandle: source
+      target: ai_image_iter_unpack
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: ai_image_iter
+        loop_id: null
+        sourceType: tool
+        targetType: code
+      id: e-ai_image_iter_tool-source-ai_image_iter_extract
+      source: ai_image_iter_tool
+      sourceHandle: source
+      target: ai_image_iter_extract
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: ai_image_iter
+        loop_id: null
+        sourceType: code
+        targetType: http-request
+      id: e-ai_image_iter_unpack-source-ai_image_iter_dl_oss
+      source: ai_image_iter_unpack
+      sourceHandle: source
+      target: ai_image_iter_dl_oss
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: code
+      id: e-basic_valid_if-false-err_basic_invalid
+      source: basic_valid_if
+      sourceHandle: 'false'
+      target: err_basic_invalid
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: if-else
+      id: e-basic_valid_if-valid-type_if
+      source: basic_valid_if
+      sourceHandle: valid
+      target: type_if
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: variable-aggregator
+        targetType: code
+      id: e-branch_merge-source-finalize
+      source: branch_merge
+      sourceHandle: source
+      target: finalize
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: variable-aggregator
+      id: e-console_ok_if-c1_ok-branch_merge
+      source: console_ok_if
+      sourceHandle: c1_ok
+      target: branch_merge
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: code
+      id: e-console_ok_if-false-err_console_fail
+      source: console_ok_if
+      sourceHandle: 'false'
+      target: err_console_fail
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: tool
+        targetType: code
+      id: e-console_tool-source-parse_console_urls
+      source: console_tool
+      sourceHandle: source
+      target: parse_console_urls
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: tool
+      id: e-creativity_if-car-rsoc_tool
+      source: creativity_if
+      sourceHandle: car
+      target: rsoc_tool
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: code
+      id: e-creativity_if-false-invalid_creativity
+      source: creativity_if
+      sourceHandle: 'false'
+      target: invalid_creativity
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: tool
+      id: e-creativity_if-house-rsoc_tool
+      source: creativity_if
+      sourceHandle: house
+      target: rsoc_tool
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-err_basic_invalid-source-output_merge
+      source: err_basic_invalid
+      sourceHandle: source
+      target: output_merge
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-err_console_fail-source-output_merge
+      source: err_console_fail
+      sourceHandle: source
+      target: output_merge
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-err_rsoc_fail-source-output_merge
+      source: err_rsoc_fail
+      sourceHandle: source
+      target: output_merge
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-finalize-source-output_merge
+      source: finalize
+      sourceHandle: source
+      target: output_merge
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-invalid_creativity-source-output_merge
+      source: invalid_creativity
+      sourceHandle: source
+      target: output_merge
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: code
+        targetType: variable-aggregator
+      id: e-invalid_type-source-output_merge
+      source: invalid_type
+      sourceHandle: source
+      target: output_merge
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: variable-aggregator
+        targetType: code
+      id: e-output_merge-source-unpack_final
+      source: output_merge
+      sourceHandle: source
+      target: unpack_final
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: code
+        targetType: if-else
+      id: e-parse_console_urls-source-console_ok_if
+      source: parse_console_urls
+      sourceHandle: source
+      target: console_ok_if
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: code
+        targetType: if-else
+      id: e-parse_rsoc_urls-source-rsoc_ok_if
+      source: parse_rsoc_urls
+      sourceHandle: source
+      target: rsoc_ok_if
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: code
+      id: e-rsoc_ok_if-false-err_rsoc_fail
+      source: rsoc_ok_if
+      sourceHandle: 'false'
+      target: err_rsoc_fail
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: iteration
+      id: e-rsoc_ok_if-rsoc_ok-ai_image_iter
+      source: rsoc_ok_if
+      sourceHandle: rsoc_ok
+      target: ai_image_iter
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: tool
+        targetType: code
+      id: e-rsoc_tool-source-parse_rsoc_urls
+      source: rsoc_tool
+      sourceHandle: source
+      target: parse_rsoc_urls
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: start
+        targetType: code
+      id: e-start-source-validate_inputs
+      source: start
+      sourceHandle: source
+      target: validate_inputs
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: code
+      id: e-type_if-false-invalid_type
+      source: type_if
+      sourceHandle: 'false'
+      target: invalid_type
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: tool
+      id: e-type_if-type_1-console_tool
+      source: type_if
+      sourceHandle: type_1
+      target: console_tool
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: tool
+      id: e-type_if-type_2-console_tool
+      source: type_if
+      sourceHandle: type_2
+      target: console_tool
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: tool
+      id: e-type_if-type_3-console_tool
+      source: type_if
+      sourceHandle: type_3
+      target: console_tool
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: tool
+      id: e-type_if-type_4-console_tool
+      source: type_if
+      sourceHandle: type_4
+      target: console_tool
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: if-else
+        targetType: if-else
+      id: e-type_if-type_5-creativity_if
+      source: type_if
+      sourceHandle: type_5
+      target: creativity_if
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: code
+        targetType: end
+      id: e-unpack_final-source-end
+      source: unpack_final
+      sourceHandle: source
+      target: end
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+        sourceType: code
+        targetType: if-else
+      id: e-validate_inputs-source-basic_valid_if
+      source: validate_inputs
+      sourceHandle: source
+      target: basic_valid_if
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: 将 RSOC 底图 OSS URL 下载为 File，传入 AI_Image 工作流工具完成模板文字复刻。
+        error_handle_mode: terminated
+        height: 300
+        is_parallel: true
+        iterator_input_type: array[string]
+        iterator_selector:
+        - parse_rsoc_urls
+        - rsoc_product_urls
+        output_selector:
+        - ai_image_iter_merge
+        - output
+        output_type: array[string]
+        parallel_nums: 3
+        selected: false
+        start_node_id: ai_image_iter_start
+        title: AI_Image · 逐张模板复刻
+        type: iteration
+        width: 2260
+      height: 300
+      id: ai_image_iter
+      position:
+        x: 2870
+        y: 0
+      positionAbsolute:
+        x: 2870
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 2260
+      zIndex: 0
+    - data:
+        type: http-request
+        title: AI_Image · 下载底图文件
+        desc: 通过 HTTP GET 下载 RSOC 生成的底图（兼容 Seedream Volcengine TOS 与 OSS URL）为 Dify 文件，供 AI_Image 模板复刻。
+        method: get
+        url: '{{#ai_image_iter_unpack.ai_product_url#}}'
+        authorization:
+          type: no-auth
+          config: null
+        headers: ''
+        params: ''
+        body:
+          type: none
+          data: []
+        timeout:
+          connect: 10
+          read: 180
+          write: 60
+          max_connect_timeout: 10
+          max_read_timeout: 180
+          max_write_timeout: 60
+        retry_config:
+          retry_enabled: true
+          max_retries: 2
+          retry_interval: 500
+        ssl_verify: true
+        variables: []
+        selected: false
+        isInIteration: true
+        isInLoop: false
+        iteration_id: ai_image_iter
+      height: 96
+      id: ai_image_iter_dl_oss
+      parentId: ai_image_iter
+      position:
+        x: 506
+        y: 72
+      positionAbsolute:
+        x: 3376
+        y: 72
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\n\n\ndef _find_url(value) -> str:\n    if isinstance(value, dict):\n        for key in (\"url\", \"image_url\", \"file_url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"http://\", \"https://\")):\n                return item.strip()\n        for nested in value.values():\n            found = _find_url(nested)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_url(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")):\n            return text\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_url(json.loads(text))\n            except Exception:\n                return \"\"\n    return \"\"\n\n\ndef main(ai_tool_json, ai_tool_text) -> dict:\n    url = _find_url(ai_tool_json)\
+          \ or _find_url(ai_tool_text)\n    if not url:\n        raise RuntimeError(\"AI_Image returned no valid url\")\n    return {\"ai_final_url\": url}\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        iteration_id: ai_image_iter
+        outputs:
+          ai_final_url:
+            type: string
+        selected: false
+        title: AI_Image · 提取复刻成品URL
+        type: code
+        variables:
+        - value_selector:
+          - ai_image_iter_tool
+          - json
+          variable: ai_tool_json
+        - value_selector:
+          - ai_image_iter_tool
+          - text
+          variable: ai_tool_text
+      height: 52
+      id: ai_image_iter_extract
+      parentId: ai_image_iter
+      position:
+        x: 1490
+        y: 117.33333333333333
+      positionAbsolute:
+        x: 4360
+        y: 117.33333333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: ''
+        extract_by:
+          enabled: true
+          serial: '1'
+        filter_by:
+          enabled: false
+        isInIteration: true
+        iteration_id: ai_image_iter
+        limit:
+          enabled: false
+          size: 10
+        order_by:
+          enabled: false
+        selected: false
+        title: AI_Image · 取底图文件
+        type: list-operator
+        var_type: array[file]
+        variable:
+        - ai_image_iter_dl_oss
+        - files
+      height: 92
+      id: ai_image_iter_first_file
+      parentId: ai_image_iter
+      position:
+        x: 828
+        y: 80
+      positionAbsolute:
+        x: 3698
+        y: 80
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        iteration_id: ai_image_iter
+        output_type: string
+        selected: false
+        title: AI_Image · 合并单图结果
+        type: variable-aggregator
+        variables:
+        - - ai_image_iter_extract
+          - ai_final_url
+      height: 108
+      id: ai_image_iter_merge
+      parentId: ai_image_iter
+      position:
+        x: 1812
+        y: 119.33333333333333
+      positionAbsolute:
+        x: 4682
+        y: 119.33333333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: ''
+        isInIteration: true
+        iteration_id: ai_image_iter
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: ai_image_iter_start
+      parentId: ai_image_iter
+      position:
+        x: 60
+        y: 64
+      positionAbsolute:
+        x: 2930
+        y: 64
+      selectable: false
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        is_team_authorization: true
+        iteration_id: ai_image_iter
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: output_geometry
+            ja_JP: output_geometry
+            pt_BR: output_geometry
+            zh_Hans: output_geometry
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: output_geometry
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: product_image
+            ja_JP: product_image
+            pt_BR: product_image
+            zh_Hans: product_image
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: product_image
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: style_image
+            ja_JP: style_image
+            pt_BR: style_image
+            zh_Hans: style_image
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: style_image
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: slogans
+            ja_JP: slogans
+            pt_BR: slogans
+            zh_Hans: slogans
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: slogans
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        params:
+          output_geometry: ''
+          product_image: ''
+          slogans: ''
+          style_image: ''
+        plugin_id: null
+        plugin_unique_identifier: null
+        provider_icon:
+          background: '#E7F5EF'
+          content: 🎨
+        provider_id: 0f8db081-3b4e-44c2-ad48-79229659451a
+        provider_name: AI_Image
+        provider_show_name: AI_Image
+        provider_type: workflow
+        selected: false
+        title: AI_Image
+        tool_configurations:
+          output_geometry:
+            type: mixed
+            value: '{{#validate_inputs.norm_size#}}'
+          product_image:
+            type: variable
+            value:
+            - ai_image_iter_first_file
+            - first_record
+          slogans:
+            type: mixed
+            value: '{{#validate_inputs.clean_prompt#}}'
+          style_image:
+            type: variable
+            value:
+            - start
+            - image
+        tool_description: ' 图文生图（模板复刻）支持 10 种画幅比例与 1.91:1 (1200*628) 专项裁剪。'
+        tool_label: AI_Image
+        tool_name: AI_Image
+        tool_node_version: '2'
+        tool_parameters: {}
+        type: tool
+      height: 166
+      id: ai_image_iter_tool
+      parentId: ai_image_iter
+      position:
+        x: 1150
+        y: 73.33333333333333
+      positionAbsolute:
+        x: 4020
+        y: 73.33333333333333
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "def main(ai_iter_item) -> dict:\n    if isinstance(ai_iter_item, dict):\n        url = str(ai_iter_item.get(\"url\") or ai_iter_item.get(\"image_url\") or \"\").strip()\n    else:\n        url = str(ai_iter_item or \"\").strip()\n    if not url.startswith((\"http://\", \"https://\")):\n        raise ValueError(f\"Invalid RSOC product image URL: {url!r}\")\n    return {\"ai_product_url\": url}\n"
+        code_language: python3
+        desc: ''
+        isInIteration: true
+        iteration_id: ai_image_iter
+        outputs:
+          ai_product_url:
+            type: string
+        selected: false
+        title: AI_Image · 读取单张底图URL
+        type: code
+        variables:
+        - value_selector:
+          - ai_image_iter
+          - item
+          variable: ai_iter_item
+      height: 52
+      id: ai_image_iter_unpack
+      parentId: ai_image_iter
+      position:
+        x: 184
+        y: 60
+      positionAbsolute:
+        x: 3054
+        y: 60
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        cases:
+        - case_id: valid
+          conditions:
+          - comparison_operator: is
+            id: cond_main_basic_valid
+            value: 'true'
+            varType: boolean
+            variable_selector:
+            - validate_inputs
+            - is_basic_valid
+          id: valid
+          logical_operator: and
+        desc: size、num、language 合法则进入业务类型路由；否则走 ELSE 返回 code=400。
+        logical_operator: and
+        selected: false
+        title: 基础入参校验(尺寸/数量/语种)
+        type: if-else
+      height: 208
+      id: basic_valid_if
+      position:
+        x: 720
+        y: 562.1058608058609
+      positionAbsolute:
+        x: 720
+        y: 562.1058608058609
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        output_type: array[string]
+        selected: false
+        title: 合并主业务分支结果
+        type: variable-aggregator
+        variables:
+        - - parse_console_urls
+          - console_urls
+        - - ai_image_iter
+          - output
+      height: 134
+      id: branch_merge
+      position:
+        x: 5250
+        y: 160
+      positionAbsolute:
+        x: 5250
+        y: 160
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: c1_ok
+          conditions:
+          - comparison_operator: is
+            id: cond_c1_ok
+            value: 'true'
+            varType: boolean
+            variable_selector:
+            - parse_console_urls
+            - c1_ok
+          id: c1_ok
+          logical_operator: and
+        desc: 成功则合并进入结果组装；失败走 ELSE 透传子工作流错误。
+        logical_operator: and
+        selected: false
+        title: 判断 console_1 是否成功
+        type: if-else
+      height: 168
+      id: console_ok_if
+      position:
+        x: 4888
+        y: 380
+      positionAbsolute:
+        x: 4888
+        y: 380
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: image
+            ja_JP: image
+            pt_BR: image
+            zh_Hans: image
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: image
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: type
+            ja_JP: type
+            pt_BR: type
+            zh_Hans: type
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: type
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: num
+            ja_JP: num
+            pt_BR: num
+            zh_Hans: num
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: num
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: number
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: prompt
+            ja_JP: prompt
+            pt_BR: prompt
+            zh_Hans: prompt
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: prompt
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: ratio
+            ja_JP: ratio
+            pt_BR: ratio
+            zh_Hans: ratio
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: ratio
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        params:
+          image: ''
+          num: ''
+          prompt: ''
+          ratio: ''
+          type: ''
+        plugin_id: null
+        plugin_unique_identifier: null
+        provider_icon:
+          background: '#E7F5EF'
+          content: 🎨
+        provider_id: 1a8930ee-7eba-439d-bd0f-a95a09bc9eb5
+        provider_name: image_clone_aigc_console
+        provider_show_name: image_clone_aigc_console
+        provider_type: workflow
+        selected: false
+        title: image_clone_aigc_console
+        tool_configurations:
+          image:
+            type: variable
+            value:
+            - start
+            - image
+          num:
+            type: variable
+            value:
+            - validate_inputs
+            - norm_num
+          prompt:
+            type: mixed
+            value: '{{#validate_inputs.clean_prompt#}}'
+          ratio:
+            type: mixed
+            value: '{{#validate_inputs.norm_size#}}'
+          type:
+            type: mixed
+            value: '{{#validate_inputs.norm_type#}}'
+        tool_description: 素材中台用于图片主体变更、常规克隆复刻、新创意与微创新的精简工作流（支持文件上传与 1.91:1 1200*628 裁剪）。
+        tool_label: image_clone_aigc_console
+        tool_name: image_clone_aigc_console
+        tool_node_version: '2'
+        tool_parameters: {}
+        type: tool
+      height: 192
+      id: console_tool
+      position:
+        x: 1444
+        y: 263.0238095238095
+      positionAbsolute:
+        x: 1444
+        y: 263.0238095238095
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: house
+          conditions:
+          - comparison_operator: is
+            id: cond_creativity_house
+            value: house
+            varType: string
+            variable_selector:
+            - validate_inputs
+            - norm_creativity
+          id: house
+          logical_operator: and
+        - case_id: car
+          conditions:
+          - comparison_operator: is
+            id: cond_creativity_car
+            value: car
+            varType: string
+            variable_selector:
+            - validate_inputs
+            - norm_creativity
+          id: car
+          logical_operator: and
+        desc: type=5 时显式判断 creativity 为 house(房产) 或 car(汽车)；为空或非法走 ELSE 拦截。
+        logical_operator: and
+        selected: false
+        title: RSOC creativity 类别判断
+        type: if-else
+      height: 280
+      id: creativity_if
+      position:
+        x: 1444
+        y: 489.90695970695975
+      positionAbsolute:
+        x: 1444
+        y: 489.90695970695975
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: ''
+        outputs:
+        - value_selector:
+          - unpack_final
+          - out_code
+          value_type: number
+          variable: code
+        - value_selector:
+          - unpack_final
+          - out_msg
+          value_type: string
+          variable: msg
+        - value_selector:
+          - unpack_final
+          - out_results
+          value_type: array[object]
+          variable: results
+        selected: false
+        title: 结束
+        type: end
+      height: 140
+      id: end
+      position:
+        x: 6692
+        y: 834.3296703296703
+      positionAbsolute:
+        x: 6692
+        y: 834.3296703296703
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(m_basic_err_in) -> dict:\n    payload = {\n        \"code\": 400,\n        \"msg\": str(m_basic_err_in or \"Invalid input parameters\"),\n        \"results\": [],\n    }\n    return {\"eb_payload\": json.dumps(payload, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          eb_payload:
+            type: string
+        selected: false
+        title: 基础入参错误返回
+        type: code
+        variables:
+        - value_selector:
+          - validate_inputs
+          - basic_error
+          variable: m_basic_err_in
+      height: 52
+      id: err_basic_invalid
+      position:
+        x: 1334
+        y: 968.2783882783883
+      positionAbsolute:
+        x: 1334
+        y: 968.2783882783883
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(m_c1_err_in) -> dict:\n    payload = {\n        \"code\": 400,\n        \"msg\": str(m_c1_err_in or \"image_clone_aigc_console failed\"),\n        \"results\": [],\n    }\n    return {\"ec_payload\": json.dumps(payload, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          ec_payload:
+            type: string
+        selected: false
+        title: console_1 失败错误返回
+        type: code
+        variables:
+        - value_selector:
+          - parse_console_urls
+          - c1_error
+          variable: m_c1_err_in
+      height: 52
+      id: err_console_fail
+      position:
+        x: 5250
+        y: 449.59999999999997
+      positionAbsolute:
+        x: 5250
+        y: 449.59999999999997
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(m_rsoc_err_in) -> dict:\n    payload = {\n        \"code\": 400,\n        \"msg\": str(m_rsoc_err_in or \"Rsoc_Material_material failed\"),\n        \"results\": [],\n    }\n    return {\"er_payload\": json.dumps(payload, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          er_payload:
+            type: string
+        selected: false
+        title: RSOC 失败错误返回
+        type: code
+        variables:
+        - value_selector:
+          - parse_rsoc_urls
+          - rsoc_error
+          variable: m_rsoc_err_in
+      height: 52
+      id: err_rsoc_fail
+      position:
+        x: 2870
+        y: 634.647619047619
+      positionAbsolute:
+        x: 2870
+        y: 634.647619047619
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport requests\n\n\ndef _flatten_urls(value, out):\n    if isinstance(value, (list, tuple)):\n        for item in value:\n            _flatten_urls(item, out)\n    elif isinstance(value, dict):\n        for key in (\"url\", \"image_url\", \"file_url\"):\n            u = value.get(key)\n            if isinstance(u, str) and u.strip().startswith((\"http://\", \"https://\")):\n                out.append(u.strip())\n                return\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")):\n            out.append(text)\n        elif text.startswith((\"{\", \"[\")):\n            try:\n                _flatten_urls(json.loads(text), out)\n            except Exception:\n                pass\n\n\ndef main(fin_branch_urls, fin_langs_json, fin_notify_url, fin_ext) -> dict:\n    urls = []\n    _flatten_urls(fin_branch_urls, urls)\n    languages = json.loads(fin_langs_json) if isinstance(fin_langs_json,\
+          \ str) else (fin_langs_json or [])\n    results = [\n        {\"final_image_url\": url, \"lang\": str(lang).strip(), \"min_lang\": 1}\n        for url in urls\n        for lang in languages\n        if str(lang).strip()\n    ]\n    code = 200 if results else 502\n    msg = \"success\" if results else \"no images were generated\"\n\n    notify_url = str(fin_notify_url or \"\").strip()\n    if notify_url and results:\n        try:\n            response = requests.post(\n                notify_url,\n                json={\n                    \"callback_url\": notify_url,\n                    \"results\": json.dumps(results, ensure_ascii=False),\n                    \"results_list\": results,\n                    \"extra\": str(fin_ext or \"\"),\n                },\n                timeout=30,\n            )\n            if not 200 <= response.status_code < 300:\n                msg += f\" (callback HTTP {response.status_code})\"\n        except Exception as exc:\n            msg\
+          \ += f\" (callback error: {exc})\"\n\n    payload = {\n        \"code\": code,\n        \"msg\": msg,\n        \"results\": results,\n    }\n    return {\"fin_ok_payload\": json.dumps(payload, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: 展平最终图片 URL 列表、按多语种组装 results（min_lang=1），并在 notify_url 非空时执行回调。
+        outputs:
+          fin_ok_payload:
+            type: string
+        selected: false
+        title: 多语种结果组装与回调
+        type: code
+        variables:
+        - value_selector:
+          - branch_merge
+          - output
+          variable: fin_branch_urls
+        - value_selector:
+          - validate_inputs
+          - norm_languages_json
+          variable: fin_langs_json
+        - value_selector:
+          - start
+          - notify_url
+          variable: fin_notify_url
+        - value_selector:
+          - start
+          - ext
+          variable: fin_ext
+      height: 112
+      id: finalize
+      position:
+        x: 5610
+        y: 180
+      positionAbsolute:
+        x: 5610
+        y: 180
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(m_raw_creativity) -> dict:\n    payload = {\n        \"code\": 400,\n        \"msg\": f\"type=5 (RSOC) 需要传入有效的 creativity（house/房产 或 car/汽车），当前值: '{m_raw_creativity}'\",\n        \"results\": [],\n    }\n    return {\"ek_payload\": json.dumps(payload, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          ek_payload:
+            type: string
+        selected: false
+        title: 无效 creativity 错误返回
+        type: code
+        variables:
+        - value_selector:
+          - validate_inputs
+          - clean_creativity
+          variable: m_raw_creativity
+      height: 52
+      id: invalid_creativity
+      position:
+        x: 2508
+        y: 777.047619047619
+      positionAbsolute:
+        x: 2508
+        y: 777.047619047619
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main() -> dict:\n    payload = {\n        \"code\": 400,\n        \"msg\": \"Unsupported type: expected 1, 2, 3, 4, or 5\",\n        \"results\": [],\n    }\n    return {\"et_payload\": json.dumps(payload, ensure_ascii=False)}\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          et_payload:
+            type: string
+        selected: false
+        title: 无效业务类型错误返回
+        type: code
+        variables: []
+      height: 52
+      id: invalid_type
+      position:
+        x: 1444
+        y: 864.047619047619
+      positionAbsolute:
+        x: 1444
+        y: 864.047619047619
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        output_type: string
+        selected: false
+        title: 汇聚成功与错误结果
+        type: variable-aggregator
+        variables:
+        - - finalize
+          - fin_ok_payload
+        - - err_basic_invalid
+          - eb_payload
+        - - err_console_fail
+          - ec_payload
+        - - invalid_creativity
+          - ek_payload
+        - - err_rsoc_fail
+          - er_payload
+        - - invalid_type
+          - et_payload
+      height: 238
+      id: output_merge
+      position:
+        x: 5990
+        y: 769.3296703296703
+      positionAbsolute:
+        x: 5990
+        y: 769.3296703296703
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef _collect_urls(value, out):\n    if isinstance(value, dict):\n        for key in (\"result\", \"product_image\", \"urls\", \"files\"):\n            if key in value:\n                _collect_urls(value[key], out)\n                if out:\n                    return\n        for key in (\"url\", \"image_url\", \"file_url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"http://\", \"https://\")):\n                out.append(item.strip())\n                return\n        for nested in value.values():\n            _collect_urls(nested, out)\n    elif isinstance(value, list):\n        for item in value:\n            _collect_urls(item, out)\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")):\n            out.append(text)\n        elif text.startswith((\"{\", \"[\")):\n            try:\n                _collect_urls(json.loads(text), out)\n\
+          \            except Exception:\n                pass\n\n\ndef _find_error(value) -> str:\n    if isinstance(value, dict):\n        err = value.get(\"error\") or value.get(\"msg\")\n        if isinstance(err, str) and err.strip():\n            return err.strip()\n        for v in value.values():\n            found = _find_error(v)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_error(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_error(json.loads(text))\n            except Exception:\n                return \"\"\n    return \"\"\n\n\ndef main(c1_tool_json, c1_tool_text) -> dict:\n    urls = []\n    _collect_urls(c1_tool_json, urls)\n    if not urls:\n        _collect_urls(c1_tool_text, urls)\n    dedup = []\n    for u in\
+          \ urls:\n        if u not in dedup:\n            dedup.append(u)\n    sub_err = \"\" if dedup else (_find_error(c1_tool_json) or _find_error(c1_tool_text) or \"image_clone_aigc_console returned no valid image URLs\")\n    return {\n        \"console_urls\": dedup,\n        \"c1_ok\": len(dedup) > 0,\n        \"c1_error\": sub_err,\n    }\n"
+        code_language: python3
+        desc: 从 image_clone_aigc_console 工具输出中提取图片 URL 与错误信息（交由下游 IF 判断）。
+        outputs:
+          c1_error:
+            type: string
+          c1_ok:
+            type: boolean
+          console_urls:
+            type: array[string]
+        selected: false
+        title: 解析 console_1 输出URL
+        type: code
+        variables:
+        - value_selector:
+          - console_tool
+          - json
+          variable: c1_tool_json
+        - value_selector:
+          - console_tool
+          - text
+          variable: c1_tool_text
+      height: 112
+      id: parse_console_urls
+      position:
+        x: 2508
+        y: 320.3571428571429
+      positionAbsolute:
+        x: 2508
+        y: 320.3571428571429
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef _collect_urls(value, out):\n    if isinstance(value, dict):\n        for key in (\"result\", \"product_image\", \"urls\", \"files\"):\n            if key in value:\n                _collect_urls(value[key], out)\n                if out:\n                    return\n        for key in (\"url\", \"image_url\", \"file_url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"http://\", \"https://\")):\n                out.append(item.strip())\n                return\n        for nested in value.values():\n            _collect_urls(nested, out)\n    elif isinstance(value, list):\n        for item in value:\n            _collect_urls(item, out)\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\", \"https://\")):\n            out.append(text)\n        elif text.startswith((\"{\", \"[\")):\n            try:\n                _collect_urls(json.loads(text), out)\n\
+          \            except Exception:\n                pass\n\n\ndef _find_error(value) -> str:\n    if isinstance(value, dict):\n        err = value.get(\"error\") or value.get(\"msg\")\n        if isinstance(err, str) and err.strip():\n            return err.strip()\n        for v in value.values():\n            found = _find_error(v)\n            if found:\n                return found\n    elif isinstance(value, list):\n        for item in value:\n            found = _find_error(item)\n            if found:\n                return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"{\", \"[\")):\n            try:\n                return _find_error(json.loads(text))\n            except Exception:\n                return \"\"\n    return \"\"\n\n\ndef main(rsoc_tool_json, rsoc_tool_text) -> dict:\n    urls = []\n    _collect_urls(rsoc_tool_json, urls)\n    if not urls:\n        _collect_urls(rsoc_tool_text, urls)\n    dedup = []\n  \
+          \  for u in urls:\n        if u not in dedup:\n            dedup.append(u)\n    sub_err = \"\" if dedup else (_find_error(rsoc_tool_json) or _find_error(rsoc_tool_text) or \"Rsoc_Material_material returned no valid product_image URLs\")\n    return {\n        \"rsoc_product_urls\": dedup,\n        \"rsoc_ok\": len(dedup) > 0,\n        \"rsoc_error\": sub_err,\n    }\n"
+        code_language: python3
+        desc: 从 Rsoc_Material_material 工具输出中提取 product_image URL 与错误信息。
+        outputs:
+          rsoc_error:
+            type: string
+          rsoc_ok:
+            type: boolean
+          rsoc_product_urls:
+            type: array[string]
+        selected: false
+        title: 解析 RSOC 底图URL列表
+        type: code
+        variables:
+        - value_selector:
+          - rsoc_tool
+          - json
+          variable: rsoc_tool_json
+        - value_selector:
+          - rsoc_tool
+          - text
+          variable: rsoc_tool_text
+      height: 96
+      id: parse_rsoc_urls
+      position:
+        x: 2166
+        y: 505.4047619047619
+      positionAbsolute:
+        x: 2166
+        y: 505.4047619047619
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: rsoc_ok
+          conditions:
+          - comparison_operator: is
+            id: cond_rsoc_ok
+            value: 'true'
+            varType: boolean
+            variable_selector:
+            - parse_rsoc_urls
+            - rsoc_ok
+          id: rsoc_ok
+          logical_operator: and
+        desc: 成功则进入 AI_Image 逐张模板复刻；失败走 ELSE 透传错误。
+        logical_operator: and
+        selected: false
+        title: 判断 RSOC 底图是否成功
+        type: if-else
+      height: 168
+      id: rsoc_ok_if
+      position:
+        x: 2508
+        y: 487.40476190476187
+      positionAbsolute:
+        x: 2508
+        y: 487.40476190476187
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: image_url
+            ja_JP: image_url
+            pt_BR: image_url
+            zh_Hans: image_url
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: image_url
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: num
+            ja_JP: num
+            pt_BR: num
+            zh_Hans: num
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: num
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: number
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: creativity
+            ja_JP: creativity
+            pt_BR: creativity
+            zh_Hans: creativity
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: creativity
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          input_schema: null
+          label:
+            en_US: size
+            ja_JP: size
+            pt_BR: size
+            zh_Hans: size
+          llm_description: ''
+          max: null
+          min: null
+          multiple: false
+          name: size
+          options: []
+          placeholder:
+            en_US: ''
+            ja_JP: ''
+            pt_BR: ''
+            zh_Hans: ''
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        params:
+          creativity: ''
+          image_url: ''
+          num: ''
+          size: ''
+        plugin_id: null
+        plugin_unique_identifier: null
+        provider_icon:
+          background: '#E7F5EF'
+          content: 🎨
+        provider_id: bd9f367a-421f-41cf-9a71-7bee07060c70
+        provider_name: Rsoc_Material_material
+        provider_show_name: Rsoc_Material_material
+        provider_type: workflow
+        selected: false
+        title: Rsoc_Material_material
+        tool_configurations:
+          creativity:
+            type: mixed
+            value: '{{#validate_inputs.norm_creativity#}}'
+          image_url:
+            type: variable
+            value:
+            - start
+            - image
+          num:
+            type: variable
+            value:
+            - validate_inputs
+            - norm_num
+          size:
+            type: mixed
+            value: '{{#validate_inputs.norm_size#}}'
+        tool_description: Rsoc材料素材图生成工作流，根据源图生成大量材料素材用于复刻
+        tool_label: Rsoc_Material_material
+        tool_name: Rsoc_Material_material
+        tool_node_version: '2'
+        tool_parameters: {}
+        type: tool
+      height: 166
+      id: rsoc_tool
+      position:
+        x: 1806
+        y: 448.07142857142856
+      positionAbsolute:
+        x: 1806
+        y: 448.07142857142856
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 素材中台图片提需全自动化主工作流入口。
+        selected: true
+        title: 开始
+        type: start
+        variables:
+        - allowed_file_extensions:
+          - .JPG
+          - .JPEG
+          - .PNG
+          - .WEBP
+          allowed_file_types:
+          - image
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          hide: false
+          label: image
+          required: true
+          type: file
+          variable: image
+        - label: type
+          required: true
+          type: number
+          variable: type
+        - label: size
+          required: true
+          type: text-input
+          variable: size
+        - label: num
+          required: true
+          type: number
+          variable: num
+        - label: language
+          max_length: 2000
+          placeholder: JSON数组或逗号分隔，例如 ["en", "de"]
+          required: true
+          type: paragraph
+          variable: language
+        - label: prompt
+          required: false
+          type: paragraph
+          variable: prompt
+        - label: creativity
+          required: false
+          type: text-input
+          variable: creativity
+        - label: notify_url
+          required: false
+          type: text-input
+          variable: notify_url
+        - label: ext
+          required: false
+          type: paragraph
+          variable: ext
+      height: 361
+      id: start
+      position:
+        x: 0
+        y: 383.1058608058609
+      positionAbsolute:
+        x: 0
+        y: 383.1058608058609
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: type_1
+          conditions:
+          - comparison_operator: is
+            id: cond_main_type_1
+            value: '1'
+            varType: string
+            variable_selector:
+            - validate_inputs
+            - norm_type
+          id: type_1
+          logical_operator: and
+        - case_id: type_2
+          conditions:
+          - comparison_operator: is
+            id: cond_main_type_2
+            value: '2'
+            varType: string
+            variable_selector:
+            - validate_inputs
+            - norm_type
+          id: type_2
+          logical_operator: and
+        - case_id: type_3
+          conditions:
+          - comparison_operator: is
+            id: cond_main_type_3
+            value: '3'
+            varType: string
+            variable_selector:
+            - validate_inputs
+            - norm_type
+          id: type_3
+          logical_operator: and
+        - case_id: type_4
+          conditions:
+          - comparison_operator: is
+            id: cond_main_type_4
+            value: '4'
+            varType: string
+            variable_selector:
+            - validate_inputs
+            - norm_type
+          id: type_4
+          logical_operator: and
+        - case_id: type_5
+          conditions:
+          - comparison_operator: is
+            id: cond_main_type_5
+            value: '5'
+            varType: string
+            variable_selector:
+            - validate_inputs
+            - norm_type
+          id: type_5
+          logical_operator: and
+        desc: type 1(克隆)/2(主体变更)/3(新创意)/4(微创新) 走 image_clone_aigc_console；type 5(RSOC) 进入 creativity 判断。
+        logical_operator: and
+        selected: false
+        title: 业务类型路由
+        type: if-else
+      height: 376
+      id: type_if
+      position:
+        x: 1082
+        y: 252.67619047619058
+      positionAbsolute:
+        x: 1082
+        y: 252.67619047619058
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(main_merged_payload) -> dict:\n    data = json.loads(str(main_merged_payload or \"{}\"))\n    return {\n        \"out_code\": int(data.get(\"code\", 500)),\n        \"out_msg\": str(data.get(\"msg\") or \"\"),\n        \"out_results\": data.get(\"results\") if isinstance(data.get(\"results\"), list) else [],\n    }\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          out_code:
+            type: number
+          out_msg:
+            type: string
+          out_results:
+            type: array[object]
+        selected: false
+        title: 解包最终输出
+        type: code
+        variables:
+        - value_selector:
+          - output_merge
+          - output
+          variable: main_merged_payload
+      height: 52
+      id: unpack_final
+      position:
+        x: 6350
+        y: 844.3296703296703
+      positionAbsolute:
+        x: 6350
+        y: 844.3296703296703
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\n\nSIZE_ALIAS_MAP = {\n    \"1:1\": \"1:1\",\n    \"1000*1000\": \"1:1\",\n    \"1000x1000\": \"1:1\",\n    \"4:5\": \"4:5\",\n    \"1000*1250\": \"4:5\",\n    \"1000x1250\": \"4:5\",\n    \"9:16\": \"9:16\",\n    \"1080*1920\": \"9:16\",\n    \"1080x1920\": \"9:16\",\n    \"16:9\": \"16:9\",\n    \"1920*1080\": \"16:9\",\n    \"1920x1080\": \"16:9\",\n    \"1.91:1\": \"1.91:1\",\n    \"1.91\": \"1.91:1\",\n    \"1200*628\": \"1.91:1\",\n    \"1200x628\": \"1.91:1\",\n    \"3:4\": \"3:4\",\n    \"4:3\": \"4:3\",\n    \"3:2\": \"3:2\",\n    \"2:3\": \"2:3\",\n    \"21:9\": \"21:9\",\n}\n\nHOUSE_KEYWORDS = (\n    \"house\", \"home\", \"real estate\", \"property\", \"apartment\", \"villa\", \"condo\",\n    \"房\", \"住宅\", \"地产\", \"室内\", \"家居\", \"公寓\", \"别墅\",\n)\nCAR_KEYWORDS = (\n    \"car\", \"auto\", \"vehicle\", \"suv\", \"truck\", \"sedan\",\n    \"车\", \"汽车\", \"二手车\", \"车辆\",\n)\n\n\ndef _parse_languages(raw) -> list:\n    if isinstance(raw, list):\n\
+          \        langs = [str(x).strip() for x in raw if str(x).strip()]\n    else:\n        text = str(raw or \"\").strip()\n        if not text:\n            langs = []\n        elif text.startswith(\"[\"):\n            try:\n                parsed = json.loads(text)\n                langs = [str(x).strip() for x in parsed if str(x).strip()] if isinstance(parsed, list) else [text]\n            except Exception:\n                langs = [p.strip() for p in re.split(r\"[,;\\n]+\", text) if p.strip()]\n        else:\n            langs = [p.strip() for p in re.split(r\"[,;\\n]+\", text) if p.strip()]\n    return langs\n\n\ndef main(val_type_raw, val_size_raw, val_num_raw, val_lang_raw, val_prompt_raw, val_creativity_raw) -> dict:\n    raw_type = str(val_type_raw or \"\").strip()\n    norm_type = raw_type if raw_type in {\"1\", \"2\", \"3\", \"4\", \"5\"} else \"invalid\"\n\n    size_key = re.sub(r\"\\s+\", \"\", str(val_size_raw or \"\")).replace(\"：\", \":\").replace(\"×\", \"x\").lower()\n\
+          \    norm_size = SIZE_ALIAS_MAP.get(size_key) or \"invalid\"\n\n    num_int = 0\n    is_num_valid = False\n    try:\n        num_val = float(val_num_raw)\n        if num_val.is_integer() and 1 <= num_val <= 20:\n            num_int = int(num_val)\n            is_num_valid = True\n    except Exception:\n        pass\n\n    langs = _parse_languages(val_lang_raw)\n\n    creativity = str(val_creativity_raw or \"\").strip()\n    cat_low = creativity.lower()\n    if any(k in cat_low for k in HOUSE_KEYWORDS):\n        norm_creativity = \"house\"\n    elif any(k in cat_low for k in CAR_KEYWORDS):\n        norm_creativity = \"car\"\n    else:\n        norm_creativity = \"invalid\"\n\n    errors = []\n    if norm_size == \"invalid\":\n        errors.append(f\"Unsupported size '{val_size_raw}'\")\n    if not is_num_valid:\n        errors.append(f\"Invalid num '{val_num_raw}': must be an integer between 1 and 20\")\n    if not langs:\n        errors.append(\"language must contain at least\
+          \ one language code\")\n\n    return {\n        \"norm_type\": norm_type,\n        \"norm_size\": norm_size,\n        \"norm_num\": num_int,\n        \"norm_languages_json\": json.dumps(langs, ensure_ascii=False),\n        \"clean_prompt\": str(val_prompt_raw or \"\").strip(),\n        \"clean_creativity\": creativity,\n        \"norm_creativity\": norm_creativity,\n        \"is_basic_valid\": len(errors) == 0,\n        \"basic_error\": \"; \".join(errors),\n    }\n"
+        code_language: python3
+        desc: 标准化 type、size、num、language 与 creativity（不抛错，统一交由下游 IF 节点路由拦截）。
+        outputs:
+          basic_error:
+            type: string
+          clean_creativity:
+            type: string
+          clean_prompt:
+            type: string
+          is_basic_valid:
+            type: boolean
+          norm_creativity:
+            type: string
+          norm_languages_json:
+            type: string
+          norm_num:
+            type: number
+          norm_size:
+            type: string
+          norm_type:
+            type: string
+        selected: false
+        title: 主流程参数标准化与清洗
+        type: code
+        variables:
+        - value_selector:
+          - start
+          - type
+          variable: val_type_raw
+        - value_selector:
+          - start
+          - size
+          variable: val_size_raw
+        - value_selector:
+          - start
+          - num
+          variable: val_num_raw
+        - value_selector:
+          - start
+          - language
+          variable: val_lang_raw
+        - value_selector:
+          - start
+          - prompt
+          variable: val_prompt_raw
+        - value_selector:
+          - start
+          - creativity
+          variable: val_creativity_raw
+      height: 112
+      id: validate_inputs
+      position:
+        x: 360
+        y: 554.7725274725276
+      positionAbsolute:
+        x: 360
+        y: 554.7725274725276
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    viewport:
+      x: 507.14353721481893
+      y: 136.2949702976153
+      zoom: 0.5743491774985184
+  rag_pipeline_variables: []

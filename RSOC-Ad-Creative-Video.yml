@@ -1,0 +1,2268 @@
+app:
+  description: 根据单篇 RSOC 文章批量生成 20 套吸量文案并直接生成 20 张 Seedream 5.0 Flash (1K) 广告图（10 张 9:16 + 10 张 1:1），调用云服务器 FFmpeg 合成 20 条
+    1080x1920 10s 视频并写入中台 CT 表。
+  icon: 🎬
+  icon_background: '#FEF3C7'
+  icon_type: emoji
+  mode: workflow
+  name: RSOC-Ad-Creative-Video
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/gemini:0.9.19@69f618423640615963048898c3705d6f07b7ac964ff86721a96741e81c6b1c93
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables:
+  - description: 云服务器 FFmpeg 批量渲染接口地址
+    id: env-render-server-url
+    name: RENDER_SERVER_URL
+    selector:
+    - env
+    - RENDER_SERVER_URL
+    value: https://aivideott.ecdbrain.com/api/render/batch
+    value_type: string
+  - description: 云服务器 FFmpeg 渲染接口鉴权 Token
+    id: env-render-server-token
+    name: RENDER_SERVER_TOKEN
+    selector:
+    - env
+    - RENDER_SERVER_TOKEN
+    value: ''
+    value_type: secret
+  - description: 公司中台写入 CT 表的 HTTP 接口地址（请替换为真实接口）
+    id: env-ct-table-api-url
+    name: CT_TABLE_API_URL
+    selector:
+    - env
+    - CT_TABLE_API_URL
+    value: https://gray.ecdbrain.com/external/creative
+    value_type: string
+  - description: 中台接口签名（与 RSOC-AI-Article.yml 共用）
+    id: env-publish-sign
+    name: PUBLISH_API_SIGN
+    selector:
+    - env
+    - PUBLISH_API_SIGN
+    value: ''
+    value_type: secret
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .WEBP
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      number_limits: 2
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: start
+        targetType: code
+      id: e-start-prepare
+      selected: false
+      source: start
+      sourceHandle: source
+      target: prepare_article
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: llm
+      id: e-prepare-copies
+      selected: false
+      source: prepare_article
+      sourceHandle: source
+      target: gen_ad_copies
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: iteration
+      id: e-batch-tasks-iter
+      selected: false
+      source: build_batch_tasks
+      sourceHandle: source
+      target: batch_iter
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: batch_iter
+        sourceType: iteration-start
+        targetType: code
+      id: e-b-start-unpack
+      selected: false
+      source: batch_iter_start
+      sourceHandle: source
+      target: unpack_batch
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: batch_iter
+        sourceType: code
+        targetType: tool
+      id: e-b-unpack-seedream
+      selected: false
+      source: unpack_batch
+      sourceHandle: source
+      target: seedream_batch
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: batch_iter
+        sourceType: tool
+        targetType: code
+      id: e-b-seedream-parse
+      selected: false
+      source: seedream_batch
+      sourceHandle: source
+      target: parse_batch_url
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: batch_iter
+        sourceType: code
+        targetType: http-request
+      id: e-b-parse-dl
+      selected: false
+      source: parse_batch_url
+      sourceHandle: source
+      target: download_batch
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: batch_iter
+        sourceType: http-request
+        targetType: list-operator
+      id: e-b-dl-file
+      selected: false
+      source: download_batch
+      sourceHandle: source
+      target: first_batch_file
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: batch_iter
+        sourceType: list-operator
+        targetType: tool
+      id: e-b-file-oss
+      selected: false
+      source: first_batch_file
+      sourceHandle: source
+      target: upload_batch_oss
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: batch_iter
+        sourceType: tool
+        targetType: code
+      id: e-b-oss-collect
+      selected: false
+      source: upload_batch_oss
+      sourceHandle: source
+      target: collect_batch
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: iteration
+        targetType: code
+      id: e-batch-iter-render-req
+      selected: false
+      source: batch_iter
+      sourceHandle: source
+      target: prepare_render_req
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: iteration
+      id: e-render-req-iter
+      selected: false
+      source: prepare_render_req
+      sourceHandle: source
+      target: render_iter
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: iteration
+        targetType: code
+      id: e-render-iter-ct-payload
+      selected: false
+      source: render_iter
+      sourceHandle: source
+      target: prepare_ct_payload
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: http-request
+      id: e-ct-payload-write
+      selected: false
+      source: prepare_ct_payload
+      sourceHandle: source
+      target: write_ct_table
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: http-request
+        targetType: code
+      id: e-write-ct-final
+      selected: false
+      source: write_ct_table
+      sourceHandle: source
+      target: build_final_response
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: code
+        targetType: end
+      id: e-final-end
+      selected: false
+      source: build_final_response
+      sourceHandle: source
+      target: end
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        sourceType: llm
+        targetType: code
+      id: e-copies-batch-tasks
+      selected: false
+      source: gen_ad_copies
+      sourceHandle: source
+      target: build_batch_tasks
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: render_iter
+        sourceType: iteration-start
+        targetType: http-request
+      id: e-render-iter-start-http
+      selected: false
+      source: render_iter_start
+      sourceHandle: source
+      target: render_videos
+      targetHandle: target
+      type: custom
+      zIndex: 1001
+    nodes:
+    - data:
+        desc: 接收单篇 RSOC 文章数据，批量生成20套吸量文案、4风格母版、20张Seedream 5.0 Flash(1K)广告图、20条10s视频并写入CT表。
+        selected: false
+        title: 开始
+        type: start
+        variables:
+        - label: 文章 ID (qid)
+          max_length: 128
+          options: []
+          required: false
+          type: text-input
+          variable: qid
+          default: ''
+        - label: 文章标题 (title)
+          max_length: 512
+          options: []
+          required: true
+          type: text-input
+          variable: title
+        - label: 文章正文 (content)
+          max_length: 50000
+          options: []
+          required: true
+          type: paragraph
+          variable: content
+        - label: 目标语言/地区 (language)
+          max_length: 64
+          options: []
+          required: false
+          type: text-input
+          variable: language
+          default: en-US
+        - label: 发布站点 (website)
+          max_length: 128
+          options: []
+          required: false
+          type: text-input
+          variable: website
+          default: inspiranker
+        - label: 文章词包 (terms)
+          max_length: 1000
+          options: []
+          required: false
+          type: text-input
+          variable: terms
+          default: ''
+        - label: 生成套数 (target_count)
+          max_length: 8
+          options: []
+          required: false
+          type: number
+          variable: target_count
+          default: 20
+      height: 260
+      id: start
+      position:
+        x: 0
+        y: 200
+      positionAbsolute:
+        x: 0
+        y: 200
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点职责：清洗文章正文 HTML，按 RSOC-AI-Article.yml 同一套规则双向解析语种码（支持 jp/zh_cn/ja-JP 等），输出写作语种与中台发布码 publish_language，并生成\
+          \ 9:16 与 1:1 纯净空白参考画布。\nimport base64\nimport html\nimport re\nimport struct\nimport zlib\n\nLEGACY_LOCALE_CODES\
+          \ = {\n    \"jp\": (\"ja\", \"\", \"\"),\n    \"zh\": (\"zh\", \"TW\", \"\"),\n    \"zh_cn\": (\"zh\", \"CN\", \"\
+          \"),\n    \"pa_arab\": (\"pa\", \"\", \"Arab\"),\n}\n\n\ndef _resolve_locale(raw_lang, raw_region=\"\"):\n    token\
+          \ = str(raw_lang or \"en\").strip().replace(\"-\", \"_\")\n    low = token.lower()\n    if low in LEGACY_LOCALE_CODES:\n\
+          \        lang, reg, script = LEGACY_LOCALE_CODES[low]\n        region = str(raw_region or reg).strip().upper()\n\
+          \    else:\n        parts = [p for p in re.split(r\"[-_]\", str(raw_lang or \"en\").strip()) if p]\n        lang\
+          \ = (parts[0].lower() if parts else \"en\")\n        script, reg = \"\", \"\"\n        for p in parts[1:]:\n   \
+          \         if len(p) == 4 and p.isalpha():\n                script = p.capitalize()\n            elif len(p) == 2\
+          \ and p.isalpha():\n                reg = p.upper()\n        region = str(raw_region or reg).strip().upper()\n\n\
+          \    locale_parts = [lang]\n    if script:\n        locale_parts.append(script)\n    if region:\n        locale_parts.append(region)\n\
+          \    content_locale = \"-\".join(locale_parts)\n\n    # 与 RSOC-AI-Article.yml _publish_code 保持 100% 一致\n    if lang\
+          \ == \"ja\":\n        publish_language = \"jp\"\n    elif lang == \"zh\":\n        publish_language = \"zh_cn\"\
+          \ if (region == \"CN\" or script == \"Hans\") else \"zh\"\n    elif lang == \"pa\" and script == \"Arab\":\n   \
+          \     publish_language = \"pa_arab\"\n    else:\n        publish_language = lang\n\n    return content_locale, region,\
+          \ publish_language\n\n\ndef _plain_text(value, limit):\n    text = str(value or \"\")\n    text = re.sub(r\"<(script|style)\\\
+          b[^>]*>.*?</\\1>\", \" \", text, flags=re.I | re.S)\n    text = re.sub(r\"<[^>]+>\", \" \", text)\n    text = html.unescape(text)\n\
+          \    return re.sub(r\"\\s+\", \" \", text).strip()[:limit]\n\n\ndef _extract_headings(content):\n    raw = re.findall(r\"\
+          <h[23]\\b[^>]*>([\\s\\S]*?)</h[23]>\", str(content or \"\"), flags=re.I)\n    out = []\n    for h in raw:\n    \
+          \    c = _plain_text(h, 120)\n        if c:\n            out.append(c)\n    return out[:12]\n\n\ndef _make_blank_png_data_uri(w,\
+          \ h):\n    raw_row = b\"\\x00\" + b\"\\xf6\\xf6\\xf6\" * w\n    raw = raw_row * h\n    def chunk(tag, data):\n \
+          \       return struct.pack(\"!I\", len(data)) + tag + data + struct.pack(\"!I\", zlib.crc32(tag + data) & 0xFFFFFFFF)\n\
+          \    png = b\"\\x89PNG\\r\\n\\x1a\\n\"\n    png += chunk(b\"IHDR\", struct.pack(\"!IIBBBBB\", w, h, 8, 2, 0, 0,\
+          \ 0))\n    png += chunk(b\"IDAT\", zlib.compress(raw, 6))\n    png += chunk(b\"IEND\", b\"\")\n    return \"data:image/png;base64,\"\
+          \ + base64.b64encode(png).decode(\"ascii\")\n\n\ndef main(\n    qid: str,\n    title: str,\n    content: str,\n\
+          \    language: str = \"en-US\",\n    website: str = \"\",\n    terms: str = \"\",\n    target_count: int = 20,\n\
+          ) -> dict:\n    clean_title = str(title or \"\").strip()\n    if not clean_title:\n        raise ValueError(\"缺少文章\
+          \ title\")\n    content_locale, region, publish_language = _resolve_locale(language)\n    headings = _extract_headings(content)\n\
+          \    excerpt = _plain_text(content, 3000)\n    count = max(2, min(20, int(target_count or 20)))\n    return {\n\
+          \        \"qid\": str(qid or \"\").strip(),\n        \"title\": clean_title,\n        \"headings_text\": \"\\n\"\
+          .join(f\"- {h}\" for h in headings) if headings else \"N/A\",\n        \"content_excerpt\": excerpt,\n        \"\
+          language\": content_locale,\n        \"publish_language\": publish_language,\n        \"target_region\": region,\n\
+          \        \"website\": str(website or \"inspiranker\").strip() or \"inspiranker\",\n        \"terms\": str(terms\
+          \ or \"\").strip(),\n        \"blank_canvas_9x16\": _make_blank_png_data_uri(180, 320),\n        \"blank_canvas_1x1\"\
+          : _make_blank_png_data_uri(256, 256),\n        \"target_count\": count,\n    }\n"
+        code_language: python3
+        desc: 清洗文章 HTML 正文，提取 H2/H3 标题与摘要，生成 9:16 与 1:1 纯净空白画布（不使用文章封面）。
+        outputs:
+          content_excerpt:
+            children: null
+            type: string
+          headings_text:
+            children: null
+            type: string
+          language:
+            children: null
+            type: string
+          target_count:
+            children: null
+            type: number
+          target_region:
+            children: null
+            type: string
+          terms:
+            children: null
+            type: string
+          title:
+            children: null
+            type: string
+          website:
+            children: null
+            type: string
+          blank_canvas_9x16:
+            children: null
+            type: string
+          blank_canvas_1x1:
+            children: null
+            type: string
+          publish_language:
+            children: null
+            type: string
+          qid:
+            children: null
+            type: string
+        selected: false
+        title: 整理文章输入与正文摘要
+        type: code
+        variables:
+        - value_selector:
+          - start
+          - qid
+          variable: qid
+        - value_selector:
+          - start
+          - title
+          variable: title
+        - value_selector:
+          - start
+          - content
+          variable: content
+        - value_selector:
+          - start
+          - language
+          variable: language
+        - value_selector:
+          - start
+          - website
+          variable: website
+        - value_selector:
+          - start
+          - terms
+          variable: terms
+        - value_selector:
+          - start
+          - target_count
+          variable: target_count
+      height: 96
+      id: prepare_article
+      position:
+        x: 320
+        y: 260
+      positionAbsolute:
+        x: 320
+        y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 一次性生成 20 套本地化高转化吸量广告文案与彼此不同的视觉场景（前10套适配9:16、后10套适配1:1）。
+        model:
+          completion_params:
+            max_tokens: 16384
+            temperature: 0.65
+          mode: chat
+          name: gemini-3.5-flash
+          provider: langgenius/gemini/google
+        model_selector: null
+        prompt_template:
+        - id: copies-system
+          role: system
+          text: "# Role\nYou are a Senior Performance Marketing Copywriter and Ad Creative Director specializing in high-CTR\
+            \ native/social RSOC ad creatives in BOTH **9:16 vertical** and **1:1 square** formats.\n\n# Task\nGiven an article's\
+            \ title, headings, body excerpt, target language, and target region, generate **exactly {{target_count}} (default\
+            \ 20) distinct, high-CTR ad creative sets** in the **exact target language** (matching local market idiom, currency,\
+            \ and habits).\n- The first half (items 1–10) will be rendered as **9:16 vertical posters** (bold top headline/subtitle\
+            \ banners + middle photographic hero scene + 3 stacked bottom pill buttons).\n- The second half (items 11–20)\
+            \ will be rendered as **1:1 square native feed ads** (full-bleed real-world photograph + crisp centered white\
+            \ headline/subtitle with drop shadow + 1 clean white rounded pill CTA bar near the bottom).\n- Give EVERY item\
+            \ its own varied, concrete `scene_prompt` (different real-world angle, setting, lighting, color palette, or visual\
+            \ composition directly tied to the article topic) so all 20 ads look visually diverse.\n\n# Ad Copy Structure\
+            \ (Each item)\n- `angle`: Short Chinese tag describing the hook angle.\n- `headline`: Punchy, scroll-stopping\
+            \ main headline in target language.\n- `subtitle`: Short supporting line in target language.\n- `buttons`: Exactly\
+            \ **3 pill-shaped CTA buttons** representing segmented user choices (used by 9:16 layouts).\n- `cta_bar`: **1\
+            \ concise single-line pill CTA bar** in target language (used by 1:1 square layouts).\n- `scene_prompt`: Concise\
+            \ English visual description (25–45 words) of the topic-relevant photographic scene, setting, lighting, and color\
+            \ palette for this specific ad (do NOT put ad copy text inside this field).\n- `zh_translation`: Concise one-line\
+            \ Chinese translation for operations review.\n\n# Compliance & JSON Safety\n- Never use scam/fraud/clickbait guarantees\
+            \ or policy-violating claims.\n- Every text element in `headline`, `subtitle`, `buttons`, and `cta_bar` MUST be\
+            \ 100% in the target language (zero Chinese characters unless target language is Chinese).\n- **STRICT JSON SAFETY**:\
+            \ NEVER use ASCII double quotes `\"` inside any JSON string value (use single quotes `'` or 「」 instead).\n\n#\
+            \ Output Format (Return ONLY valid JSON, no Markdown fences)\n{\n  \"copies\": [\n    {\n      \"index\": 1,\n\
+            \      \"angle\": \"中文卖点标签\",\n      \"headline\": \"Target language main headline\",\n      \"subtitle\": \"\
+            Target language subtitle\",\n      \"buttons\": [\"Option 1 · CTA\", \"Option 2 · CTA\", \"Option 3 · CTA\"],\n\
+            \      \"cta_bar\": \"Short urgency/benefit line → CTA\",\n      \"scene_prompt\": \"Concise English visual scene,\
+            \ lighting, and color palette description\",\n      \"zh_translation\": \"主标题中文 / 副标题中文 / 按钮与行动条中文\"\n    }\n\
+            \  ]\n}"
+        - id: copies-user
+          role: user
+          text: '请根据以下 RSOC 文章，一次性输出 **{{#prepare_article.target_count#}} 套高转化吸量广告文案与差异化视觉场景**：
+
+
+            目标语言：{{#prepare_article.language#}}
+
+            目标国家/地区：{{#prepare_article.target_region#}}
+
+            文章标题：{{#prepare_article.title#}}
+
+            核心词包（terms）：{{#prepare_article.terms#}}
+
+            文章 H2/H3 章节：
+
+            {{#prepare_article.headings_text#}}
+
+
+            文章正文摘要：
+
+            {{#prepare_article.content_excerpt#}}
+
+
+            请严格输出合法 JSON 对象，确保 `copies` 为 {{#prepare_article.target_count#}} 项，每套文案均包含 3 个分层按钮、1 条底部 CTA 行动条以及彼此不同的 `scene_prompt`。'
+        selected: false
+        title: 批量生成20套吸量文案与差异化场景
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 148
+      id: gen_ad_copies
+      position:
+        x: 640
+        y: 240
+      positionAbsolute:
+        x: 640
+        y: 240
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "# 节点职责：容错解析 20 套文案，直接按对半拆分（前10张9:16 + 后10张1:1），使用纯净空白画布组装 20 条 Seedream 5.0 Flash (1K) 直出任务。\nimport json\n\
+          import re\nimport time\n\n\ndef _repair_unescaped_quotes(text):\n    out = []\n    in_str = False\n    escaped =\
+          \ False\n    n = len(text)\n    i = 0\n    while i < n:\n        ch = text[i]\n        if not in_str:\n        \
+          \    out.append(ch)\n            if ch == '\"':\n                in_str = True\n            i += 1\n           \
+          \ continue\n        if escaped:\n            out.append(ch)\n            escaped = False\n            i += 1\n \
+          \           continue\n        if ch == \"\\\\\":\n            out.append(ch)\n            escaped = True\n     \
+          \       i += 1\n            continue\n        if ch == '\"':\n            j = i + 1\n            while j < n and\
+          \ text[j] in \" \\t\\r\\n\":\n                j += 1\n            nxt = text[j] if j < n else \"\"\n           \
+          \ if nxt in (\":\", \"}\", \"]\") or nxt == \"\":\n                out.append(ch)\n                in_str = False\n\
+          \            elif nxt == \",\":\n                k = j + 1\n                while k < n and text[k] in \" \\t\\\
+          r\\n\":\n                    k += 1\n                if k < n and text[k] in ('\"', \"{\", \"[\", \"}\", \"]\"):\n\
+          \                    out.append(ch)\n                    in_str = False\n                else:\n               \
+          \     out.append('\\\\\"')\n            else:\n                out.append('\\\\\"')\n            i += 1\n      \
+          \      continue\n        out.append(ch)\n        i += 1\n    return \"\".join(out)\n\n\ndef _extract_array_objects(text,\
+          \ key_name):\n    m = re.search(r'\"' + re.escape(key_name) + r'\"\\s*:\\s*\\[', text)\n    if not m:\n        return\
+          \ []\n    pos = m.end()\n    n = len(text)\n    objs = []\n    while pos < n:\n        while pos < n and text[pos]\
+          \ in \" \\t\\r\\n,\":\n            pos += 1\n        if pos >= n or text[pos] == \"]\":\n            break\n   \
+          \     if text[pos] != \"{\":\n            pos += 1\n            continue\n        depth = 0\n        in_s = False\n\
+          \        esc = False\n        start = pos\n        end = -1\n        while pos < n:\n            c = text[pos]\n\
+          \            if in_s:\n                if esc:\n                    esc = False\n                elif c == \"\\\\\
+          \":\n                    esc = True\n                elif c == '\"':\n                    in_s = False\n       \
+          \     else:\n                if c == '\"':\n                    in_s = True\n                elif c == \"{\":\n\
+          \                    depth += 1\n                elif c == \"}\":\n                    depth -= 1\n            \
+          \        if depth == 0:\n                        end = pos\n                        pos += 1\n                 \
+          \       break\n            pos += 1\n        if end < 0:\n            break\n        chunk = re.sub(r\",\\s*([}\\\
+          ]])\", r\"\\1\", text[start:end + 1])\n        try:\n            objs.append(json.loads(chunk, strict=False))\n\
+          \        except Exception:\n            try:\n                objs.append(json.loads(_repair_unescaped_quotes(chunk),\
+          \ strict=False))\n            except Exception:\n                pass\n    return objs\n\n\ndef _parse_copies(raw):\n\
+          \    text = re.sub(r\"<think>[\\s\\S]*?</think>\", \"\", str(raw or \"\"), flags=re.I).strip()\n    fence = re.search(r\"\
+          ```(?:json)?\\s*([\\s\\S]*?)```\", text, re.I)\n    if fence:\n        text = fence.group(1).strip()\n    start,\
+          \ end = text.find(\"{\"), text.rfind(\"}\")\n    candidate = text[start:end + 1] if (start >= 0 and end > start)\
+          \ else text\n    cleaned = re.sub(r\",\\s*([}\\]])\", r\"\\1\", candidate)\n\n    for attempt in (cleaned, _repair_unescaped_quotes(cleaned)):\n\
+          \        try:\n            obj = json.loads(attempt, strict=False)\n            if isinstance(obj, dict) and obj.get(\"\
+          copies\"):\n                return obj[\"copies\"]\n            if isinstance(obj, list) and obj:\n            \
+          \    return obj\n        except Exception:\n            pass\n\n    repaired_full = _repair_unescaped_quotes(re.sub(r\"\
+          ,\\s*([}\\]])\", r\"\\1\", text))\n    recovered = _extract_array_objects(repaired_full, \"copies\") or _extract_array_objects(text,\
+          \ \"copies\")\n    if recovered:\n        return recovered\n    return json.loads(cleaned, strict=False).get(\"\
+          copies\") or []\n\n\ndef main(\n    raw: str,\n    qid: str,\n    language: str,\n    blank_canvas_9x16: str,\n\
+          \    blank_canvas_1x1: str,\n    target_count: int = 20,\n) -> dict:\n    copies = _parse_copies(raw)\n    if not\
+          \ copies:\n        raise ValueError(\"未能解析出有效的广告文案列表\")\n\n    count = max(2, min(20, int(target_count or 20)))\n\
+          \    copies = copies[:count]\n    half = len(copies) // 2  # 20 -> 10 张 9:16 + 10 张 1:1\n    run_id = f\"{qid or\
+          \ 'rsoc'}_{int(time.time())}\"\n\n    batch_tasks = []\n    for idx, c in enumerate(copies, 1):\n        aspect_ratio\
+          \ = \"9:16\" if idx <= half else \"1:1\"\n        canvas = blank_canvas_9x16 if aspect_ratio == \"9:16\" else blank_canvas_1x1\n\
+          \        headline = str(c.get(\"headline\") or \"\").strip()\n        subtitle = str(c.get(\"subtitle\") or \"\"\
+          ).strip()\n        buttons = [str(b).strip() for b in (c.get(\"buttons\") or []) if str(b).strip()][:3]\n      \
+          \  while len(buttons) < 3:\n            buttons.append(\"Learn More >\")\n        cta_bar = str(c.get(\"cta_bar\"\
+          ) or buttons[0]).strip()\n        scene_prompt = str(c.get(\"scene_prompt\") or \"Authentic photorealistic editorial\
+          \ scene relevant to the topic\").strip()\n\n        if aspect_ratio == \"1:1\":\n            prompt = (\n      \
+          \          \"Create a brand-new 1:1 square mobile native ad image (ignore the blank reference canvas, \"\n     \
+          \           \"generate a completely original full-bleed photograph). \"\n                f\"Visual style & scene:\
+          \ {scene_prompt}. \"\n                \"Strict 1:1 square composition: full-bleed realistic subject photograph;\
+          \ bold crisp white headline and \"\n                \"subtitle centered in the middle with subtle dark drop shadow\
+          \ for high legibility; \"\n                \"one clean solid white rounded pill CTA bar centered near the bottom\
+          \ edge. \"\n                f\"Render ONLY the exact target-language ({language}) text below with 100% accurate\
+          \ spelling: \"\n                f\"Main Headline: \\\"{headline}\\\" | \"\n                f\"Subtitle: \\\"{subtitle}\\\
+          \" | \"\n                f\"Bottom Pill CTA Bar: \\\"{cta_bar}\\\". \"\n                \"Zero Chinese characters\
+          \ (unless target language is Chinese), zero watermarks, ultra-crisp legible typography.\"\n            )\n     \
+          \   else:\n            prompt = (\n                \"Create a brand-new 9:16 vertical mobile performance ad poster\
+          \ (ignore the blank reference canvas, \"\n                \"design a completely original visual scene matching the\
+          \ style below). \"\n                f\"Visual style & scene: {scene_prompt}. \"\n                \"Strict 9:16 vertical\
+          \ portrait poster: Top 32% bold eye-catching headline and subtitle banners; \"\n                \"Middle 42% authentic,\
+          \ high-impact photographic hero scene directly depicting the topic; \"\n                \"Bottom 26% three stacked\
+          \ horizontal pill-shaped buttons with crisp borders and right-pointing chevrons. \"\n                f\"Render ONLY\
+          \ the exact target-language ({language}) text below with 100% accurate spelling: \"\n                f\"Main Headline:\
+          \ \\\"{headline}\\\" | \"\n                f\"Subtitle: \\\"{subtitle}\\\" | \"\n                f\"Button 1: \\\
+          \"{buttons[0]}\\\" | \"\n                f\"Button 2: \\\"{buttons[1]}\\\" | \"\n                f\"Button 3: \\\
+          \"{buttons[2]}\\\". \"\n                \"Zero Chinese characters (unless target language is Chinese), zero watermarks,\
+          \ ultra-crisp legible typography.\"\n            )\n\n        task = {\n            \"copy_index\": idx,\n     \
+          \       \"aspect_ratio\": aspect_ratio,\n            \"angle\": str(c.get(\"angle\") or \"\"),\n            \"headline\"\
+          : headline,\n            \"subtitle\": subtitle,\n            \"buttons\": buttons,\n            \"cta_bar\": cta_bar,\n\
+          \            \"zh_translation\": str(c.get(\"zh_translation\") or \"\"),\n            \"style_id\": f\"direct_{aspect_ratio.replace(':',\
+          \ 'x')}_{idx:02d}\",\n            \"style_name\": scene_prompt[:60],\n            \"reference_canvas\": canvas,\n\
+          \            \"prompt\": prompt,\n            \"seedream_size\": \"1K\",\n            \"filename_base\": f\"{run_id}_ad_{idx:02d}_{aspect_ratio.replace(':',\
+          \ 'x')}\",\n        }\n        batch_tasks.append(json.dumps(task, ensure_ascii=False))\n\n    return {\n      \
+          \  \"run_id\": run_id,\n        \"batch_tasks\": batch_tasks,\n    }\n"
+        code_language: python3
+        desc: 容错解析 20 套文案，无母版直出：前 10 张用 9:16 纯净画布、后 10 张用 1:1 纯净画布生成 20 条 Seedream 5.0 Flash (1K) 任务。
+        outputs:
+          batch_tasks:
+            children: null
+            type: array[string]
+          run_id:
+            children: null
+            type: string
+        selected: false
+        title: 直接组装20张广告图任务 (10张9:16 + 10张1:1)
+        type: code
+        variables:
+        - value_selector:
+          - gen_ad_copies
+          - text
+          variable: raw
+        - value_selector:
+          - prepare_article
+          - qid
+          variable: qid
+        - value_selector:
+          - prepare_article
+          - language
+          variable: language
+        - value_selector:
+          - prepare_article
+          - blank_canvas_9x16
+          variable: blank_canvas_9x16
+        - value_selector:
+          - prepare_article
+          - blank_canvas_1x1
+          variable: blank_canvas_1x1
+        - value_selector:
+          - prepare_article
+          - target_count
+          variable: target_count
+      height: 96
+      id: build_batch_tasks
+      position:
+        x: 960
+        y: 260
+      positionAbsolute:
+        x: 960
+        y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 4 路并发调用 Seedream 5.0 Flash (1K) 图生图，按 20 套文案批量产出 20 张 9:16 广告图并上传 OSS。
+        error_handle_mode: continue-on-error
+        height: 420
+        is_parallel: true
+        iterator_input_type: array[string]
+        iterator_selector:
+        - build_batch_tasks
+        - batch_tasks
+        output_selector:
+        - collect_batch
+        - result
+        output_type: array[string]
+        parallel_nums: 4
+        selected: false
+        start_node_id: batch_iter_start
+        title: 批量生成20张9:16广告图 (Seedream 5.0 Flash 1K)
+        type: iteration
+        width: 2500
+      height: 420
+      id: batch_iter
+      position:
+        x: 1280
+        y: 100
+      positionAbsolute:
+        x: 1280
+        y: 100
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 2500
+      zIndex: 1
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: batch_iter_start
+      parentId: batch_iter
+      position:
+        x: 40
+        y: 150
+      positionAbsolute:
+        x: 1320
+        y: 250
+      selectable: false
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1001
+    - data:
+        code: "import json\n\ndef main(item: str) -> dict:\n    data = json.loads(item) if isinstance(item, str) else (item\
+          \ or {})\n    return {\n        \"copy_index\": int(data.get(\"copy_index\") or 1),\n        \"aspect_ratio\": str(data.get(\"\
+          aspect_ratio\") or \"9:16\"),\n        \"angle\": str(data.get(\"angle\") or \"\"),\n        \"headline\": str(data.get(\"\
+          headline\") or \"\"),\n        \"subtitle\": str(data.get(\"subtitle\") or \"\"),\n        \"buttons_json\": json.dumps(data.get(\"\
+          buttons\") or [], ensure_ascii=False),\n        \"cta_bar\": str(data.get(\"cta_bar\") or \"\"),\n        \"zh_translation\"\
+          : str(data.get(\"zh_translation\") or \"\"),\n        \"style_id\": str(data.get(\"style_id\") or \"\"),\n     \
+          \   \"style_name\": str(data.get(\"style_name\") or \"\"),\n        \"reference_canvas\": str(data.get(\"reference_canvas\"\
+          ) or \"\"),\n        \"prompt\": str(data.get(\"prompt\") or \"\"),\n        \"seedream_size\": str(data.get(\"\
+          seedream_size\") or \"1K\"),\n        \"filename_base\": str(data.get(\"filename_base\") or \"ad\"),\n    }\n"
+        code_language: python3
+        desc: 拆包单张批量广告图任务参数。
+        isInIteration: true
+        iteration_id: batch_iter
+        outputs:
+          angle:
+            children: null
+            type: string
+          buttons_json:
+            children: null
+            type: string
+          copy_index:
+            children: null
+            type: number
+          filename_base:
+            children: null
+            type: string
+          headline:
+            children: null
+            type: string
+          prompt:
+            children: null
+            type: string
+          seedream_size:
+            children: null
+            type: string
+          style_id:
+            children: null
+            type: string
+          style_name:
+            children: null
+            type: string
+          subtitle:
+            children: null
+            type: string
+          zh_translation:
+            children: null
+            type: string
+          aspect_ratio:
+            children: null
+            type: string
+          cta_bar:
+            children: null
+            type: string
+          reference_canvas:
+            children: null
+            type: string
+        selected: false
+        title: 拆包单图任务
+        type: code
+        variables:
+        - value_selector:
+          - batch_iter
+          - item
+          variable: item
+      height: 96
+      id: unpack_batch
+      parentId: batch_iter
+      position:
+        x: 140
+        y: 130
+      positionAbsolute:
+        x: 1420
+        y: 230
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        desc: 调用 Seedream 5.0 Flash (1K) 生成 9:16 广告素材图。
+        isInIteration: true
+        isInLoop: false
+        is_team_authorization: true
+        iteration_id: batch_iter
+        paramSchemas:
+        - auto_generate: null
+          default: doubao-seedream-5-5-261028
+          form: llm
+          human_description:
+            en_US: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint
+              ID。
+            ja_JP: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint
+              ID。
+            pt_BR: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint
+              ID。
+            zh_Hans: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint
+              ID。
+          input_schema: null
+          label:
+            en_US: model
+            ja_JP: model
+            pt_BR: model
+            zh_Hans: model
+          llm_description: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint
+            ID。
+          max: null
+          min: null
+          multiple: false
+          name: model
+          options: []
+          placeholder:
+            en_US: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint
+              ID。
+            ja_JP: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint
+              ID。
+            pt_BR: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint
+              ID。
+            zh_Hans: 【必填】模型 ID。Seedream 5.5 用 doubao-seedream-5-5-261028； Seedream 5.0 pro / flash 请填对应 Model ID 或 Endpoint
+              ID。
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 【必填】编辑指令提示词。明确说明要保留什么、改变什么。 中文不超过 300 字，英文不超过 600 词。
+            ja_JP: 【必填】编辑指令提示词。明确说明要保留什么、改变什么。 中文不超过 300 字，英文不超过 600 词。
+            pt_BR: 【必填】编辑指令提示词。明确说明要保留什么、改变什么。 中文不超过 300 字，英文不超过 600 词。
+            zh_Hans: 【必填】编辑指令提示词。明确说明要保留什么、改变什么。 中文不超过 300 字，英文不超过 600 词。
+          input_schema: null
+          label:
+            en_US: prompt
+            ja_JP: prompt
+            pt_BR: prompt
+            zh_Hans: prompt
+          llm_description: 【必填】编辑指令提示词。明确说明要保留什么、改变什么。 中文不超过 300 字，英文不超过 600 词。
+          max: null
+          min: null
+          multiple: false
+          name: prompt
+          options: []
+          placeholder:
+            en_US: 【必填】编辑指令提示词。明确说明要保留什么、改变什么。 中文不超过 300 字，英文不超过 600 词。
+            ja_JP: 【必填】编辑指令提示词。明确说明要保留什么、改变什么。 中文不超过 300 字，英文不超过 600 词。
+            pt_BR: 【必填】编辑指令提示词。明确说明要保留什么、改变什么。 中文不超过 300 字，英文不超过 600 词。
+            zh_Hans: 【必填】编辑指令提示词。明确说明要保留什么、改变什么。 中文不超过 300 字，英文不超过 600 词。
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 【必填】参考图片，填可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 在工作流工具节点中可直接引用上游节点的图片 URL 变量。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif；
+              宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+            ja_JP: 【必填】参考图片，填可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 在工作流工具节点中可直接引用上游节点的图片 URL 变量。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif；
+              宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+            pt_BR: 【必填】参考图片，填可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 在工作流工具节点中可直接引用上游节点的图片 URL 变量。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif；
+              宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+            zh_Hans: 【必填】参考图片，填可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 在工作流工具节点中可直接引用上游节点的图片 URL 变量。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif；
+              宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+          input_schema: null
+          label:
+            en_US: image
+            ja_JP: image
+            pt_BR: image
+            zh_Hans: image
+          llm_description: 【必填】参考图片，填可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 在工作流工具节点中可直接引用上游节点的图片 URL 变量。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif；
+            宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+          max: null
+          min: null
+          multiple: false
+          name: image
+          options: []
+          placeholder:
+            en_US: 【必填】参考图片，填可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 在工作流工具节点中可直接引用上游节点的图片 URL 变量。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif；
+              宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+            ja_JP: 【必填】参考图片，填可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 在工作流工具节点中可直接引用上游节点的图片 URL 变量。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif；
+              宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+            pt_BR: 【必填】参考图片，填可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 在工作流工具节点中可直接引用上游节点的图片 URL 变量。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif；
+              宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+            zh_Hans: 【必填】参考图片，填可公网访问的 URL 或形如 data:image/png;base64,xxx 的 Base64 串。 在工作流工具节点中可直接引用上游节点的图片 URL 变量。 图片格式：jpeg、png、webp、bmp、tiff、gif、heic、heif；
+              宽高比 [1/16, 16]，宽高均大于 14px，大小不超过 30MB，总像素不超过 36M。
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: 2K
+          form: llm
+          human_description:
+            en_US: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0
+              为 921600~4624220，宽高比均需在 [1/16, 16]。
+            ja_JP: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0
+              为 921600~4624220，宽高比均需在 [1/16, 16]。
+            pt_BR: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0
+              为 921600~4624220，宽高比均需在 [1/16, 16]。
+            zh_Hans: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0
+              为 921600~4624220，宽高比均需在 [1/16, 16]。
+          input_schema: null
+          label:
+            en_US: size
+            ja_JP: size
+            pt_BR: size
+            zh_Hans: size
+          llm_description: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0
+            为 921600~4624220，宽高比均需在 [1/16, 16]。
+          max: null
+          min: null
+          multiple: false
+          name: size
+          options: []
+          placeholder:
+            en_US: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0
+              为 921600~4624220，宽高比均需在 [1/16, 16]。
+            ja_JP: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0
+              为 921600~4624220，宽高比均需在 [1/16, 16]。
+            pt_BR: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0
+              为 921600~4624220，宽高比均需在 [1/16, 16]。
+            zh_Hans: 图像尺寸。推荐填档位 1K / 1.5K / 2K，并在 prompt 中用自然语言描述宽高比； 也可直接填「宽x高」像素，如 1760x2368。 5.5 总像素范围 921600~8294400，5.0
+              为 921600~4624220，宽高比均需在 [1/16, 16]。
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: png
+          form: llm
+          human_description:
+            en_US: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+            ja_JP: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+            pt_BR: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+            zh_Hans: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+          input_schema: null
+          label:
+            en_US: output_format
+            ja_JP: output_format
+            pt_BR: output_format
+            zh_Hans: output_format
+          llm_description: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+          max: null
+          min: null
+          multiple: false
+          name: output_format
+          options: []
+          placeholder:
+            en_US: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+            ja_JP: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+            pt_BR: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+            zh_Hans: 输出格式。5.5 默认 png，5.0 默认 jpeg。若 background=transparent 则必须为 png。
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: url
+          form: llm
+          human_description:
+            en_US: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+            ja_JP: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+            pt_BR: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+            zh_Hans: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+          input_schema: null
+          label:
+            en_US: response_format
+            ja_JP: response_format
+            pt_BR: response_format
+            zh_Hans: response_format
+          llm_description: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+          max: null
+          min: null
+          multiple: false
+          name: response_format
+          options: []
+          placeholder:
+            en_US: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+            ja_JP: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+            pt_BR: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+            zh_Hans: 返回方式。url 返回下载链接（24 小时后失效）；b64_json 返回 Base64 图像数据。
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.0 图生透明图时输入图必须自带透明通道；5.5
+              无此限制。
+            ja_JP: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.0 图生透明图时输入图必须自带透明通道；5.5
+              无此限制。
+            pt_BR: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.0 图生透明图时输入图必须自带透明通道；5.5
+              无此限制。
+            zh_Hans: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.0 图生透明图时输入图必须自带透明通道；5.5
+              无此限制。
+          input_schema: null
+          label:
+            en_US: background
+            ja_JP: background
+            pt_BR: background
+            zh_Hans: background
+          llm_description: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.0
+            图生透明图时输入图必须自带透明通道；5.5 无此限制。
+          max: null
+          min: null
+          multiple: false
+          name: background
+          options: []
+          placeholder:
+            en_US: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.0 图生透明图时输入图必须自带透明通道；5.5
+              无此限制。
+            ja_JP: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.0 图生透明图时输入图必须自带透明通道；5.5
+              无此限制。
+            pt_BR: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.0 图生透明图时输入图必须自带透明通道；5.5
+              无此限制。
+            zh_Hans: 透明通道模式。transparent 生成 RGBA 透明图（需配合 output_format=png）， opaque 生成 RGB 图，auto 由模型判断。 Seedream 5.0 图生透明图时输入图必须自带透明通道；5.5
+              无此限制。
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: true
+          form: llm
+          human_description:
+            en_US: 是否在图片右下角添加「AI 生成」水印。
+            ja_JP: 是否在图片右下角添加「AI 生成」水印。
+            pt_BR: 是否在图片右下角添加「AI 生成」水印。
+            zh_Hans: 是否在图片右下角添加「AI 生成」水印。
+          input_schema: null
+          label:
+            en_US: watermark
+            ja_JP: watermark
+            pt_BR: watermark
+            zh_Hans: watermark
+          llm_description: 是否在图片右下角添加「AI 生成」水印。
+          max: null
+          min: null
+          multiple: false
+          name: watermark
+          options: []
+          placeholder:
+            en_US: 是否在图片右下角添加「AI 生成」水印。
+            ja_JP: 是否在图片右下角添加「AI 生成」水印。
+            pt_BR: 是否在图片右下角添加「AI 生成」水印。
+            zh_Hans: 是否在图片右下角添加「AI 生成」水印。
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+            ja_JP: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+            pt_BR: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+            zh_Hans: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+          input_schema: null
+          label:
+            en_US: optimize_prompt_options
+            ja_JP: optimize_prompt_options
+            pt_BR: optimize_prompt_options
+            zh_Hans: optimize_prompt_options
+          llm_description: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+          max: null
+          min: null
+          multiple: false
+          name: optimize_prompt_options
+          options: []
+          placeholder:
+            en_US: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+            ja_JP: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+            pt_BR: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+            zh_Hans: '提示词优化配置。调用示例：{"mode": "standard"}。 5.5 / 5.0 flash 仅支持 standard；5.0 pro 支持 standard 和 fast。'
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+            ja_JP: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+            pt_BR: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+            zh_Hans: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+          input_schema: null
+          label:
+            en_US: safety_identifier
+            ja_JP: safety_identifier
+            pt_BR: safety_identifier
+            zh_Hans: safety_identifier
+          llm_description: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+          max: null
+          min: null
+          multiple: false
+          name: safety_identifier
+          options: []
+          placeholder:
+            en_US: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+            ja_JP: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+            pt_BR: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+            zh_Hans: 终端用户唯一标识。英文字符串，不超过 64 字符，对单个用户固定且唯一。 建议传用户名、用户 ID 或邮箱的哈希值，避免泄露隐私。
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        params:
+          background: ''
+          image: ''
+          model: ''
+          optimize_prompt_options: ''
+          output_format: ''
+          prompt: ''
+          response_format: ''
+          safety_identifier: ''
+          size: ''
+          watermark: ''
+        plugin_id: null
+        plugin_unique_identifier: null
+        provider_icon:
+          background: '#FEF7C3'
+          content: 🕵️
+        provider_id: 24248506-580a-47e5-bca6-1121b05a8997
+        provider_name: Seedream 图片生成
+        provider_show_name: Seedream 图片生成
+        provider_type: api
+        selected: false
+        title: Seedream 5.0 Flash (1K) 直接生图
+        tool_configurations: {}
+        tool_description: 【图生图】输入 1 张参考图和文本提示词生成一张新图片。 适用于风格转换、材质替换、局部编辑、保持构图重绘等。 当用户提供了 1 张图片并说明如何修改时使用本工具。
+        tool_label: image_to_image
+        tool_name: image_to_image
+        tool_node_version: '2'
+        tool_parameters:
+          image:
+            type: mixed
+            value: '{{#unpack_batch.reference_canvas#}}'
+          model:
+            type: mixed
+            value: doubao-seedream-5-0-flash-260915
+          output_format:
+            type: mixed
+            value: jpeg
+          prompt:
+            type: mixed
+            value: '{{#unpack_batch.prompt#}}'
+          response_format:
+            type: mixed
+            value: url
+          size:
+            type: mixed
+            value: '{{#unpack_batch.seedream_size#}}'
+          watermark:
+            type: constant
+            value: false
+        type: tool
+        retry_config:
+          max_retries: 2
+          retry_enabled: true
+          retry_interval: 1000
+      height: 220
+      id: seedream_batch
+      parentId: batch_iter
+      position:
+        x: 440
+        y: 80
+      positionAbsolute:
+        x: 1720
+        y: 180
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\nimport re\nimport urllib.parse\n\n\ndef _extract_error(value):\n    if isinstance(value, dict):\n\
+          \        err = value.get(\"error\")\n        if err:\n            if isinstance(err, dict):\n                return\
+          \ str(err.get(\"message\") or err.get(\"code\") or err)\n            return str(err)\n        for item in value.values():\n\
+          \            found = _extract_error(item)\n            if found:\n                return found\n    elif isinstance(value,\
+          \ list):\n        for item in value:\n            found = _extract_error(item)\n            if found:\n        \
+          \        return found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"\
+          {\", \"[\")):\n            try:\n                return _extract_error(json.loads(text))\n            except Exception:\n\
+          \                return \"\"\n    return \"\"\n\n\ndef _find_image_url(value):\n    if isinstance(value, dict):\n\
+          \        if value.get(\"error\") and not value.get(\"data\"):\n            return \"\"\n        data_field = value.get(\"\
+          data\")\n        if isinstance(data_field, (list, dict)):\n            found = _find_image_url(data_field)\n   \
+          \         if found:\n                return found\n        for key in (\"url\", \"image_url\", \"file_url\", \"\
+          remote_url\"):\n            item = value.get(key)\n            if isinstance(item, str) and item.startswith((\"\
+          http://\", \"https://\")):\n                return item.strip()\n        for k, item in value.items():\n       \
+          \     if k in (\"error\", \"message\", \"detail\", \"doc_url\"):\n                continue\n            found =\
+          \ _find_image_url(item)\n            if found:\n                return found\n    elif isinstance(value, list):\n\
+          \        for item in value:\n            found = _find_image_url(item)\n            if found:\n                return\
+          \ found\n    elif isinstance(value, str):\n        text = value.strip()\n        if text.startswith((\"http://\"\
+          , \"https://\")) and \" \" not in text:\n            return text\n        if text.startswith((\"{\", \"[\")):\n\
+          \            try:\n                return _find_image_url(json.loads(text))\n            except Exception:\n   \
+          \             pass\n    return \"\"\n\n\ndef _infer_ext(url):\n    path = urllib.parse.urlparse(url).path.lower()\n\
+          \    if path.endswith(\".png\"):\n        return \"png\"\n    if path.endswith(\".webp\"):\n        return \"webp\"\
+          \n    if path.endswith((\".jpg\", \".jpeg\")):\n        return \"jpg\"\n    return \"jpg\"\n\n\ndef main(raw_json=None,\
+          \ raw_text=\"\", filename_base=\"ad-creative\"):\n    url = _find_image_url(raw_json) or _find_image_url(raw_text)\n\
+          \    if not url:\n        err = _extract_error(raw_json) or _extract_error(raw_text)\n        if err:\n        \
+          \    raise RuntimeError(f\"Seedream 5.0 Flash API error: {err}\")\n        snippet = str(raw_text or raw_json or\
+          \ \"\")[:300]\n        raise RuntimeError(f\"Seedream 5.0 Flash returned no downloadable image URL: {snippet}\"\
+          )\n    base = str(filename_base or \"ad-creative\").strip() or \"ad-creative\"\n    ext = _infer_ext(url)\n    return\
+          \ {\n        \"image_url\": url,\n        \"suggested_filename\": f\"{base}_seedream.{ext}\",\n    }\n"
+        code_language: python3
+        desc: 解析 Seedream 返回的广告图临时链接。
+        isInIteration: true
+        iteration_id: batch_iter
+        outputs:
+          image_url:
+            children: null
+            type: string
+          suggested_filename:
+            children: null
+            type: string
+        selected: false
+        title: 解析广告图临时链接
+        type: code
+        variables:
+        - value_selector:
+          - seedream_batch
+          - json
+          value_type: array[object]
+          variable: raw_json
+        - value_selector:
+          - seedream_batch
+          - text
+          value_type: string
+          variable: raw_text
+        - value_selector:
+          - unpack_batch
+          - filename_base
+          value_type: string
+          variable: filename_base
+      height: 96
+      id: parse_batch_url
+      parentId: batch_iter
+      position:
+        x: 740
+        y: 130
+      positionAbsolute:
+        x: 2020
+        y: 230
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data: []
+          type: none
+        desc: 下载单张广告临时图。
+        headers: ''
+        isInIteration: true
+        iteration_id: batch_iter
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 300
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 20
+          max_read_timeout: 60
+          max_write_timeout: 20
+        title: 下载广告临时图
+        type: http-request
+        url: '{{#parse_batch_url.image_url#}}'
+      height: 140
+      id: download_batch
+      parentId: batch_iter
+      position:
+        x: 1040
+        y: 110
+      positionAbsolute:
+        x: 2320
+        y: 210
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        selected: false
+        title: 取广告图首文件
+        type: list-operator
+        desc: ''
+        filter_by:
+          enabled: false
+        order_by:
+          enabled: false
+        extract_by:
+          enabled: true
+          serial: '1'
+        limit:
+          enabled: false
+          size: 10
+        var_type: array[file]
+        variable:
+        - download_batch
+        - files
+        isInIteration: true
+        isInLoop: false
+        iteration_id: batch_iter
+      height: 96
+      id: first_batch_file
+      parentId: batch_iter
+      position:
+        x: 1340
+        y: 130
+      positionAbsolute:
+        x: 2620
+        y: 230
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        selected: false
+        title: 上传广告图到OSS
+        type: tool
+        is_team_authorization: true
+        meta: null
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The file to upload
+            ja_JP: The file to upload
+            pt_BR: O arquivo a ser enviado
+            zh_Hans: 要上传的文件
+          input_schema: null
+          label:
+            en_US: File
+            ja_JP: File
+            pt_BR: Arquivo
+            zh_Hans: 文件
+          llm_description: The file to upload
+          max: null
+          min: null
+          multiple: false
+          name: file
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The first-level directory name under the bucket
+            ja_JP: The first-level directory name under the bucket
+            pt_BR: O diretório de primeiro nível sob o bucket
+            zh_Hans: Bucket下的一级目录名称
+          input_schema: null
+          label:
+            en_US: Directory
+            ja_JP: Directory
+            pt_BR: Diretório
+            zh_Hans: 一级目录（例如：test）
+          llm_description: The first-level directory name under the bucket
+          max: null
+          min: null
+          multiple: false
+          name: directory
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded
+              file)
+            ja_JP: The filename to use when storing the file in OSS (optional, default is the original filename of the uploaded
+              file)
+            pt_BR: O nome do arquivo a ser usado ao armazenar o arquivo no OSS (opcional, o padrão é o nome original do arquivo
+              carregado)
+            zh_Hans: 在OSS中存储文件时使用的文件名（可选，默认为用户上传的原始文件名）
+          input_schema: null
+          label:
+            en_US: File Name
+            ja_JP: File Name
+            pt_BR: Nome do Arquivo
+            zh_Hans: 文件名
+          llm_description: The filename to use when storing the file in OSS, optional, default is the original filename of
+            the uploaded file
+          max: null
+          min: null
+          multiple: false
+          name: filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: filename
+          form: llm
+          human_description:
+            en_US: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'':
+              use the original filename plus timestamp'
+            ja_JP: 'The way to compose the filename stored in OSS. ''filename'': use the original filename; ''filename_timestamp'':
+              use the original filename plus timestamp'
+            pt_BR: 'A forma de compor o nome do arquivo armazenado no OSS. ''filename'': usar o nome original do arquivo;
+              ''filename_timestamp'': usar o nome original do arquivo mais carimbo de data/hora'
+            zh_Hans: 存储在OSS上的文件名组成方式。'filename'：使用原始文件名；'filename_timestamp'：使用原始文件名加上时间戳
+          input_schema: null
+          label:
+            en_US: Filename Mode
+            ja_JP: Filename Mode
+            pt_BR: Modo de Nome do Arquivo
+            zh_Hans: 文件名组成
+          llm_description: The way to compose the filename stored in OSS
+          max: null
+          min: null
+          multiple: false
+          name: filename_mode
+          options:
+          - icon: ''
+            label:
+              en_US: Filename
+              ja_JP: Filename
+              pt_BR: Nome do Arquivo
+              zh_Hans: 纯文件名
+            value: filename
+          - icon: ''
+            label:
+              en_US: Filename + Timestamp
+              ja_JP: Filename + Timestamp
+              pt_BR: Nome do Arquivo + Carimbo de Data/Hora
+              zh_Hans: 文件名+时间戳数字
+            value: filename_timestamp
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: no_subdirectory
+          form: llm
+          human_description:
+            en_US: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory;
+              ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined
+              date directory (yyyymmdd)'
+            ja_JP: 'Directory structure mode for storing files. ''no_subdirectory'': store directly in the specified directory;
+              ''yyyy_mm_dd_hierarchy'': store in date hierarchy (year/month/day); ''yyyy_mm_dd_combined'': store in combined
+              date directory (yyyymmdd)'
+            pt_BR: 'Modo de estrutura de diretório para armazenar arquivos. ''no_subdirectory'': armazenar diretamente no
+              diretório especificado; ''yyyy_mm_dd_hierarchy'': armazenar em hierarquia de data (ano/mês/dia); ''yyyy_mm_dd_combined'':
+              armazenar em diretório de data combinada (yyyymmdd)'
+            zh_Hans: 存储文件的目录结构模式。'no_subdirectory'：直接存储在指定目录；'yyyy_mm_dd_hierarchy'：按日期层级存储（年/月/日）；'yyyy_mm_dd_combined'：按合并日期目录存储（年月日）
+          input_schema: null
+          label:
+            en_US: Parent Directory Mode
+            ja_JP: Parent Directory Mode
+            pt_BR: Modo de Diretório Pai
+            zh_Hans: 文件上级目录结构
+          llm_description: Directory structure mode for storing files
+          max: null
+          min: null
+          multiple: false
+          name: directory_mode
+          options:
+          - icon: ''
+            label:
+              en_US: No Subdirectory
+              ja_JP: No Subdirectory
+              pt_BR: Sem Subdiretório
+              zh_Hans: 无子目录
+            value: no_subdirectory
+          - icon: ''
+            label:
+              en_US: Year/Month/Day Hierarchy
+              ja_JP: Year/Month/Day Hierarchy
+              pt_BR: Hierarquia Ano/Mês/Dia
+              zh_Hans: 年月日层级子目录
+            value: yyyy_mm_dd_hierarchy
+          - icon: ''
+            label:
+              en_US: Combined Date Directory
+              ja_JP: Combined Date Directory
+              pt_BR: Diretório de Data Combinada
+              zh_Hans: 年月日一体子目录
+            value: yyyy_mm_dd_combined
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Whether to sign the URL (public access) (optional, no signature by default)
+            ja_JP: Whether to sign the URL (public access) (optional, no signature by default)
+            pt_BR: Se deve assinar a URL (acesso público) (opcional, sem assinatura por padrão)
+            zh_Hans: 是否对URL进行签名（公开访问）（可选，默认为不签名）
+          input_schema: null
+          label:
+            en_US: signed
+            ja_JP: signed
+            pt_BR: assinatura
+            zh_Hans: 签名
+          llm_description: Whether to sign the URL, if sign then the file can be public access (optional, no signature by
+            default)
+          max: null
+          min: null
+          multiple: false
+          name: signed
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            ja_JP: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+            pt_BR: Período de validade da assinatura, unidade de segundos (opcional, o padrão é 3600 segundos)
+            zh_Hans: 签名有效期，单位秒（可选，默认为3600秒）
+          input_schema: null
+          label:
+            en_US: 'sign expired(private - non-public access - complete account permission control: only effective when these
+              three conditions are met, unit is second)'
+            ja_JP: 'sign expired(private - non-public access - complete account permission control: only effective when these
+              three conditions are met, unit is second)'
+            pt_BR: Validade da assinatura
+            zh_Hans: 签名有效期(私有-非公共访问-完全账号权限控制：满足这三个条件设置才有效，单位秒)
+          llm_description: Signature validity period ,unit is second (optional, default to 3,600 seconds)
+          max: null
+          min: null
+          multiple: false
+          name: sign_expired
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        params:
+          directory: ''
+          directory_mode: ''
+          file: ''
+          filename: ''
+          filename_mode: ''
+          sign_expired: ''
+          signed: ''
+        plugin_id: sawyer-shi/aliyun_oss
+        plugin_unique_identifier: sawyer-shi/aliyun_oss:0.0.4@f607d53a87f3477657bf1ba4aaf38b336958eb67c49663b3fcbc5cde5266fa68
+        provider_icon: https://newdify.ecdbrain.com/console/api/workspaces/current/plugin/icon?tenant_id=42a833ad-c1c3-4f6b-aebb-5e24df39e067&filename=78e26e672247e140affa3a3cecde8908b721f8da33aac703bda47a176234c955.png
+        provider_icon_dark: null
+        provider_id: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_name: sawyer-shi/aliyun_oss/aliyun_oss
+        provider_show_name: 阿里云OSS云存储
+        provider_type: builtin
+        tool_configurations: {}
+        tool_description: 上传本地文件到阿里云OSS并返回文件URL
+        tool_label: 上传文件到OSS
+        tool_name: upload_file
+        tool_node_version: '2'
+        tool_parameters:
+          directory:
+            type: constant
+            value: rsoc/ad_creatives
+          directory_mode:
+            type: constant
+            value: yyyy_mm_dd_combined
+          file:
+            type: variable
+            value:
+            - first_batch_file
+            - first_record
+          filename:
+            type: mixed
+            value: '{{#parse_batch_url.suggested_filename#}}'
+          filename_mode:
+            type: constant
+            value: filename_timestamp
+          sign_expired:
+            type: constant
+            value: 3600
+          signed:
+            type: constant
+            value: false
+        isInIteration: true
+        desc: 将 9:16 广告图上传至阿里云 OSS。
+        isInLoop: false
+        iteration_id: batch_iter
+        retry_config:
+          max_retries: 2
+          retry_enabled: true
+          retry_interval: 1000
+      height: 220
+      id: upload_batch_oss
+      parentId: batch_iter
+      position:
+        x: 1640
+        y: 80
+      positionAbsolute:
+        x: 2920
+        y: 180
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "import json\n\ndef _find_url(value):\n    if isinstance(value, dict):\n        for k in (\"file_url\", \"image_url\"\
+          , \"url\"):\n            v = value.get(k)\n            if isinstance(v, str) and v.startswith((\"http://\", \"https://\"\
+          )):\n                return v.strip()\n        for v in value.values():\n            f = _find_url(v)\n        \
+          \    if f:\n                return f\n    elif isinstance(value, list):\n        for v in value:\n            f\
+          \ = _find_url(v)\n            if f:\n                return f\n    elif isinstance(value, str):\n        t = value.strip()\n\
+          \        if t.startswith((\"http://\", \"https://\")):\n            return t\n        if t.startswith((\"{\", \"\
+          [\")):\n            try:\n                return _find_url(json.loads(t))\n            except Exception:\n     \
+          \           return \"\"\n    return \"\"\n\ndef main(\n    copy_index: int,\n    aspect_ratio: str,\n    angle:\
+          \ str,\n    headline: str,\n    subtitle: str,\n    buttons_json: str,\n    cta_bar: str,\n    zh_translation: str,\n\
+          \    style_id: str,\n    style_name: str,\n    oss_json=None,\n    oss_text=\"\",\n    fallback_url=\"\",\n) ->\
+          \ dict:\n    url = _find_url(oss_json) or _find_url(oss_text) or str(fallback_url or \"\").strip()\n    try:\n \
+          \       buttons = json.loads(buttons_json or \"[]\")\n    except Exception:\n        buttons = []\n    return {\n\
+          \        \"result\": json.dumps({\n            \"copy_index\": copy_index,\n            \"aspect_ratio\": aspect_ratio,\n\
+          \            \"angle\": angle,\n            \"headline\": headline,\n            \"subtitle\": subtitle,\n     \
+          \       \"buttons\": buttons,\n            \"cta_bar\": cta_bar,\n            \"zh_translation\": zh_translation,\n\
+          \            \"style_id\": style_id,\n            \"style_name\": style_name,\n            \"image_url\": url,\n\
+          \        }, ensure_ascii=False)\n    }\n"
+        code_language: python3
+        desc: 收集单张广告图文案与 OSS 链接。
+        isInIteration: true
+        iteration_id: batch_iter
+        outputs:
+          result:
+            children: null
+            type: string
+        selected: false
+        title: 收集单图结果
+        type: code
+        variables:
+        - value_selector:
+          - unpack_batch
+          - copy_index
+          variable: copy_index
+        - value_selector:
+          - unpack_batch
+          - aspect_ratio
+          variable: aspect_ratio
+        - value_selector:
+          - unpack_batch
+          - angle
+          variable: angle
+        - value_selector:
+          - unpack_batch
+          - headline
+          variable: headline
+        - value_selector:
+          - unpack_batch
+          - subtitle
+          variable: subtitle
+        - value_selector:
+          - unpack_batch
+          - buttons_json
+          variable: buttons_json
+        - value_selector:
+          - unpack_batch
+          - cta_bar
+          variable: cta_bar
+        - value_selector:
+          - unpack_batch
+          - zh_translation
+          variable: zh_translation
+        - value_selector:
+          - unpack_batch
+          - style_id
+          variable: style_id
+        - value_selector:
+          - unpack_batch
+          - style_name
+          variable: style_name
+        - value_selector:
+          - upload_batch_oss
+          - json
+          value_type: array[object]
+          variable: oss_json
+        - value_selector:
+          - upload_batch_oss
+          - text
+          value_type: string
+          variable: oss_text
+        - value_selector:
+          - parse_batch_url
+          - image_url
+          value_type: string
+          variable: fallback_url
+      height: 96
+      id: collect_batch
+      parentId: batch_iter
+      position:
+        x: 1960
+        y: 130
+      positionAbsolute:
+        x: 3240
+        y: 230
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+    - data:
+        code: "# 节点职责：将 20 张广告图按每批 4 张切分为 render_batches（每批约 25s 返回，彻底避免 Nginx 60s / Cloudflare 100s 断连）。\nimport json\n\n\
+          BATCH_SIZE = 4\n\n\ndef main(batch_results, qid: str, website: str, language: str, run_id: str) -> dict:\n    items\
+          \ = []\n    for raw in (batch_results or []):\n        try:\n            obj = json.loads(raw) if isinstance(raw,\
+          \ str) else raw\n            if isinstance(obj, dict) and obj.get(\"image_url\"):\n                items.append(obj)\n\
+          \        except Exception:\n            continue\n    items.sort(key=lambda x: int(x.get(\"copy_index\") or 0))\n\
+          \    if not items:\n        raise RuntimeError(\"批量生图未产出任何有效广告图 URL\")\n\n    render_batches = []\n    for start\
+          \ in range(0, len(items), BATCH_SIZE):\n        chunk = items[start:start + BATCH_SIZE]\n        batch_payload =\
+          \ {\n            \"run_id\": run_id,\n            \"article_id\": qid,\n            \"website\": website,\n    \
+          \        \"language\": language,\n            \"duration\": 10,\n            \"fps\": 30,\n            \"width\"\
+          : 1080,\n            \"height\": 1920,\n            \"arrow_style\": \"auto\",\n            \"bgm_mode\": \"random\"\
+          ,\n            \"items\": [\n                {\n                    \"copy_index\": it[\"copy_index\"],\n      \
+          \              \"aspect_ratio\": it.get(\"aspect_ratio\") or \"9:16\",\n                    \"image_url\": it[\"\
+          image_url\"],\n                    \"filename_prefix\": f\"{run_id}_v{it['copy_index']:02d}\",\n               \
+          \ }\n                for it in chunk\n            ],\n        }\n        render_batches.append(json.dumps(batch_payload,\
+          \ ensure_ascii=False))\n\n    return {\n        \"render_batches\": render_batches,\n        \"creatives_json\"\
+          : json.dumps(items, ensure_ascii=False),\n        \"image_count\": len(items),\n    }\n"
+        code_language: python3
+        desc: 将 20 张广告图按每批 4 张拆分，确保每次 HTTP 渲染请求在 25 秒内返回，避免反代超时断连。
+        outputs:
+          creatives_json:
+            children: null
+            type: string
+          image_count:
+            children: null
+            type: number
+          render_batches:
+            children: null
+            type: array[string]
+        selected: false
+        title: 分批组装FFmpeg渲染请求 (每批4条)
+        type: code
+        variables:
+        - value_selector:
+          - batch_iter
+          - output
+          value_type: array[string]
+          variable: batch_results
+        - value_selector:
+          - prepare_article
+          - qid
+          variable: qid
+        - value_selector:
+          - prepare_article
+          - website
+          variable: website
+        - value_selector:
+          - prepare_article
+          - language
+          variable: language
+        - value_selector:
+          - build_batch_tasks
+          - run_id
+          variable: run_id
+      height: 96
+      id: prepare_render_req
+      position:
+        x: 3880
+        y: 260
+      positionAbsolute:
+        x: 3880
+        y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: render-json
+            key: ''
+            type: text
+            value: '{{#render_iter.item#}}'
+          type: json
+        desc: 调用云服务器 FFmpeg 渲染服务，并发合成 20 条 1080x1920 10s 视频（微缩放+跳动红箭头+BGM）并上传 OSS。
+        headers: 'Content-Type:application/json
+
+          Authorization:Bearer {{#env.RENDER_SERVER_TOKEN#}}'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 2
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 20
+          max_read_timeout: 90
+          max_write_timeout: 30
+        title: 云服务器FFmpeg渲染单批(4条)
+        type: http-request
+        url: '{{#env.RENDER_SERVER_URL#}}'
+        isInIteration: true
+        isInLoop: false
+        iteration_id: render_iter
+      height: 180
+      id: render_videos
+      position:
+        x: 160
+        y: 50
+      positionAbsolute:
+        x: 4360
+        y: 230
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 1001
+      parentId: render_iter
+    - data:
+        code: "# 节点职责：合并所有渲染批次返回的 video_url，按「外层公共字段（含 qid、business_type=2）+ 内层 groups（仅 aspect_ratio、image_url、video_url、duration）」组装\
+          \ CT 表写入载荷。\nimport json\n\n\ndef _normalize_https(url):\n    u = str(url or \"\").strip()\n    if u.startswith(\"\
+          http://img.ecdbrain.com/\"):\n        return \"https://\" + u[len(\"http://\"):]\n    return u\n\n\ndef main(\n\
+          \    render_bodies,\n    creatives_json: str,\n    qid: str,\n    title: str,\n    website: str,\n    publish_language:\
+          \ str,\n    terms: str,\n    run_id: str,\n    target_count: int = 20,\n) -> dict:\n    video_map = {}\n    batch_ok\
+          \ = 0\n    for raw_body in (render_bodies or []):\n        try:\n            resp = json.loads(raw_body) if isinstance(raw_body,\
+          \ str) else raw_body\n        except Exception:\n            continue\n        if not isinstance(resp, dict):\n\
+          \            continue\n        items_list = resp.get(\"results\") or resp.get(\"data\") or []\n        if items_list:\n\
+          \            batch_ok += 1\n        for v in items_list:\n            if isinstance(v, dict) and v.get(\"copy_index\"\
+          ) is not None:\n                video_map[int(v[\"copy_index\"])] = v\n\n    creatives = json.loads(creatives_json\
+          \ or \"[]\")\n    expected = max(1, int(target_count or 20))\n\n    groups = []\n    valid_indices = set()\n   \
+          \ for c in creatives:\n        idx = int(c.get(\"copy_index\") or 0)\n        image_url = _normalize_https(c.get(\"\
+          image_url\"))\n        vinfo = video_map.get(idx) or {}\n        video_url = _normalize_https(vinfo.get(\"video_url\"\
+          ))\n        if not image_url or not video_url:\n            continue\n        valid_indices.add(idx)\n        groups.append({\n\
+          \            \"angle\": str(c.get(\"angle\") or c.get(\"headline\") or f\"创意_{idx}\").strip()[:50],\n          \
+          \  \"aspect_ratio\": c.get(\"aspect_ratio\") or \"9:16\",\n            \"image_url\": image_url,\n            \"\
+          video_url\": video_url,\n            \"duration\": int(vinfo.get(\"duration\") or 10),\n        })\n\n    if not\
+          \ groups:\n        raise RuntimeError(f\"无可用的完整素材组（图+视频均齐全为 0/{expected}），中止写入 CT 表\")\n\n    failed_indices = [i\
+          \ for i in range(1, expected + 1) if i not in valid_indices]\n    is_partial = len(groups) < expected\n\n    ct_payload\
+          \ = {\n        \"qid\": qid,\n        \"business_type\": 2,\n        \"run_id\": run_id,\n        \"website\": website,\n\
+          \        \"language\": publish_language,\n        \"article_title\": title,\n        \"terms\": terms,\n       \
+          \ \"expected_count\": expected,\n        \"valid_group_count\": len(groups),\n        \"is_partial\": is_partial,\n\
+          \        \"failed_indices\": failed_indices,\n        \"groups\": groups,\n    }\n    return {\n        \"ct_payload\"\
+          : json.dumps(ct_payload, ensure_ascii=False),\n        \"video_count\": len(groups),\n        \"render_http_status\"\
+          : 200 if batch_ok > 0 else 500,\n    }\n"
+        code_language: python3
+        desc: 按外层公共字段（qid、business_type=2、website、language 等）+ 内层 groups（angle、aspect_ratio、image_url、video_url、duration）组装
+          CT 表写入载荷。
+        outputs:
+          ct_payload:
+            children: null
+            type: string
+          render_http_status:
+            children: null
+            type: number
+          video_count:
+            children: null
+            type: number
+        selected: false
+        title: 组装CT表写入数据
+        type: code
+        variables:
+        - value_selector:
+          - render_iter
+          - output
+          value_type: array[string]
+          variable: render_bodies
+        - value_selector:
+          - prepare_render_req
+          - creatives_json
+          variable: creatives_json
+        - value_selector:
+          - prepare_article
+          - qid
+          variable: qid
+        - value_selector:
+          - prepare_article
+          - title
+          variable: title
+        - value_selector:
+          - prepare_article
+          - website
+          variable: website
+        - value_selector:
+          - prepare_article
+          - publish_language
+          variable: publish_language
+        - value_selector:
+          - prepare_article
+          - terms
+          variable: terms
+        - value_selector:
+          - build_batch_tasks
+          - run_id
+          variable: run_id
+        - value_selector:
+          - prepare_article
+          - target_count
+          variable: target_count
+      height: 96
+      id: prepare_ct_payload
+      position:
+        x: 4800
+        y: 260
+      positionAbsolute:
+        x: 4800
+        y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: ct-json
+            key: ''
+            type: text
+            value: '{{#prepare_ct_payload.ct_payload#}}'
+          type: json
+        desc: 调用公司中台现有 HTTP 接口，将 20 套文案、图片和 10s 视频批量写入对应 CT 表（请在环境变量 CT_TABLE_API_URL 中填入真实接口地址）。
+        headers: 'Content-Type:application/json
+
+          sign:{{#env.PUBLISH_API_SIGN#}}'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 500
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 20
+          max_read_timeout: 60
+          max_write_timeout: 20
+        title: 批量写入中台 CT 表
+        type: http-request
+        url: '{{#env.CT_TABLE_API_URL#}}'
+      height: 180
+      id: write_ct_table
+      position:
+        x: 5120
+        y: 220
+      positionAbsolute:
+        x: 5120
+        y: 220
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(\n    qid: str,\n    run_id: str,\n    image_count: int,\n    video_count: int,\n\
+          \    ct_body: str,\n    ct_status_code: int,\n    ct_payload: str,\n) -> dict:\n    try:\n        ct_resp = json.loads(ct_body\
+          \ or \"{}\")\n    except Exception:\n        ct_resp = {\"raw\": str(ct_body or \"\")[:2000]}\n\n    http_ok = 200\
+          \ <= int(ct_status_code or 0) < 300\n    biz_code = ct_resp.get(\"code\") if isinstance(ct_resp, dict) else None\n\
+          \    ct_ok = http_ok and (biz_code == 200)\n\n    cids = []\n    if isinstance(ct_resp, dict) and isinstance(ct_resp.get(\"\
+          data\"), dict):\n        raw_cids = ct_resp[\"data\"].get(\"cids\")\n        if isinstance(raw_cids, list):\n  \
+          \          cids = [str(x) for x in raw_cids]\n\n    if ct_ok and video_count > 0:\n        code = 200\n        msg\
+          \ = str(ct_resp.get(\"msg\") or \"success\")\n    else:\n        code = int(biz_code) if isinstance(biz_code, int)\
+          \ and biz_code != 200 else (int(ct_status_code) if int(ct_status_code or 0) >= 400 else 500)\n        err_msg =\
+          \ ct_resp.get(\"msg\") if isinstance(ct_resp, dict) else \"\"\n        msg = f\"ct_write_failed: {err_msg or f'http={ct_status_code},biz_code={biz_code}'}\"\
+          \n\n    return {\n        \"code\": code,\n        \"msg\": msg,\n        \"data\": json.dumps({\n            \"\
+          qid\": qid,\n            \"run_id\": run_id,\n            \"image_count\": image_count,\n            \"video_count\"\
+          : video_count,\n            \"cids\": cids,\n            \"cid_count\": len(cids),\n            \"ct_http_status\"\
+          : int(ct_status_code or 0),\n            \"ct_response\": ct_resp,\n            \"ct_payload\": json.loads(ct_payload\
+          \ or \"{}\"),\n        }, ensure_ascii=False),\n    }\n"
+        code_language: python3
+        desc: 汇总图片、视频与 CT 表写入结果。
+        outputs:
+          code:
+            children: null
+            type: number
+          data:
+            children: null
+            type: string
+          msg:
+            children: null
+            type: string
+        selected: false
+        title: 汇总素材与视频产出
+        type: code
+        variables:
+        - value_selector:
+          - prepare_article
+          - qid
+          variable: qid
+        - value_selector:
+          - build_batch_tasks
+          - run_id
+          variable: run_id
+        - value_selector:
+          - prepare_render_req
+          - image_count
+          variable: image_count
+        - value_selector:
+          - prepare_ct_payload
+          - video_count
+          variable: video_count
+        - value_selector:
+          - write_ct_table
+          - body
+          variable: ct_body
+        - value_selector:
+          - write_ct_table
+          - status_code
+          variable: ct_status_code
+        - value_selector:
+          - prepare_ct_payload
+          - ct_payload
+          variable: ct_payload
+      height: 96
+      id: build_final_response
+      position:
+        x: 5440
+        y: 260
+      positionAbsolute:
+        x: 5440
+        y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: ''
+        outputs:
+        - value_selector:
+          - build_final_response
+          - code
+          variable: code
+        - value_selector:
+          - build_final_response
+          - msg
+          variable: msg
+        - value_selector:
+          - build_final_response
+          - data
+          variable: data
+        selected: false
+        title: 结束
+        type: end
+      height: 140
+      id: end
+      position:
+        x: 5760
+        y: 240
+      positionAbsolute:
+        x: 5760
+        y: 240
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: 串行分批调用云服务器 FFmpeg 渲染接口（每批 4 条约 25s，彻底防 Nginx/CF 断连）。
+        error_handle_mode: continue-on-error
+        height: 280
+        is_parallel: false
+        iterator_input_type: array[string]
+        iterator_selector:
+        - prepare_render_req
+        - render_batches
+        output_selector:
+        - render_videos
+        - body
+        output_type: array[string]
+        selected: false
+        start_node_id: render_iter_start
+        title: 分批调用FFmpeg合成10s视频 (每批4条)
+        type: iteration
+        width: 520
+      height: 280
+      id: render_iter
+      position:
+        x: 4200
+        y: 180
+      positionAbsolute:
+        x: 4200
+        y: 180
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 520
+      zIndex: 1
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: render_iter_start
+      parentId: render_iter
+      position:
+        x: 40
+        y: 115
+      positionAbsolute:
+        x: 4240
+        y: 295
+      selectable: false
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1001
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.6
